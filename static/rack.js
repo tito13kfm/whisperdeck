@@ -3800,7 +3800,7 @@ const { DUMP_NOTE_TYPES, normalizeDumpItems, materializeDumpItems } = require('.
 // and loadTranscriptDetail's sticky-tab reset all derive from this, so a
 // tab can never be offered by one and refused by another, and a new kind
 // can't be added to the button row while the reset logic forgets it
-// (AGENTS.md Complement Rule 3 and 4).
+// (CLAUDE.md Complement Rule 3 and 4).
 const KIND_TABS = { dictation: 'format', voice_note: 'notes', voice_dump: 'review' };
 
 let detailData = null;

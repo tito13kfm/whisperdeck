@@ -20,7 +20,7 @@ between journeys.
 
 **Maintenance note:** Journey 4/steps involving summarize/correct/context
 apply a workaround for
-[issue #2](https://github.com/tito13kfm/whisperdesk/issues/2) (the
+[issue #2](https://github.com/tito13kfm/whisperdeck/issues/2) (the
 `local` provider sends an empty `Authorization: Bearer ` header, which
 `httpx` rejects). **Once issue #2 is fixed, remove the placeholder-API-key
 step from this skill** — leaving it in after the fix is harmless but

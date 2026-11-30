@@ -3,8 +3,6 @@
 A local OpenAI-compatible inference server running on this machine. This
 note captures the API surface, model list, and gotchas discovered while
 integrating WhisperDeck with it for screenshot/demo data generation.
-This information is also kept in the Serena memory `lemonade-server` if
-that tool is available; this file is a redundant, plain-text copy.
 
 ## Connection
 

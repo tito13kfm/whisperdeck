@@ -10,7 +10,7 @@ diarization testing, screenshot generation, and demos.
 Prerequisites
 -------------
 - Lemonade server running at http://localhost:13305
-  (kokoro-v1 model available; see Serena memory `lemonade-server`)
+  (kokoro-v1 model available; see docs/LEMONADE.md)
 - ffmpeg installed and on PATH
 - Python packages: httpx
 

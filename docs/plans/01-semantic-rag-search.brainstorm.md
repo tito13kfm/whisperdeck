@@ -117,7 +117,7 @@ already has *two* different-shaped functions serving *two* different callers:
 `search_transcripts_snippets()` (returns HTML snippets, feeds `/api/search` and the bank search
 UI). A hybrid patch that only touches one of them leaves the other keyword-only with no visible
 signal that it happened, exactly the "sibling entry point missed" pattern that's bitten this repo
-before (see `AGENTS.md`'s Complement Rule). Either unify the two into one hybrid-capable function
+before (see `CLAUDE.md`'s Complement Rule). Either unify the two into one hybrid-capable function
 with two output shapes, or explicitly decide (and document) that only one of the two gets hybrid
 search first and the other stays keyword-only on purpose.
 
