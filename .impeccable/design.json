@@ -1,0 +1,618 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-11-30T20:07:38+00:00",
+  "title": "Design System: WhisperDeck",
+  "extensions": {
+    "colorMeta": {
+      "rack-black": {
+        "role": "neutral",
+        "displayName": "Rack Black",
+        "canonical": "#101113",
+        "tonalRamp": [
+          "#242628",
+          "#3E4147",
+          "#595E68",
+          "#757C8A",
+          "#979CA6",
+          "#B8BBC1",
+          "#D7D8DB",
+          "#F2F2F3"
+        ]
+      },
+      "rail-black": {
+        "role": "neutral",
+        "displayName": "Rail Black",
+        "canonical": "#141517",
+        "tonalRamp": [
+          "#242628",
+          "#3F4146",
+          "#5B5F67",
+          "#777D88",
+          "#989CA4",
+          "#B9BBC0",
+          "#D7D8DB",
+          "#F2F2F3"
+        ]
+      },
+      "rail-edge": {
+        "role": "neutral",
+        "displayName": "Rail Edge",
+        "canonical": "#222428",
+        "tonalRamp": [
+          "#242628",
+          "#3E4147",
+          "#5A5F68",
+          "#757C8A",
+          "#979CA5",
+          "#B8BBC1",
+          "#D7D8DB",
+          "#F2F2F3"
+        ]
+      },
+      "faceplate-grey-hi": {
+        "role": "neutral",
+        "displayName": "Faceplate Grey (high)",
+        "canonical": "#4C5057",
+        "tonalRamp": [
+          "#242628",
+          "#3F4146",
+          "#5B5F67",
+          "#777D88",
+          "#989DA4",
+          "#B9BCC0",
+          "#D7D8DB",
+          "#F2F2F3"
+        ]
+      },
+      "faceplate-grey": {
+        "role": "neutral",
+        "displayName": "Faceplate Grey",
+        "canonical": "#3C3F44",
+        "tonalRamp": [
+          "#252628",
+          "#3F4146",
+          "#5B6066",
+          "#787E87",
+          "#999DA4",
+          "#B9BCC0",
+          "#D7D8DA",
+          "#F2F2F3"
+        ]
+      },
+      "faceplate-grey-lo": {
+        "role": "neutral",
+        "displayName": "Faceplate Grey (low)",
+        "canonical": "#2A2D30",
+        "tonalRamp": [
+          "#252628",
+          "#3F4246",
+          "#5B6167",
+          "#778088",
+          "#989EA4",
+          "#B9BDC0",
+          "#D7D9DA",
+          "#F2F2F3"
+        ]
+      },
+      "faceplate-edge": {
+        "role": "neutral",
+        "displayName": "Faceplate Edge",
+        "canonical": "#26282B",
+        "tonalRamp": [
+          "#252628",
+          "#3F4246",
+          "#5C6066",
+          "#787E87",
+          "#999DA3",
+          "#B9BCC0",
+          "#D7D8DA",
+          "#F2F2F3"
+        ]
+      },
+      "service-grey": {
+        "role": "neutral",
+        "displayName": "Service Grey",
+        "canonical": "#2C2F33",
+        "tonalRamp": [
+          "#242628",
+          "#3E4246",
+          "#5B6067",
+          "#767E89",
+          "#989DA4",
+          "#B9BCC1",
+          "#D7D8DB",
+          "#F2F2F3"
+        ]
+      },
+      "window-black": {
+        "role": "neutral",
+        "displayName": "Window Black",
+        "canonical": "#0B0C0D",
+        "tonalRamp": [
+          "#242628",
+          "#3E4247",
+          "#5A6168",
+          "#757F8A",
+          "#979EA5",
+          "#B8BDC1",
+          "#D7D9DB",
+          "#F2F2F3"
+        ]
+      },
+      "input-well": {
+        "role": "neutral",
+        "displayName": "Input Well",
+        "canonical": "#1D1F22",
+        "tonalRamp": [
+          "#242628",
+          "#3E4146",
+          "#5A6068",
+          "#757D8A",
+          "#979DA5",
+          "#B9BCC1",
+          "#D7D8DB",
+          "#F2F2F3"
+        ]
+      },
+      "silkscreen-ivory": {
+        "role": "neutral",
+        "displayName": "Silkscreen Ivory",
+        "canonical": "#D8D3C4",
+        "tonalRamp": [
+          "#2C2921",
+          "#4D4838",
+          "#736A4F",
+          "#9A8D65",
+          "#B0A78C",
+          "#C7C2B2",
+          "#DEDBD3",
+          "#F4F3F1"
+        ]
+      },
+      "silkscreen-dim": {
+        "role": "neutral",
+        "displayName": "Silkscreen Dim",
+        "canonical": "#9B9A94",
+        "tonalRamp": [
+          "#272725",
+          "#444441",
+          "#64635E",
+          "#84837B",
+          "#A1A09B",
+          "#BEBEBB",
+          "#DAD9D8",
+          "#F3F2F2"
+        ]
+      },
+      "silkscreen-faint": {
+        "role": "neutral",
+        "displayName": "Silkscreen Faint",
+        "canonical": "#6E6D68",
+        "tonalRamp": [
+          "#272726",
+          "#444341",
+          "#63635E",
+          "#83827C",
+          "#A1A09C",
+          "#BEBEBB",
+          "#D9D9D8",
+          "#F2F2F2"
+        ]
+      },
+      "body-ivory": {
+        "role": "neutral",
+        "displayName": "Body Ivory",
+        "canonical": "#C9C4B6",
+        "tonalRamp": [
+          "#2A2822",
+          "#4A463B",
+          "#6E6754",
+          "#93896C",
+          "#ABA491",
+          "#C4C0B5",
+          "#DDDBD5",
+          "#F3F3F1"
+        ]
+      },
+      "pilot-amber": {
+        "role": "primary",
+        "displayName": "Pilot Amber",
+        "canonical": "#E0A83E",
+        "tonalRamp": [
+          "#392C13",
+          "#684E1D",
+          "#9F7422",
+          "#DC9C23",
+          "#DDB160",
+          "#E2C897",
+          "#ECDFC6",
+          "#F8F4ED"
+        ]
+      },
+      "amber-ink": {
+        "role": "neutral",
+        "displayName": "Amber Ink",
+        "canonical": "#241C0C",
+        "tonalRamp": [
+          "#332B19",
+          "#5C4B28",
+          "#8C6F36",
+          "#BF9540",
+          "#C9AD73",
+          "#D7C5A3",
+          "#E6DDCC",
+          "#F6F4EE"
+        ]
+      },
+      "signal-green": {
+        "role": "secondary",
+        "displayName": "Signal Green",
+        "canonical": "#5FCB7A",
+        "tonalRamp": [
+          "#193420",
+          "#285D35",
+          "#358D4B",
+          "#3FC05F",
+          "#72CA88",
+          "#A2D7AF",
+          "#CBE6D2",
+          "#EEF6F0"
+        ]
+      },
+      "fault-red": {
+        "role": "secondary",
+        "displayName": "Fault Red",
+        "canonical": "#E0554A",
+        "tonalRamp": [
+          "#391614",
+          "#67231E",
+          "#9E2D24",
+          "#DA3325",
+          "#DB6A61",
+          "#E19D98",
+          "#EBC9C6",
+          "#F8EEED"
+        ]
+      },
+      "nixie-orange": {
+        "role": "tertiary",
+        "displayName": "Nixie Orange",
+        "canonical": "#FF8A3D",
+        "tonalRamp": [
+          "#40210C",
+          "#76380E",
+          "#B74F0A",
+          "#FF6500",
+          "#F58C48",
+          "#F1B289",
+          "#F3D3BF",
+          "#FAF1EB"
+        ]
+      },
+      "nixie-glass": {
+        "role": "neutral",
+        "displayName": "Nixie Glass",
+        "canonical": "#0D0906",
+        "tonalRamp": [
+          "#30251D",
+          "#55402F",
+          "#815C41",
+          "#AE7951",
+          "#BE9A7E",
+          "#D0BAAA",
+          "#E2D7CF",
+          "#F5F2EF"
+        ]
+      },
+      "vfd-cyan": {
+        "role": "tertiary",
+        "displayName": "VFD Cyan",
+        "canonical": "#4DE8D8",
+        "tonalRamp": [
+          "#123A36",
+          "#1A6A62",
+          "#1EA496",
+          "#1DE2CE",
+          "#5BE1D3",
+          "#95E5DD",
+          "#C5EDE9",
+          "#ECF8F7"
+        ]
+      },
+      "vfd-glass": {
+        "role": "neutral",
+        "displayName": "VFD Glass",
+        "canonical": "#050B0A",
+        "tonalRamp": [
+          "#1C302D",
+          "#2F564F",
+          "#408177",
+          "#50AF9F",
+          "#7EBFB4",
+          "#A9D0CA",
+          "#CFE3DF",
+          "#EFF5F4"
+        ]
+      },
+      "led-off": {
+        "role": "neutral",
+        "displayName": "LED Off",
+        "canonical": "#1D1F22",
+        "tonalRamp": [
+          "#242628",
+          "#3E4146",
+          "#5A6068",
+          "#757D8A",
+          "#979DA5",
+          "#B9BCC1",
+          "#D7D8DB",
+          "#F2F2F3"
+        ]
+      },
+      "phosphor-green": {
+        "role": "tertiary",
+        "displayName": "Phosphor Green",
+        "canonical": "#5CFFAC",
+        "tonalRamp": [
+          "#0C4026",
+          "#0E7641",
+          "#0AB75F",
+          "#00FF7D",
+          "#48F59D",
+          "#89F1BC",
+          "#BFF3D8",
+          "#EBFAF2"
+        ]
+      },
+      "phosphor-amber": {
+        "role": "tertiary",
+        "displayName": "Phosphor Amber",
+        "canonical": "#FFB84D",
+        "tonalRamp": [
+          "#402C0C",
+          "#764D0E",
+          "#B7720A",
+          "#FF9900",
+          "#F5B048",
+          "#F1C789",
+          "#F3DEBF",
+          "#FAF4EB"
+        ]
+      },
+      "key-metal": {
+        "role": "neutral",
+        "displayName": "Key Metal",
+        "canonical": "#D4D6D8",
+        "tonalRamp": [
+          "#252628",
+          "#404245",
+          "#5D6165",
+          "#798086",
+          "#9A9EA2",
+          "#BABDBF",
+          "#D7D9DA",
+          "#F2F2F3"
+        ]
+      },
+      "key-ink": {
+        "role": "neutral",
+        "displayName": "Key Ink",
+        "canonical": "#24262A",
+        "tonalRamp": [
+          "#242628",
+          "#3E4146",
+          "#5A5F68",
+          "#767C89",
+          "#979CA5",
+          "#B9BBC1",
+          "#D7D8DB",
+          "#F2F2F3"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "title": {
+        "displayName": "Title",
+        "purpose": "The page name at the top of each rack. One per page."
+      },
+      "label": {
+        "displayName": "Label",
+        "purpose": "Unit headings, navigation, button text."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Transcript text, recording titles, dialog copy."
+      },
+      "caption": {
+        "displayName": "Caption",
+        "purpose": "Legends under controls, status lines, badges, hints."
+      },
+      "readout": {
+        "displayName": "Readout",
+        "purpose": "Nixie digits and VFD text only."
+      }
+    },
+    "shadows": [
+      {
+        "name": "unit-seat",
+        "value": "0 2px 4px rgba(0, 0, 0, 0.4)",
+        "purpose": "Under every rack unit."
+      },
+      {
+        "name": "recessed-window",
+        "value": "inset 0 0 14px rgba(0, 0, 0, 0.8)",
+        "purpose": "Inside deck windows, nixies, VFDs."
+      },
+      {
+        "name": "key-travel",
+        "value": "0 2px 0 #7C7E80, 0 3px 4px rgba(0, 0, 0, 0.5)",
+        "purpose": "Hard lip plus soft cast under a piano key."
+      },
+      {
+        "name": "lamp-glow",
+        "value": "0 0 5px #E0A83E",
+        "purpose": "A lit LED, in the lamp's own color."
+      },
+      {
+        "name": "overlay",
+        "value": "0 4px 12px rgba(0, 0, 0, 0.5)",
+        "purpose": "Toasts only."
+      }
+    ],
+    "motion": [
+      {
+        "name": "key-press",
+        "value": "60ms ease",
+        "purpose": "Piano key travel."
+      },
+      {
+        "name": "control-step",
+        "value": "120ms ease",
+        "purpose": "Knob rotation and toggle paddle."
+      },
+      {
+        "name": "panel-fade",
+        "value": "0.35s ease",
+        "purpose": "Dashboard activity panel going live or to standby."
+      },
+      {
+        "name": "vfd-marquee",
+        "value": "6s linear infinite alternate",
+        "purpose": "VFD text that overflows its window."
+      }
+    ],
+    "breakpoints": []
+  },
+  "components": [
+    {
+      "name": "Rack Unit",
+      "kind": "card",
+      "refersTo": "unit",
+      "description": "The only container: a faceplate with ears, bolted into the rack.",
+      "html": "<div class=\"ds-unit\"><span class=\"ds-unit-h\">Recent signals</span><span class=\"ds-unit-c\">moonshine · base · 00m47s</span></div>",
+      "css": ".ds-unit { background: linear-gradient(180deg, var(--panel-hi) 0%, var(--panel) 8%, var(--panel) 92%, var(--panel-lo) 100%); border: 1px solid var(--edge); border-radius: 2px; box-shadow: 0 2px 4px rgba(0,0,0,0.4); padding: 14px 38px; display: flex; flex-direction: column; gap: 4px; color: var(--label); border-left: 22px solid rgba(0,0,0,0.18); border-right: 22px solid rgba(0,0,0,0.18); } .ds-unit-h { font-family: var(--f-cond); font-weight: 600; text-transform: uppercase; font-size: 12.5px; letter-spacing: 0.04em; } .ds-unit-c { font-family: var(--f-mono); font-size: 9.5px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--label-dim); }"
+    },
+    {
+      "name": "Piano Key (wide)",
+      "kind": "button",
+      "refersTo": "key-wide",
+      "description": "Metal key with visible travel on press.",
+      "html": "<button class=\"ds-key-wide\">Transcribe</button>",
+      "css": ".ds-key-wide { width: 230px; height: 38px; background: var(--key-metal); border: 1px solid var(--key-edge); border-top-color: var(--key-top); border-radius: 0 0 4px 4px; box-shadow: 0 3px 0 var(--key-shadow), 0 4px 5px rgba(0,0,0,0.5); color: var(--key-ink); font-family: var(--f-cond); font-weight: 700; font-size: 15px; text-transform: uppercase; letter-spacing: 0.06em; cursor: pointer; transition: transform 60ms ease, box-shadow 60ms ease; } .ds-key-wide:hover { background: var(--key-metal-hover); } .ds-key-wide:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--key-shadow); } .ds-key-wide:focus-visible { outline: 2px solid var(--amber); outline-offset: 1px; }"
+    },
+    {
+      "name": "Outline Button",
+      "kind": "button",
+      "refersTo": "button",
+      "description": "Flat outlined action button.",
+      "html": "<button class=\"ds-btn\">Save</button>",
+      "css": ".ds-btn { font-family: var(--f-cond); font-weight: 600; text-transform: uppercase; font-size: 13px; letter-spacing: 0.04em; background: var(--panel-lo); border: 1px solid var(--seg-edge); color: var(--label); padding: 8px 16px; border-radius: 2px; cursor: pointer; } .ds-btn:hover { background: var(--hover); } .ds-btn:focus-visible { outline: none; box-shadow: 0 0 0 2px var(--amber); }"
+    },
+    {
+      "name": "Amber Button",
+      "kind": "button",
+      "refersTo": "button-amber",
+      "description": "The one filled, emphasized action.",
+      "html": "<button class=\"ds-btn-amber\">Confirm</button>",
+      "css": ".ds-btn-amber { font-family: var(--f-cond); font-weight: 600; text-transform: uppercase; font-size: 13px; letter-spacing: 0.04em; background: var(--amber); border: 1px solid var(--amber); color: var(--amber-ink); padding: 8px 16px; border-radius: 2px; cursor: pointer; } .ds-btn-amber:hover { background: #f0b94a; border-color: #f0b94a; } .ds-btn-amber:focus-visible { outline: none; box-shadow: 0 0 0 2px var(--amber); }"
+    },
+    {
+      "name": "Red Button",
+      "kind": "button",
+      "refersTo": "button-red",
+      "description": "Destructive action, outlined in fault red.",
+      "html": "<button class=\"ds-btn-red\">Delete</button>",
+      "css": ".ds-btn-red { font-family: var(--f-cond); font-weight: 600; text-transform: uppercase; font-size: 13px; letter-spacing: 0.04em; background: var(--panel-lo); border: 1px solid var(--red); color: var(--red); padding: 8px 16px; border-radius: 2px; cursor: pointer; } .ds-btn-red:hover { background: rgba(224,85,74,0.12); } .ds-btn-red:focus-visible { outline: none; box-shadow: 0 0 0 2px var(--amber); }"
+    },
+    {
+      "name": "Input",
+      "kind": "input",
+      "refersTo": "input",
+      "description": "Mono text in a recessed well.",
+      "html": "<input class=\"ds-inp\" value=\"Weekly sync\">",
+      "css": ".ds-inp { font-family: var(--f-mono); font-size: 12.5px; background: var(--panel-lo); border: 1px solid var(--inset-edge); color: var(--label); padding: 8px 10px; border-radius: 2px; } .ds-inp:focus { outline: 2px solid var(--amber); outline-offset: 1px; }"
+    },
+    {
+      "name": "Rail Button",
+      "kind": "nav",
+      "refersTo": "rail-button-active",
+      "description": "Navigation row with a pilot LED. Shown active.",
+      "html": "<button class=\"ds-rail\"><span class=\"ds-rail-led\"></span><span class=\"ds-rail-lbl\">Monitor</span><span class=\"ds-rail-badge\">01</span></button>",
+      "css": ".ds-rail { display: flex; align-items: center; gap: 10px; width: 184px; background: var(--nav-active); border: 1px solid var(--nav-border); border-radius: 3px; padding: 10px 12px; cursor: pointer; text-align: left; } .ds-rail:hover { background: var(--hover-rail); } .ds-rail:focus-visible { outline: 2px solid var(--amber); outline-offset: 1px; } .ds-rail-led { width: 7px; height: 7px; border-radius: 50%; background: var(--amber); box-shadow: 0 0 5px var(--amber); } .ds-rail-lbl { font-family: var(--f-cond); font-weight: 600; text-transform: uppercase; font-size: 13.5px; letter-spacing: 0.06em; color: var(--label); flex: 1; } .ds-rail-badge { font-family: var(--f-mono); font-size: 9.5px; color: var(--label-faint); }"
+    },
+    {
+      "name": "Nixie Readout",
+      "kind": "custom",
+      "refersTo": "nixie",
+      "description": "Numeric readout on a nixie tube.",
+      "html": "<span class=\"ds-nixie\"><i><b>0</b></i><i><b>1</b></i></span>",
+      "css": ".ds-nixie { display: inline-flex; align-items: center; gap: 1px; background: var(--nixie-bg); border: 1px solid var(--nixie-edge); border-radius: 3px; padding: 5px 7px; box-shadow: inset 0 0 10px rgba(0,0,0,0.85); } .ds-nixie i { position: relative; width: 11px; height: 18px; font-family: var(--f-tube); font-style: normal; font-size: 15px; line-height: 18px; text-align: center; display: inline-block; } .ds-nixie i::before { content: '8'; position: absolute; inset: 0; color: var(--nixie-ghost); opacity: 0.55; } .ds-nixie i b { position: absolute; inset: 0; font-weight: normal; color: var(--nixie); text-shadow: 0 0 3px var(--nixie), 0 0 9px rgba(255,138,61,0.5); }"
+    },
+    {
+      "name": "VFD Window",
+      "kind": "custom",
+      "refersTo": "vfd",
+      "description": "Text value a control is set to.",
+      "html": "<span class=\"ds-vfd\"><span>Moonshine</span></span>",
+      "css": ".ds-vfd { display: inline-block; width: 124px; background: var(--vfd-bg); border: 1px solid var(--vfd-edge); border-radius: 2px; padding: 2px 6px; overflow: hidden; white-space: nowrap; box-shadow: inset 0 0 6px rgba(0,0,0,0.8); } .ds-vfd > span { font-family: var(--f-tube); font-size: 11px; color: var(--vfd); text-shadow: 0 0 3px rgba(77,232,216,0.6); text-transform: uppercase; }"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Signal Rack",
+    "overview": "Every screen is a 19-inch equipment rack: a dark cabinet with drilled mounting rails, and a stack of faceplate units bolted into it. Content lives on those units. Numbers appear on nixie tubes, text values on vacuum fluorescent displays, progress on LED bargraphs, and state on pilot lamps. The transport is a row of metal piano keys under a pair of reel-to-reel deck windows.\n\nThe mood is honest hardware: functional, dense, and calm. Every lamp and readout means something. The skeuomorphism is there to show status, not to be nostalgic, so nothing glows unless it is reporting a state. The system rejects the generic SaaS dashboard (flat white cards, rounded corners, a blue accent, soft shadows) and neon cyberpunk (glow everywhere, scanlines as ornament, saturated purple and pink).\n\nThe chassis comes in four faceplate finishes: Charcoal (default), Silverface, Champagne, and Blue-Glass. Only chassis colors change between them. The hardware (lamps, tubes, displays, key metal, screws) is physically the same in every finish. The frontmatter records the Charcoal values. The other three are overrides of the same chassis variables in `THEMES` in `static/rack.js`.",
+    "keyCharacteristics": [
+      "Rack units with ear seams and four screws, stacked 3px apart, are the standard container.",
+      "A neutral, low-saturation chassis (dark in Charcoal and Blue-Glass, light in Silverface and Champagne). Saturated color comes from lamps and displays.",
+      "Uppercase condensed labels and tiny mono captions, like silkscreened panel legends.",
+      "Displays are recessed behind glass. Controls are physical: keys, knobs, paddles.",
+      "Motion is mechanical (reels, marquees, key travel) and can be switched off."
+    ],
+    "rules": [
+      {
+        "name": "The Emitter Rule",
+        "body": "Saturated color belongs first to things that emit light: LEDs, nixies, VFDs, the oscilloscope trace. Chassis surfaces stay neutral. The same colors carry their meaning onto a few non-lamps: status badge text, the left edge of a toast, the amber and red buttons, and the nixie-orange border of an open batch group.",
+        "section": "colors"
+      },
+      {
+        "name": "The Constant Hardware Rule",
+        "body": "Chassis tokens are overridden per finish. Hardware and semantic colors are not themed. A new color should be declared as one or the other.",
+        "section": "colors"
+      },
+      {
+        "name": "The Semantic Lamp Rule",
+        "body": "Green is done or ready, amber is working or waiting, red is failed, unlit is idle. Wherever these colors appear, they keep that meaning.",
+        "section": "colors"
+      },
+      {
+        "name": "The Silkscreen Rule",
+        "body": "Anything printed on the hardware is uppercase with positive letter spacing. Sentence case is for the user's own content and for dialog copy.",
+        "section": "typography"
+      },
+      {
+        "name": "The Tube Font Rule",
+        "body": "Share Tech Mono is for nixie and VFD windows, not for panel legends or body text.",
+        "section": "typography"
+      },
+      {
+        "name": "The Construction Rule",
+        "body": "A new shadow should be explainable by how the object is built.",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "Do put new content on a rack unit and stack it in the column with the existing 3px gap.",
+      "Do use the chassis variables for surfaces and text so all four finishes work.",
+      "Do give headline counts a nixie, set values a VFD, progress a bargraph, and state a lamp. Inline numbers (row metadata, counters) stay in mono captions.",
+      "Do keep legends uppercase and spaced, and readable content in Barlow sentence case.",
+      "Do keep control widths fixed so changing values do not shift the layout.",
+      "Do make decorative animation stop under reduced motion and the Motion toggle."
+    ],
+    "donts": [
+      "Don't use flat white cards, large radii, a blue accent, or soft floating shadows.",
+      "Don't add glow, scanlines, or saturated color as decoration. A glow reports a state.",
+      "Don't theme the hardware colors, or hard-code a chassis color that the finishes cannot override.",
+      "Don't use lamp colors for anything other than their meaning.",
+      "Don't use Share Tech Mono for legends or body text."
+    ]
+  }
+}
