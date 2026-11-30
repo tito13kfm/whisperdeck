@@ -70,7 +70,7 @@ This plan adds a second capture mode, "voice dump," that splits one recording in
 ### Phase 2 (deferred): per-project grounding brief
 
 - Add `projects: [{name, path, brief}]` to `User.settings` (JSON list — mirrors the existing `bulk_defaults` nested-dict precedent, no new table).
-- `brief` is a cached markdown blob, generated once (manually pasted, or via a small one-off LLM job that reads a project's `docs/**/*.md` + `ROADMAP.md` + `CLAUDE.md`/`AGENTS.md` and condenses them) and refreshed on demand — not live-searched per clarifying question.
+- `brief` is a cached markdown blob, generated once (manually pasted, or via a small one-off LLM job that reads a project's `docs/**/*.md` + `ROADMAP.md` + `CLAUDE.md` and condenses them) and refreshed on demand — not live-searched per clarifying question.
 - A per-dump project selector (record time or review time) picks which brief, if any, gets folded into the clarifying-question prompt for that dump's items.
 - Deferred: highest-uncertainty piece of the whole feature, not needed for the core loop to be useful on day one.
 

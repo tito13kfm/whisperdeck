@@ -107,7 +107,7 @@ Migration: `Base.metadata.create_all(engine)` (`database/__init__.py:699`) is th
 
 ### Job: kind `followup`, phases in `result_json`
 
-Registry sites (all must be updated together, per the AGENTS.md Complement Rule):
+Registry sites (all must be updated together, per the CLAUDE.md Complement Rule):
 
 - `services/llm_jobs.py:22-26` `VALID_KINDS`
 - `services/llm_jobs.py:37` `AUTO_RETRY_KINDS` — **verify `followup` is absent**, see Architecture decisions
@@ -329,7 +329,7 @@ Two signatures to get right, both settled above: `followupState` takes the job *
 
 **The Complement Rule gate for `DETAIL_JOB_SLOTS` is `tests/test_detail_poll_voice_note_gate.py`**, not the e2e fingerprint fixtures. That file hand-mirrors the JS list as a literal Python list (`DETAIL_JOB_SLOTS` at `:17-28`) plus a `_make` fixture dict (`:37-50`), and it is self-contained, so it keeps passing while silently drifting — the #246 / #426 / #435 failure mode verbatim. Slice 4 appends `"followup_job"` to the list and `"followup_job": None` to the fixture dict. Separately add `followup_job: null` to the fixtures in `tests/e2e/test_detail_poll_voice_note_fingerprint.py` and `tests/e2e/test_detail_poll_tagging_fingerprint.py` — those payloads are hand-built JS objects, not server responses, so a missing slot cancels out across both sides of the comparison and they would keep passing without the edit. Keep them for **representativeness, not as a gate**.
 
-Every new test must satisfy the AGENTS.md mutation check: break the thing the test claims to cover and confirm the test goes red.
+Every new test must satisfy the CLAUDE.md mutation check: break the thing the test claims to cover and confirm the test goes red.
 
 ### Docs
 

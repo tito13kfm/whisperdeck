@@ -7,7 +7,6 @@ Status: Planning only, no code changed. Approved split: 0.9 = stable foundation,
 
 - Main app on `master` is clean. The big "golden path" fixes (search corruption, speaker labels, long-meeting garbling, retry loops) are all shipped and merged (#309, #192, #122, #115, #328, etc.).
 - 70 open issues remain. Most are intentional Future ideas, not 0.9 blockers. Worktrees cleaned up (5 merged branches removed Aug 15).
-- `worklist.md` is out of date. Use this doc instead.
 
 ## What 0.9 and 1.0 mean
 
@@ -118,8 +117,8 @@ About 20 issues marked `Future:` (#195-203, #219-224, #227, #236-239, #263, plus
 ## Handoff notes for next session
 
 - Repo is on `master` at 31d9fc2, clean. Worktrees: none (5 merged branches cleaned up Aug 15 — #263, #304, #308, #369, #391).
-- 70 open issues (see `.omo/runs/open-70.txt` dump from this session).
-- `worklist.md` is stale — do not use. `studio-framing.md` and `server-client-mobile-expansion.md` are marked exploratory, not scheduled.
+- 70 open issues.
+- `studio-framing.md` and `server-client-mobile-expansion.md` are marked exploratory, not scheduled.
 - No code was changed this session. New issue #421 opened for multi-machine sync (design before code), and #218 commented re embedding picker. Next step is to pick the first 0.9 issue (#123) and start a branch for it, or jump to Track A/B design for 1.0 if you want to design first.
 
 ## Order to tackle everything (one list)

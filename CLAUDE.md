@@ -1,28 +1,47 @@
-# WhisperDeck — Claude Code instructions
+# WhisperDeck
 
-Read `AGENTS.md` and follow **The Complement Rule** section. The "Opencode-specific" block at the end of AGENTS.md doesn't apply in Claude Code (use your own configured tools).
+Self-hosted transcription app: FastAPI backend (`app.py`, `services/`, `backends/`, `database/`), vanilla-JS frontend in `static/`, SQLite. See `README.md` for the layout and `docs/ROADMAP.md` for what is done, designed, and parked.
 
-## Git and PR hygiene
-
-- Never advertise AI authorship: no `Co-Authored-By: Claude` trailers, no "Generated with Claude Code" footers, no session links in commit messages or PR bodies. Commit as the repository's configured git user.
-- Never commit directly to `master`. Branch, open a PR, merge only after review and green CI.
-- Delete the feature branch when merging a PR (default `gh pr merge` behavior; do not pass `--delete-branch=false`).
-- **The main checkout `C:/Claude/whisperdesk` stays on `master`. Never run `git checkout`, `git switch`, or `git checkout -b` there.** All branch work happens in a worktree: use `EnterWorktree`, or `git worktree add .claude/worktrees/<name> -b <name> origin/master`. This applies to every session, not just `/issue-claude` runs.
-  Why: run artifacts are written to `<main>/.omo/runs/`, and a feature branch checked out in the main checkout hides every file that branch predates, which looks like data loss. A `post-checkout` hook warns when it happens, and `scripts/verify_self_audit.py` blocks on it.
-  If you find the main checkout already on another branch, do not switch it back blind — another session may have uncommitted work there. Check `git -C <main> status` first, and say what you found.
-- **`EnterWorktree` does not fetch, and does not necessarily branch off `origin/master`.** It can base a new worktree on whatever the main checkout currently has checked out. Always `git fetch origin`, then verify: `git rev-parse HEAD` against `git rev-parse origin/master`, and reset or rebase if they differ.
-
-## Hook setup (once per clone)
+## Commands
 
 ```
-sh scripts/install-hooks.sh
+.venv\Scripts\python.exe -m pytest            # Python tests (e2e excluded by default)
+.venv\Scripts\python.exe -m pytest tests/e2e -m e2e   # real-browser tests, opt-in
+npm test                                      # JS tests
+npm run build                                 # rebuild static/rack.min.js and rack.min.css
+.\scripts\verify.ps1                          # local gate (CI runs scripts/verify.sh)
 ```
 
-Copies `.githooks/*` into `.git/hooks/`, which is shared by every worktree and independent of which branch any of them has checked out. Currently provides the `post-checkout` warning above.
+`static/rack.min.js` and `static/rack.min.css` are committed. After editing `static/rack.js` or `static/rack.css`, run `npm run build` and commit the result. CI rebuilds and fails on any byte difference.
 
-Do **not** install by setting `core.hooksPath=.githooks`. That path resolves against the working tree, and a branch that predates the hook does not contain `.githooks/`, so the hook goes missing at exactly the moment it is needed and the checkout happens in silence. Use the install script.
+## Git
 
-## Testing
+- Never commit to `master`. Branch, open a PR, merge only after CI is green, delete the branch on merge.
+- No AI attribution anywhere in git or GitHub: no `Co-Authored-By` trailers, no "Generated with" footers, no session links.
+- Work is done from two machines. Push finished work rather than leaving it on a local branch.
 
-- Match test cost to change blast radius; see AGENTS.md "Testing tiers" — don't run full browser e2e for every small change.
-- A green local run proves only the layer you ran. Scope any runtime-surface verification to the changed flow, not the full suite.
+## The Complement Rule
+
+Your diff shows where you looked. Before finishing, enumerate the complement. Whenever a change introduces a guard, a new enum or mode value, a threaded parameter, or a conditional UI affordance:
+
+1. Grep for every entry point that mutates the guarded state, and every caller of the changed signature. Update all of them, not only the ones the feature flowed through.
+2. Enforce entity rules server-side. A rule that only lives in the client does not exist.
+3. New enum value: check every site that switches on that enum (workers, serializers, whitelists, UI labels, poll predicates). Prefer one registry the other sites derive from over parallel hand-maintained lists.
+4. Conditional UI is a two-sided contract: the chrome that offers a control and the renderer that fulfills it must share one predicate, and sticky view state (selected tab, mode) must be reset or re-validated when the entity behind it changes.
+
+A guard is only as strong as its least-guarded entry point.
+
+## Testing tiers
+
+Match test cost to what the change touches.
+
+1. Unit or integration test for the touched path: every change.
+2. `e2e-regression-http` skill (scripted Playwright regression): before merging a change to request/response contracts or cross-feature flow (queue and job routing, serializer shape). Without a browser tool, substitute a static contract check and say so.
+3. `e2e-ux-audit` and `e2e-ux-audit-deep` skills: pre-release checkpoints only. For a UI change, drive the affected flow, not the whole suite.
+
+Mutation check: a new test must fail when the code it covers is broken. Break it, watch the test go red, restore it.
+
+## Service worker gotchas in browser tests
+
+- `page.route("**/api/...")` silently does nothing, because `static/sw.js` reissues every `/api/*` fetch from its own scope. Use the `page_no_sw` fixture for any test that intercepts network traffic.
+- Reusing a port serves a stale bundle from the service worker cache. Use a fresh port when re-verifying a rebuilt bundle.
