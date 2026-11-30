@@ -67,6 +67,7 @@ python app.py
 | **OpenAI** | Cloud | Yes (`sk-`) | `whisper-1` | $0.006/min |
 | **Replicate** | Cloud | Yes (`r8_`) | `whisper-large-v3-turbo` | Pay-per-run |
 | **OpenRouter** | Cloud | Yes (`sk-or-`) | `openai/whisper-1` | One API for several Whisper hosts |
+| **AssemblyAI** | Cloud | Yes | `universal-3-pro` | $0.21/hr, 45+ languages. Uploads the file, then polls for the result |
 | **Local / Custom** | Local | Optional | any | Any OpenAI-compatible endpoint (Whisper.cpp, LocalAI, ...) |
 
 On first launch the Transcribe page auto-selects the first provider whose health check passes, which is normally Moonshine. Switch providers and paste API keys under **Settings → Providers**.
@@ -220,7 +221,7 @@ whisperdeck/
 │   ├── base.py                   # BaseProvider abstract class
 │   ├── moonshine.py              # Local Moonshine (default)
 │   ├── builtin.py                # faster-whisper wrapper
-│   └── groq.py / openai.py / replicate.py / openrouter.py / local.py
+│   └── groq.py / openai.py / replicate.py / openrouter.py / assemblyai.py / local.py
 ├── services/
 │   ├── audio_prep.py             # ffmpeg transcoding, chunking
 │   ├── auth.py                   # Password hashing, sessions, reset tokens, admin
