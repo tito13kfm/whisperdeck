@@ -379,6 +379,71 @@ def test_failed_apply_keeps_answers_editable(page, registered_user):
     assert errors == []
 
 
+# ── 8b. what Start and Apply actually send ───────────────────────────────
+# The seeded tests above never click Start or Apply (that would run a real
+# LLM job). These intercept the two POSTs and pin the request shape. They
+# use page_no_sw because the service worker reissues /api/* fetches from its
+# own scope, where page.route() never sees them.
+
+
+def test_start_posts_the_picked_provider_and_model(page_no_sw, registered_user):
+    page = page_no_sw
+    _login(page)
+    errors = _watch_errors(page)
+    transcript_id, _ = _seed_meeting("Start request")
+    _open_summary(page, transcript_id, "Start request")
+
+    sent = []
+
+    def handle(route):
+        sent.append(route.request.post_data or "")
+        route.fulfill(status=200, content_type="application/json", body='{"job": null}')
+
+    page.route(f"**/api/transcripts/{transcript_id}/followup", handle)
+    page.click("[data-dact='followup-start']")
+    page.wait_for_selector("#followup-go", timeout=5000)
+    # The stored default is the local provider: nothing is preselected that
+    # would send the transcript off this machine.
+    assert page.locator("#followup-provider").input_value() == "local_llm"
+    page.locator("#followup-model-text").fill("stub-model")
+    page.click("#followup-go")
+    page.wait_for_selector("text=Follow-up queued", timeout=5000)
+
+    assert len(sent) == 1
+    assert 'name="provider"\r\n\r\nlocal_llm' in sent[0]
+    assert 'name="model"\r\n\r\nstub-model' in sent[0]
+    assert errors == []
+
+
+def test_apply_posts_pair_form_answers_with_the_jobs_provider(page_no_sw, registered_user):
+    page = page_no_sw
+    _login(page)
+    errors = _watch_errors(page)
+    transcript_id, snapshot = _seed_meeting("Apply request")
+    _seed_job(transcript_id, _generate_result(snapshot))
+    _open_summary(page, transcript_id, "Apply request")
+
+    sent = []
+
+    def handle(route):
+        sent.append(json.loads(route.request.post_data))
+        route.fulfill(status=200, content_type="application/json", body='{"job": null}')
+
+    page.route(f"**/api/transcripts/{transcript_id}/followup/apply", handle)
+    page.locator("div.unit[data-fu-item] [data-ffield='answer'][data-fq='1']").fill("Friday")
+    page.click("[data-dact='followup-apply']")
+    page.wait_for_selector("text=Follow-up rewrite queued", timeout=5000)
+
+    assert len(sent) == 1
+    body = sent[0]
+    assert (body["provider"], body["model"]) == ("local_llm", "m")
+    assert [it["key"] for it in body["items"]] == ["a0", "d0", "k0"]
+    first = body["items"][0]
+    assert first["answers"] == [{"question": "By when?", "answer": "Friday"}]
+    assert (first["source_bucket"], first["source_index"]) == ("action_items", 0)
+    assert errors == []
+
+
 # ── 9. the detail poll schedules for a running follow-up job alone ───────
 
 

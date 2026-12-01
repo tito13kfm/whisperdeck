@@ -5353,7 +5353,8 @@ async function toggleFollowupPicker() {
       <input id="followup-model-text" class="inp" style="padding:6px 8px;font-size:12px;width:230px;display:none" placeholder="model served by your endpoint" title="Model name your local endpoint serves">
       <button id="followup-go" class="btn btn--amber" style="font-size:12px;padding:7px 14px">Start</button>
     </div>`;
-  await fillModelPicker('followup-model', 'followup-model-text', prov, settings.followup_model);
+  // Bound before the model list loads: that fetch can be slow against an
+  // unreachable local endpoint, and Start must not be a dead button meanwhile.
   $('followup-provider').addEventListener('change', () =>
     fillModelPicker('followup-model', 'followup-model-text', $('followup-provider').value, ''));
   $('followup-go').addEventListener('click', (e) => withBusy(e.currentTarget, async () => {
@@ -5362,6 +5363,7 @@ async function toggleFollowupPicker() {
     if (!model) { toast('Pick a model first', 'error'); return; }
     try { await startFollowup(detailData, provider, model); } catch (err) { toast(err.message, 'error'); }
   }));
+  await fillModelPicker('followup-model', 'followup-model-text', prov, settings.followup_model);
 }
 
 function fmtCost(n) {
