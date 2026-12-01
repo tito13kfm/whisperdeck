@@ -172,7 +172,7 @@
       "silkscreen-dim": {
         "role": "neutral",
         "displayName": "Silkscreen Dim",
-        "canonical": "#9B9A94",
+        "canonical": "#ACABA6",
         "tonalRamp": [
           "#272725",
           "#444441",
@@ -187,7 +187,7 @@
       "silkscreen-faint": {
         "role": "neutral",
         "displayName": "Silkscreen Faint",
-        "canonical": "#6E6D68",
+        "canonical": "#ACABA6",
         "tonalRamp": [
           "#272726",
           "#444341",

@@ -23,8 +23,9 @@
   --panel-lo: #2A2D30;
   --edge: #26282B;
   --label: #D8D3C4;
-  --label-dim: #9B9A94;
-  --label-faint: #6E6D68;
+  --label-dim: #ACABA6;
+  /* AA leaves no room for a third strength on these panels, so faint is dim */
+  --label-faint: var(--label-dim);
   --body: #C9C4B6;
   --window: #0B0C0D;
   --inset-edge: #222325;
@@ -56,6 +57,12 @@
   --vfd-bg: #050B0A;
   --vfd-edge: #1A2A27;
   --led-off: #1D1F22;
+
+  /* lamp colors as text on the chassis: themed, so they stay readable on every finish (the lamps themselves never change) */
+  --green-text: var(--green);
+  --amber-text: var(--amber);
+  --red-text: #EC948D;
+  --nixie-text: var(--nixie);
   --key-metal: linear-gradient(180deg, #EEEFEF, #D4D6D8 55%, #A9ACAF);
   --key-metal-hover: linear-gradient(180deg, #FFFFFF, #DEE0E1 55%, #A9ACAF);
   --key-disabled: linear-gradient(180deg, #D8D9DA, #C6C8C9 55%, #B7B9BA);
@@ -75,6 +82,8 @@
 }
 
 * { box-sizing: border-box; }
+/* the UA default placeholder grey fails on the light finishes; dim passes on every surface */
+::placeholder { color: var(--label-dim); opacity: 1; }
 html, body { margin: 0; padding: 0; }
 body {
   background: var(--rack);
@@ -109,7 +118,8 @@ button { font: inherit; }
    Ear seams + screws are one verbatim gradient stack from the prototype:
    slot lines at 38°/−52° (left ear) and 12°/76° (right ear). */
 .unit {
-  background: linear-gradient(180deg, var(--panel-hi) 0%, var(--panel) 8%, var(--panel) 92%, var(--panel-lo) 100%);
+  /* the bevel is a fixed-size edge: percentage stops turned it into a wide highlight band on tall units */
+  background: linear-gradient(180deg, var(--panel-hi) 0, var(--panel) 9px, var(--panel) calc(100% - 9px), var(--panel-lo) 100%);
   border: 1px solid var(--edge);
   border-radius: 2px;
   margin-bottom: 3px;
@@ -147,7 +157,7 @@ button { font: inherit; }
   pointer-events: none;
 }
 .unit--svc {
-  background: linear-gradient(180deg, var(--svc-hi) 0%, var(--svc) 8%, var(--svc) 92%, var(--svc-lo) 100%);
+  background: linear-gradient(180deg, var(--svc-hi) 0, var(--svc) 9px, var(--svc) calc(100% - 9px), var(--svc-lo) 100%);
   border-color: var(--svc-edge);
 }
 /* clickable full-row unit (dashboard recents, channel rows) */
@@ -528,7 +538,7 @@ textarea.inp { resize: vertical; }
    buttons, .ctl knobs) — so withBusy's disable is always visible, not just
    on the two classes that already style :disabled. */
 button:disabled:not(.btn):not(.key) { opacity: 0.5; cursor: default; }
-.btn--red { border-color: var(--red); color: var(--red); }
+.btn--red { border-color: var(--red); color: var(--red-text); }
 .btn--red:hover { background: rgba(224, 85, 74, 0.12); }
 .btn--amber { background: var(--amber); border-color: var(--amber); color: var(--amber-ink); }
 .btn--amber:hover:not(:disabled) { background: #f0b94a; border-color: #f0b94a; }
@@ -537,7 +547,7 @@ button:disabled:not(.btn):not(.key) { opacity: 0.5; cursor: default; }
 .btn--xs { font-size: 11px; padding: 5px 10px; }
 .btn--ghost { background: transparent; border-color: var(--inset-edge); }
 .btn--ghost:hover:not(:disabled) { background: var(--hover); }
-.btn--ghost-red { background: none; border-color: var(--red); color: var(--red); }
+.btn--ghost-red { background: none; border-color: var(--red); color: var(--red-text); }
 .btn--ghost-red:hover:not(:disabled) { background: rgba(224, 85, 74, 0.12); }
 .btn--file-pick {
   font-family: var(--f-mono);
@@ -583,25 +593,25 @@ button:disabled:not(.btn):not(.key) { opacity: 0.5; cursor: default; }
 .modal-callout {
   font-size: 12px;
   line-height: 1.5;
-  color: var(--amber);
+  color: var(--amber-text);
   margin: 0 0 16px;
 }
 
 /* ── page-head + page-status variants ── */
 .page-head { padding: 0 38px; }  /* align with the unit's interior (16 padding + 22 ear seam) */
 .page-head--with-actions { gap: 14px; flex-wrap: wrap; align-items: center; }
-.page-status--ok { color: var(--green); }
-.page-status--busy { color: var(--amber); }
+.page-status--ok { color: var(--green-text); }
+.page-status--busy { color: var(--amber-text); }
 
 /* ── status badge (rendered in detail header, bank row, queue row, dashboard recents) ── */
 .status-badge { font-family: var(--f-mono); font-size: 10px; text-transform: uppercase; letter-spacing: 0.05em; }
-.status-badge--done { color: var(--green); }
-.status-badge--failed { color: var(--red); }
-.status-badge--partial { color: var(--amber); }
-.status-badge--cancelled { color: var(--amber); opacity: 0.7; }
+.status-badge--done { color: var(--green-text); }
+.status-badge--failed { color: var(--red-text); }
+.status-badge--partial { color: var(--amber-text); }
+.status-badge--cancelled { color: var(--amber-text); opacity: 0.7; }
 .status-badge--running,
 .status-badge--working,
-.status-badge--waiting { color: var(--amber); }
+.status-badge--waiting { color: var(--amber-text); }
 .status-badge--queued { color: var(--label-dim); }
 .status-badge--default { color: var(--label-dim); }
 
@@ -727,7 +737,7 @@ button:disabled:not(.btn):not(.key) { opacity: 0.5; cursor: default; }
   transition: background 0.15s, box-shadow 0.15s;
 }
 .auth-link:hover {
-  color: var(--amber);
+  color: var(--amber-text);
   border-color: rgba(224, 168, 62, 0.4);
   background: var(--hover);
 }

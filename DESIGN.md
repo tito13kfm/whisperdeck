@@ -13,8 +13,8 @@ colors:
   window-black: "#0B0C0D"
   input-well: "#1D1F22"
   silkscreen-ivory: "#D8D3C4"
-  silkscreen-dim: "#9B9A94"
-  silkscreen-faint: "#6E6D68"
+  silkscreen-dim: "#ACABA6"
+  silkscreen-faint: "#ACABA6"
   body-ivory: "#C9C4B6"
   pilot-amber: "#E0A83E"
   amber-ink: "#241C0C"
@@ -153,7 +153,7 @@ A neutral warm-grey chassis with ivory silkscreen, lit by a small fixed set of l
 - **Rack Black** (`--rack`): the cabinet behind everything. **Rail Black** (`--rail`) is the navigation rail.
 - **Faceplate Grey** (`--panel`, with `--panel-hi` and `--panel-lo`): the unit face, drawn as a vertical gradient that is lighter at the top edge and darker at the bottom. **Service Grey** (`--svc`) is the darker variant for settings units.
 - **Window Black** (`--window`): the inside of deck windows. **Input Well** (`--input`): fields on service units.
-- **Silkscreen Ivory** (`--label`), **Silkscreen Dim** (`--label-dim`), **Silkscreen Faint** (`--label-faint`): panel legends at three strengths. **Body Ivory** (`--body`) is for running text.
+- **Silkscreen Ivory** (`--label`) and **Silkscreen Dim** (`--label-dim`): panel legends at two strengths. Dim is set per finish to the lightest value that still reaches 4.5:1 on every chassis surface. `--label-faint` is kept as an alias of dim, because a third, fainter strength cannot meet that bar on these panels. Placeholders use dim. **Body Ivory** (`--body`) is for running text.
 - **Key Metal** (`--key-metal` gradient) with **Key Ink** (`--key-ink`): the piano keys, knob plates, and toggle plates.
 
 ### Named Rules
