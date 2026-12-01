@@ -205,6 +205,27 @@ def test_followup_offered_for_meetings_only(page, registered_user):
     assert errors == []
 
 
+def test_unconfirmed_meeting_explains_why_followup_is_missing(page, registered_user):
+    """A meeting whose mode detection failed has no follow-up yet. The tab
+    says why and points at the Mode button, instead of showing nothing."""
+    import app as app_module
+    from database import Transcript
+
+    _login(page)
+    meeting_id, _ = _seed_meeting("Unconfirmed mode meeting")
+    session = app_module.SessionLocal()
+    try:
+        session.get(Transcript, meeting_id).classification_status = "failed"
+        session.commit()
+    finally:
+        session.close()
+
+    _open_summary(page, meeting_id, "Unconfirmed mode meeting")
+    assert "Available once the mode is confirmed" in page.locator("#followup-head").inner_text()
+    assert page.locator("[data-dact='followup-start']").count() == 0
+    assert "Auto-detect failed" in page.locator("#page-detail").inner_text()
+
+
 # ── 2. draft: question cards first, the rest collapsed ───────────────────
 
 
