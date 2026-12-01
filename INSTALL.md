@@ -47,7 +47,7 @@ Open http://localhost:9781 and register an account. **The first account register
 
 ## 3. Transcription
 
-You already have a working transcription setup at this point. The default provider is **Moonshine**: local, no API key, English-only, no GPU needed, and it beats Whisper Large on word-error-rate at a fraction of the parameter count. The model for your chosen size (`tiny`, `tiny-streaming`, `base` (default), `small-streaming`, `medium-streaming`) downloads automatically on first transcription and is cached after that. The Transcribe page auto-selects the first provider that reports healthy, which on a fresh install is Moonshine.
+You already have a working transcription setup at this point. The default provider is **Moonshine**: local, no API key, English-only, no GPU needed, and it beats Whisper Large on word-error-rate at a fraction of the parameter count. The model for your chosen size (`tiny`, `tiny-streaming`, `base`, `small-streaming`, `medium-streaming` (default)) downloads automatically on first transcription and is cached after that. The default is the most accurate and loads about 1 GB into RAM; on a machine with less than 8 GB, pick `small-streaming` or `base` instead. The Transcribe page auto-selects the first provider that reports healthy, which on a fresh install is Moonshine.
 
 **When to add Groq:** non-English audio, or noisy-meeting/heavy-accent accuracy beyond what Moonshine gives you. Use model **whisper-large-v3**, not `-turbo` or `-flash`; the full model is noticeably more accurate on hard audio, the fast variants trade that away for speed.
 
