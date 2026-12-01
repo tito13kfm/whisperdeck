@@ -25,6 +25,7 @@ DETAIL_JOB_SLOTS = [
     "tagging_job",
     "voice_dump_job",
     "voice_note_job",
+    "followup_job",
 ]
 
 
@@ -47,6 +48,7 @@ def _make(status):
         "tagging_job": None,
         "voice_dump_job": None,
         "voice_note_job": None if status is None else {"status": status},
+        "followup_job": None,
     }
 
 

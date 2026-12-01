@@ -75,7 +75,7 @@ def test_jobfingerprint_changes_when_only_voice_note_progress_updates(page, regi
                 format_coding_prompt_job: null,
                 classify_intent_job: null,
                 tagging_job: null,
-                voice_dump_job: null,
+                voice_dump_job: null, followup_job: null,
                 voice_note_job: { status: 'running', progress: { done: 1, total: 4 } },
             };
             const a = JSON.parse(JSON.stringify(base));
@@ -90,7 +90,7 @@ def test_jobfingerprint_changes_when_only_voice_note_progress_updates(page, regi
                 format_coding_prompt_job: null,
                 classify_intent_job: null,
                 tagging_job: null,
-                voice_dump_job: null,
+                voice_dump_job: null, followup_job: null,
                 voice_note_job: { status: 'running', progress: { done: 1, total: 3 } },
             };
             const empty = {
@@ -102,7 +102,7 @@ def test_jobfingerprint_changes_when_only_voice_note_progress_updates(page, regi
                 format_coding_prompt_job: null,
                 classify_intent_job: null,
                 tagging_job: null,
-                voice_dump_job: null,
+                voice_dump_job: null, followup_job: null,
                 voice_note_job: null,
             };
             return {
@@ -146,7 +146,7 @@ def test_jobfingerprint_changes_when_only_voice_note_progress_updates(page, regi
                 format_coding_prompt_job: null,
                 classify_intent_job: null,
                 tagging_job: null,
-                voice_dump_job: null,
+                voice_dump_job: null, followup_job: null,
                 voice_note_job: status === null ? null : { status },
             });
             const out = {};
@@ -160,7 +160,7 @@ def test_jobfingerprint_changes_when_only_voice_note_progress_updates(page, regi
             }
             hook.setDetailData(null);
             // Cross-check: correction_job running must also schedule (slot sanity)
-            hook.setDetailData({ id: 2, correction_job: { status: 'running' }, summary_job: null, voice_match_job: null, format_markdown_job: null, format_email_job: null, format_coding_prompt_job: null, classify_intent_job: null, tagging_job: null, voice_dump_job: null, voice_note_job: null });
+            hook.setDetailData({ id: 2, correction_job: { status: 'running' }, summary_job: null, voice_match_job: null, format_markdown_job: null, format_email_job: null, format_coding_prompt_job: null, classify_intent_job: null, tagging_job: null, voice_dump_job: null, followup_job: null, voice_note_job: null });
             hook.setPage('detail');
             hook.clear();
             hook.schedule();
