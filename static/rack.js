@@ -1656,8 +1656,8 @@ async function renderTranscribe() {
           <div class="t-unit" style="text-align:center">Deck A · Input</div>
           <div id="deck-a-window">
             <button class="deck-drop" id="deck-drop">
-              <span style="font-family:var(--f-mono);font-size:10.5px;color:var(--label-dim);letter-spacing:0.06em">DROP AUDIO HERE — OR CLICK TO BROWSE</span>
-              <span style="font-family:var(--f-mono);font-size:9px;color:var(--label-faint);letter-spacing:0.04em">MP3 · WAV · M4A · FLAC · OGG · MP4</span>
+              <span style="font-family:var(--f-mono);font-size:10.5px;color:var(--window-ink);letter-spacing:0.06em">DROP AUDIO HERE — OR CLICK TO BROWSE</span>
+              <span style="font-family:var(--f-mono);font-size:9px;color:var(--window-ink);letter-spacing:0.04em">MP3 · WAV · M4A · FLAC · OGG · MP4</span>
             </button>
           </div>
           <div id="deck-a-status" style="font-family:var(--f-mono);font-size:10px;color:var(--label-dim);text-align:center;padding:0 4px;min-height:26px;line-height:1.3">No media loaded</div>
@@ -2131,8 +2131,8 @@ function syncTranscribe() {
   if (!wantReels && !winA.querySelector('.deck-drop')) {
     winA.innerHTML = `
       <button class="deck-drop" id="deck-drop">
-        <span style="font-family:var(--f-mono);font-size:10.5px;color:var(--label-dim);letter-spacing:0.06em">DROP AUDIO HERE — OR CLICK TO BROWSE</span>
-        <span style="font-family:var(--f-mono);font-size:9px;color:var(--label-faint);letter-spacing:0.04em">MP3 · WAV · M4A · FLAC · OGG · MP4</span>
+        <span style="font-family:var(--f-mono);font-size:10.5px;color:var(--window-ink);letter-spacing:0.06em">DROP AUDIO HERE — OR CLICK TO BROWSE</span>
+        <span style="font-family:var(--f-mono);font-size:9px;color:var(--window-ink);letter-spacing:0.04em">MP3 · WAV · M4A · FLAC · OGG · MP4</span>
       </button>`;
     wireTranscribeDrop();
   }
