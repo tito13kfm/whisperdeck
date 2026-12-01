@@ -74,12 +74,18 @@ integrating WhisperDeck with it for screenshot/demo data generation.
 ### Correction / summarization (JSON-mode)
 
 - `services/llm_client.py` defines `JSON_MODE_PROVIDERS = ("groq", "openai", "openrouter")`.
-  The `local` provider is NOT in that tuple, so it does not request JSON
-  mode from the model.
+  Only the correction pass restricts JSON mode to that tuple, so only
+  correction skips `response_format` for the `local` provider. Every other
+  caller (summary, follow-up) sends `response_format: json_object` to
+  whatever provider is configured, local included.
 - Reasoning models (Qwen3, DeepSeek-R1, gpt-oss) emit their thinking
-  trace before any JSON, and `local` does not strip it. Result: the
-  parser sees `"Okay, let's start by..."` and fails with
+  trace before any JSON. Correction and summary do not strip it. Result:
+  the parser sees `"Okay, let's start by..."` and fails with
   `Model did not return valid JSON`.
+- The follow-up feature does strip `<think>...</think>` traces and gpt-oss
+  harmony channels before extracting JSON. If nothing parseable is left it
+  fails with `model returned no JSON - use a non-reasoning model, see
+  docs/LEMONADE.md`, and the job can be retried by hand.
 - Workaround: use a **non-reasoning** LLM, e.g. `Bonsai-8B-gguf`. Or
   point `correction_provider` at a hosted provider with JSON mode.
 - Summary jobs in particular need JSON output; the correction text
