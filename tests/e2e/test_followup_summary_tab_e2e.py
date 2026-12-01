@@ -107,6 +107,20 @@ def _seed_job(transcript_id, result_json, status="completed"):
         session.close()
 
 
+def _set_job(job_id, **fields):
+    import app as app_module
+    from database import LlmJob
+
+    session = app_module.SessionLocal()
+    try:
+        job = session.get(LlmJob, job_id)
+        for name, value in fields.items():
+            setattr(job, name, value)
+        session.commit()
+    finally:
+        session.close()
+
+
 def _generate_result(snapshot, questions=("Which login?", "By when?")):
     """A completed generate job's result_json: real seeds, with the action
     item flagged and given clarifying questions."""
@@ -441,6 +455,66 @@ def test_apply_posts_pair_form_answers_with_the_jobs_provider(page_no_sw, regist
     first = body["items"][0]
     assert first["answers"] == [{"question": "By when?", "answer": "Friday"}]
     assert (first["source_bucket"], first["source_index"]) == ("action_items", 0)
+    assert errors == []
+
+
+# ── 8c. a failed first step can be retried on a different model ──────────
+
+
+def test_failed_generate_offers_retry_with_another_model(page_no_sw, registered_user):
+    page = page_no_sw
+    _login(page)
+    errors = _watch_errors(page)
+    transcript_id, snapshot = _seed_meeting("Generate failed")
+    job_id = _seed_job(transcript_id, _generate_result(snapshot), status="failed")
+    _set_job(job_id, error="model returned no JSON - use a non-reasoning model, see docs/LEMONADE.md")
+    _open_summary(page, transcript_id, "Generate failed")
+
+    head = page.locator("#followup-head")
+    assert "FOLLOW-UP FAILED" in head.inner_text().upper()
+    assert "non-reasoning model" in head.inner_text()
+    assert page.locator("[data-fu-item]").count() == 0, "a failed first step has no draft to show"
+
+    sent = []
+
+    def handle(route):
+        sent.append(route.request.post_data or "")
+        route.fulfill(status=200, content_type="application/json", body='{"job": null}')
+
+    page.route(f"**/api/transcripts/{transcript_id}/followup", handle)
+    # The error says to use another model, so the failed state must let you.
+    page.click("[data-dact='followup-model']")
+    page.wait_for_selector("#followup-model-text", state="visible", timeout=5000)
+    assert page.locator("#followup-provider").input_value() == "local_llm"
+    page.locator("#followup-model-text").fill("plain-model")
+    page.click("[data-dact='followup-retry']")
+    page.wait_for_selector("text=Follow-up queued", timeout=5000)
+
+    assert len(sent) == 1
+    assert 'name="model"\r\n\r\nplain-model' in sent[0]
+    assert errors == []
+
+
+# ── 8d. a running job shows progress, then the draft, with no reload ─────
+
+
+def test_running_job_turns_into_the_draft_without_reload(page, registered_user):
+    _login(page)
+    errors = _watch_errors(page)
+    transcript_id, snapshot = _seed_meeting("Running to draft")
+    result = {**_generate_result(snapshot), "truncated": True}
+    job_id = _seed_job(transcript_id, result, status="running")
+    _open_summary(page, transcript_id, "Running to draft", wait_for="#job-followup")
+
+    assert "FOLLOW-UP RUNNING" in page.locator("#job-followup").inner_text().upper()
+    assert page.locator("[data-fu-item]").count() == 0
+
+    _set_job(job_id, status="completed")
+    # No reload: the 2.5s detail poll has to notice the job left "active".
+    page.wait_for_selector("div.unit[data-fu-item]", timeout=15000)
+    assert page.locator("#job-followup").count() == 0
+    assert "extra items were left out" in page.locator("#detail-body").inner_text()
+
     assert errors == []
 
 

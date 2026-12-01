@@ -5091,9 +5091,11 @@ function followupReviewKey(t) {
   return t.id + ':' + (j ? j.id : 0) + ':' + (j ? j.status : 'none');
 }
 
-// Same rule the start route enforces (effective kind meeting, completed).
+// Same rule the start route enforces: effective_kind() is meeting (the kind
+// only counts once classification is settled) and the transcript completed.
 function followupAvailable(t) {
-  return (t.kind || 'meeting') === 'meeting' && t.status === 'completed';
+  const settled = t.classification_status === 'success' || t.classification_status === 'override';
+  return settled && t.kind === 'meeting' && t.status === 'completed';
 }
 
 async function loadFollowupReview(t) {
@@ -5137,7 +5139,7 @@ function followupHeadUnit(caption, detail, buttons, captionColor) {
     (detail ? '<span id="followup-detail" style="font-family:var(--f-mono);font-size:10.5px;color:var(--label-dim)">' + escapeHtml(detail) + '</span>' : '') +
     '<div style="display:flex;gap:8px;margin-left:auto">' + buttons.map(([act, label]) =>
       '<button class="btn" data-dact="' + act + '" style="' + FU_BTN + '">' + label + '</button>').join('') + '</div>' +
-  '</div>';
+  '</div><div id="followup-picker" style="display:none;margin-bottom:10px"></div>';
 }
 
 function followupTypeSelect(it, i) {
@@ -5213,7 +5215,7 @@ function followupDraftHtml(r) {
   return followupHeadUnit(
       'Follow-up · ' + n + ' item' + (n !== 1 ? 's' : ''),
       asked.length + ' with questions',
-      [['followup-restart', 'Start over'], ['followup-save-draft', 'Save draft'], ['followup-apply', failed ? 'Apply again' : 'Apply']]) +
+      [['followup-model', 'Model'], ['followup-restart', 'Start over'], ['followup-save-draft', 'Save draft'], ['followup-apply', failed ? 'Apply again' : 'Apply']]) +
     banner + trunc + asked.map(([it, i]) => followupDraftCard(it, i)).join('') + restUnit;
 }
 
@@ -5237,7 +5239,7 @@ function followupReviewHtml(r) {
   return followupHeadUnit(
       'Follow-up review · ' + n + ' item' + (n !== 1 ? 's' : ''),
       followupKeptText(r),
-      [['followup-restart', 'Start over'], ['followup-save-draft', 'Save draft'], ['followup-finalize', 'Finalize']]) + cards;
+      [['followup-model', 'Model'], ['followup-restart', 'Start over'], ['followup-save-draft', 'Save draft'], ['followup-finalize', 'Finalize']]) + cards;
 }
 
 function followupFinalizedHtml(r) {
@@ -5246,7 +5248,7 @@ function followupFinalizedHtml(r) {
   const head = followupHeadUnit(
     'Follow-up finalized · ' + n + ' item' + (n !== 1 ? 's' : ''),
     n ? '' : 'No items were kept',
-    [['followup-restart', 'New follow-up']], n ? 'var(--green)' : '');
+    [['followup-model', 'Model'], ['followup-restart', 'New follow-up']], n ? 'var(--green)' : '');
   return head + groups.map(g =>
     '<div class="unit" style="padding:16px 32px">' +
       '<div style="font-family:var(--f-cond);font-weight:600;font-size:13px;text-transform:uppercase;letter-spacing:0.05em;margin-bottom:8px;color:' + AMBER + '">' + escapeHtml(FOLLOWUP_TYPE_LABELS[g.type]) + '</div>' +
@@ -5273,14 +5275,15 @@ async function followupHtml(t, summary) {
   let html;
   if (r.state === 'none') {
     html = followupHeadUnit('Follow-up', 'Ask clarifying questions about these items, then rewrite each into a self-contained line',
-        [['followup-start', 'Follow-up']]) +
-      '<div id="followup-picker" style="display:none;margin-bottom:10px"></div>';
+        [['followup-start', 'Follow-up']]);
   } else if (r.state === 'generating' || r.state === 'applying') {
-    html = '<div id="job-followup" style="margin-top:10px">' + jobRunningUnit(r.job, r.state === 'applying' ? 'Follow-up rewrite' : 'Follow-up') + '</div>';
+    // One label for both phases: the poll tick repaints this container
+    // from runningContainers, which knows only "Follow-up".
+    html = '<div id="job-followup" style="margin-top:10px">' + jobRunningUnit(r.job, 'Follow-up') + '</div>';
   } else if (r.state === 'generate_failed') {
     html = followupHeadUnit('Follow-up ' + (r.job.status === 'cancelled' ? 'cancelled' : 'failed'),
       r.job.status === 'cancelled' ? 'The run was cancelled' : humanizeJobError(r.job.error),
-      [['followup-retry', 'Retry']], 'var(--red)');
+      [['followup-model', 'Model'], ['followup-retry', 'Retry']], 'var(--red)');
   } else if (r.state === 'review') {
     html = followupReviewHtml(r);
   } else if (r.state === 'finalized') {
@@ -5334,30 +5337,49 @@ async function startFollowup(t, provider, model) {
   await loadTranscriptDetail(t.id);
 }
 
-async function toggleFollowupPicker() {
+// The provider/model the next run should use: the open picker if there is
+// one, otherwise the job's own. Returns null (after a toast) when the picker
+// is open with no model chosen.
+function followupChoice(r) {
+  const box = $('followup-picker');
+  if (box && box.style.display !== 'none' && $('followup-provider')) {
+    const provider = $('followup-provider').value;
+    const model = llmPickerValue('followup-model', 'followup-model-text', provider);
+    if (!model) { toast('Pick a model first', 'error'); return null; }
+    return { provider, model };
+  }
+  return { provider: r.job.provider, model: r.job.model };
+}
+
+// With no job yet the picker carries its own Start button and starts from
+// the stored settings. On an existing follow-up it only chooses what the
+// next Retry / Apply / Start over uses, prefilled from that job, so a failed
+// run can be repeated on a different model without losing the answers.
+async function toggleFollowupPicker(job) {
   const box = $('followup-picker');
   if (!box) return;
   if (box.style.display !== 'none') { box.style.display = 'none'; return; }
   box.style.display = 'block';
   box.innerHTML = '<div class="unit" style="padding:12px 34px;font-size:12px;color:var(--label-dim)">Loading…</div>';
   let settings = {};
-  try { settings = await api('/api/settings'); } catch { /* picker still works, server resolves defaults */ }
+  if (job) settings = { followup_provider: job.provider, followup_model: job.model };
+  else { try { settings = await api('/api/settings'); } catch { /* picker still works, server resolves defaults */ } }
   const prov = normalizeLlmProvider(settings.followup_provider || 'local_llm');
   box.innerHTML = `
     <div class="unit" style="padding:12px 34px;display:flex;gap:12px;align-items:center;flex-wrap:wrap">
-      <span class="t-unit">Follow-up with</span>
+      <span class="t-unit">${job ? 'Next run uses' : 'Follow-up with'}</span>
       <select id="followup-provider" class="inp" aria-label="Provider" style="padding:6px 8px;font-size:12px">
         ${LLM_PROVIDERS.map(p => '<option value="' + p.id + '"' + (p.id === prov ? ' selected' : '') + '>' + p.name + '</option>').join('')}
       </select>
       <select id="followup-model" class="inp" aria-label="Model" style="padding:6px 8px;font-size:12px;min-width:230px"></select>
       <input id="followup-model-text" class="inp" style="padding:6px 8px;font-size:12px;width:230px;display:none" placeholder="model served by your endpoint" title="Model name your local endpoint serves">
-      <button id="followup-go" class="btn btn--amber" style="font-size:12px;padding:7px 14px">Start</button>
+      ${job ? '' : '<button id="followup-go" class="btn btn--amber" style="font-size:12px;padding:7px 14px">Start</button>'}
     </div>`;
   // Bound before the model list loads: that fetch can be slow against an
   // unreachable local endpoint, and Start must not be a dead button meanwhile.
   $('followup-provider').addEventListener('change', () =>
     fillModelPicker('followup-model', 'followup-model-text', $('followup-provider').value, ''));
-  $('followup-go').addEventListener('click', (e) => withBusy(e.currentTarget, async () => {
+  if (!job) $('followup-go').addEventListener('click', (e) => withBusy(e.currentTarget, async () => {
     const provider = $('followup-provider').value;
     const model = llmPickerValue('followup-model', 'followup-model-text', provider);
     if (!model) { toast('Pick a model first', 'error'); return; }
@@ -5730,16 +5752,22 @@ async function detailAction(act, btn) {
       return;
     }
     if (act === 'followup-start') {
-      await toggleFollowupPicker();
+      await toggleFollowupPicker(null);
+      return;
+    }
+    if (act === 'followup-model') {
+      if (followupReview && followupReview.job) await toggleFollowupPicker(followupReview.job);
       return;
     }
     if (act === 'followup-retry' || act === 'followup-restart') {
       const r = followupReview;
       if (!r || !r.job) return;
+      const choice = followupChoice(r);
+      if (!choice) return;
       if (act === 'followup-restart' && !(await styledConfirm(r.state === 'finalized'
-        ? 'Start a new follow-up from the current summary? The finalized items stay.'
+        ? 'Start a new follow-up from the current summary? The finalized items stay stored, but this tab will show the new follow-up instead.'
         : 'Start over? Your answers and edits on this follow-up are dropped.'))) return;
-      await startFollowup(t, r.job.provider, r.job.model);
+      await startFollowup(t, choice.provider, choice.model);
       return;
     }
     if (act === 'followup-save-draft') {
@@ -5763,9 +5791,11 @@ async function detailAction(act, btn) {
     if (act === 'followup-apply') {
       const r = followupReview;
       if (!r || (r.state !== 'draft' && r.state !== 'apply_failed')) return;
+      const choice = followupChoice(r);
+      if (!choice) return;
       const body = { items: materializeApplyInput(r.items) };
-      if (r.job.provider) body.provider = r.job.provider;
-      if (r.job.model) body.model = r.job.model;
+      if (choice.provider) body.provider = choice.provider;
+      if (choice.model) body.model = choice.model;
       await api('/api/transcripts/' + t.id + '/followup/apply', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },

@@ -397,7 +397,7 @@ A summary's action items, decisions, and key points are short lines, and some of
 4. **Review.** Each card shows the original line above the rewritten sentence, marked Rewritten or Unchanged. Edit the sentence, adjust type, owner, or due, or tick **Discard**. **Save draft** works here too.
 5. **Finalize.** Click **Finalize**. The kept items are stored and listed below the summary, grouped by type. Finalizing with every item discarded is allowed and closes the follow-up with no items.
 
-If a run fails, your answers are kept: fix what you need and click **Apply again** (or **Retry** if the first step failed). Follow-up jobs are not retried automatically. **Start over** discards the current draft and begins again. After finalizing, **New follow-up** starts another session; earlier finalized items are kept.
+If a run fails, your answers are kept: fix what you need and click **Apply again** (or **Retry** if the first step failed). Follow-up jobs are not retried automatically. To repeat a run on a different provider or model, click **Model** first and choose one; the next Retry, Apply, or Start over uses it. **Start over** discards the current draft and begins again. After finalizing, **New follow-up** starts another session. Items from the earlier session stay stored (`GET /api/transcripts/{id}/followup-items` returns them), but the Summary tab shows only the latest session.
 
 If you rerun Summarize after starting a follow-up, a notice says the follow-up is based on the older summary. It does not block anything. Start over to use the new summary.
 
