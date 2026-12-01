@@ -5270,7 +5270,7 @@ async function followupHtml(t, summary) {
     return '<div class="unit" style="padding:14px 34px;margin-top:10px;font-size:13px;color:var(--red)">Could not load the follow-up: ' + escapeHtml(e.message) + '</div>';
   }
   const stale = r.job && summaryStale(summary, r.job)
-    ? followupNotice('followup-stale', 'The summary was rerun after this follow-up started, so it is based on the older summary. Start over to use the new one.')
+    ? followupNotice('followup-stale', 'The summary was rerun after this follow-up started, so it is based on the older summary. ' + (r.state === 'finalized' ? 'Start a new follow-up' : 'Start over') + ' to use the new one.')
     : '';
   let html;
   if (r.state === 'none') {
