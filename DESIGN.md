@@ -15,6 +15,8 @@ colors:
   silkscreen-ivory: "#D8D3C4"
   silkscreen-dim: "#ACABA6"
   silkscreen-faint: "#ACABA6"
+  fault-red-text: "#EC948D"
+  window-ink: "#ACABA6"
   body-ivory: "#C9C4B6"
   pilot-amber: "#E0A83E"
   amber-ink: "#241C0C"
@@ -160,6 +162,8 @@ A neutral warm-grey chassis with ivory silkscreen, lit by a small fixed set of l
 **The Emitter Rule.** Saturated color belongs first to things that emit light: LEDs, nixies, VFDs, the oscilloscope trace. Chassis surfaces stay neutral. The same colors carry their meaning onto a few non-lamps: status badge text, the left edge of a toast, the amber and red buttons, and the nixie-orange border of an open batch group.
 
 **The Constant Hardware Rule.** Chassis tokens are overridden per finish. Hardware and semantic colors are not themed. A new color should be declared as one or the other.
+
+**The Lamp Ink Rule.** A lamp color used as text on the chassis goes through its text token: `--green-text`, `--amber-text`, `--red-text`, `--nixie-text`. The dark finishes keep the lamp value where it already reaches 4.5:1 (red is lightened to `#EC948D`). Silverface and Champagne override all four with dark inks of the same hue. The lamps, nixies, VFDs, borders and fills keep the constant hardware colors. Text inside a dark window (the Signal Path display, a nixie) also keeps the lamp color. Legends printed inside a deck window use `--window-ink`, a constant, because that glass is dark on every finish.
 
 **The Semantic Lamp Rule.** Green is done or ready, amber is working or waiting, red is failed, unlit is idle. Wherever these colors appear, they keep that meaning.
 

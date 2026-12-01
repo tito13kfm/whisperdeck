@@ -57,6 +57,7 @@
   --vfd-bg: #050B0A;
   --vfd-edge: #1A2A27;
   --led-off: #1D1F22;
+  --window-ink: #ACABA6; /* legends inside a deck window: the glass is dark on every finish, so this is not themed */
 
   /* lamp colors as text on the chassis: themed, so they stay readable on every finish (the lamps themselves never change) */
   --green-text: var(--green);
@@ -814,8 +815,8 @@ details.unit[open] > summary .row-chevron { transform: rotate(90deg); }
 }
 .mfd-rows { display: grid; row-gap: var(--mfd-row-gap); grid-template-rows: repeat(6, var(--mfd-row-h)); position: relative; z-index: 1; flex: 1; min-width: 0; }
 
-.mfd-label { font-size: 11px; text-transform: uppercase; letter-spacing: 0.1em; color: #2f6a61; }
-.mfd-ghost { font-size: 14px; color: var(--vfd); opacity: 0.32; }
+.mfd-label { font-size: 11px; text-transform: uppercase; letter-spacing: 0.1em; color: #3f8f83; }
+.mfd-ghost { font-size: 14px; color: var(--vfd); opacity: 0.6; }
 /* display:inline-block required — transform has no effect on a plain inline element */
 .mfd-value { font-size: 20px; font-weight: 600; color: var(--vfd); text-shadow: 0 0 5px rgba(77,232,216,0.7); display: inline-block; }
 .mfd-desc { font-size: 12.5px; color: var(--vfd); opacity: 0.75; line-height: 1.7; }
