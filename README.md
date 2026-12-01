@@ -61,7 +61,7 @@ python app.py
 
 | Provider | Runs | API key | Default model | Notes |
 |----------|------|---------|---------------|-------|
-| **Moonshine** | Local | No | `base` | The default. English-only, fast on CPU, installed by `requirements.txt`. Also: `tiny`, `tiny-streaming`, `small-streaming`, `medium-streaming` |
+| **Moonshine** | Local | No | `medium-streaming` | The default. English-only, runs on CPU, installed by `requirements.txt`. The default model is the most accurate and needs about 1 GB of RAM; pick `small-streaming` or `base` on a low-memory machine. Also: `tiny`, `tiny-streaming` |
 | **Built-in (faster-whisper)** | Local | No | `tiny` | Multilingual. Optional: `pip install faster-whisper`. Pick `large-v3` for accuracy (slow on CPU) |
 | **Groq** | Cloud | Yes (`gsk_`) | `whisper-large-v3-flash` | Free tier, hosted GPUs. Use `whisper-large-v3` for noisy or accented audio |
 | **OpenAI** | Cloud | Yes (`sk-`) | `whisper-1` | $0.006/min |
