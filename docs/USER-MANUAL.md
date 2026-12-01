@@ -222,6 +222,7 @@ The model selector refreshes when you change providers, showing only the models 
 | OpenAI | Cloud | Yes (`sk-`) | $0.006/min. |
 | Replicate | Cloud | Yes (`r8_`) | Pay-per-run. |
 | OpenRouter | Cloud | Yes (`sk-or-`) | Routes to multiple Whisper hosts. |
+| AssemblyAI | Cloud | Yes | $0.21/hr, 45+ languages. |
 | Local / Custom | Local | Optional | Any OpenAI-compatible endpoint. |
 
 ### Language Selection
