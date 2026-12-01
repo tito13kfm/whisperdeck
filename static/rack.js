@@ -475,7 +475,9 @@ function navigate(page, data) {
   PAGES.forEach(p => $('page-' + p).classList.toggle('active', p === page));
   document.querySelectorAll('.rail-btn').forEach(b => {
     const target = b.dataset.nav;
-    b.classList.toggle('active', target === page || (target === 'transcripts' && page === 'detail'));
+    const active = target === page || (target === 'transcripts' && page === 'detail');
+    b.classList.toggle('active', active);
+    if (active) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current');
   });
   const loaders = {
     dashboard: loadDashboard,
@@ -513,10 +515,10 @@ function renderAssistant() {
 
   el.innerHTML = `
     <div class="unit" style="padding:24px 32px;margin-bottom:16px">
-      <h2 class="t-cap" style="font-size:14px;margin-bottom:16px">Assistant</h2>
+      <h1 class="t-cap" style="font-size:14px;margin-bottom:16px">Assistant</h1>
       <p style="font-size:13px;color:var(--label-dim);margin-bottom:16px">Ask anything about your transcripts — search, summarize, export.</p>
       <div style="display:flex;gap:8px;align-items:flex-start">
-        <textarea id="assistant-input" class="inp" placeholder="Ask anything about your transcripts..." maxlength="2000" rows="2" style="flex:1;min-width:0;resize:vertical;font-family:var(--f-mono);font-size:12px"></textarea>
+        <textarea id="assistant-input" class="inp" aria-label="Ask the assistant" placeholder="Ask anything about your transcripts..." maxlength="2000" rows="2" style="flex:1;min-width:0;resize:vertical;font-family:var(--f-mono);font-size:12px"></textarea>
         <button id="assistant-send" class="key" style="height:52px;padding:0 20px;font-size:12px">Send</button>
       </div>
       <div style="display:flex;justify-content:space-between;margin-top:6px">
@@ -531,7 +533,7 @@ function renderAssistant() {
       <div id="assistant-error" style="display:none;margin-top:16px"></div>
     </div>
     <div class="unit" style="padding:20px 32px">
-      <h3 class="t-cap" style="font-size:12px;margin-bottom:12px;color:var(--label-dim)">Recent requests</h3>
+      <h2 class="t-cap" style="font-size:12px;margin-bottom:12px;color:var(--label-dim)">Recent requests</h2>
       <div id="assistant-history-list" style="display:flex;flex-direction:column;gap:8px"></div>
     </div>
   `;
@@ -1131,7 +1133,7 @@ async function showResetCode() {
     </div>
     <div class="field" style="gap:6px;margin-bottom:18px">
       <label class="t-label" style="font-size:12px">New password</label>
-      <input class="inp" id="rc-password" type="password" placeholder="Choose a new password" style="font-size:13px;padding:8px 10px;width:100%">
+      <input class="inp" id="rc-password" type="password" autocomplete="new-password" placeholder="Choose a new password" style="font-size:13px;padding:8px 10px;width:100%">
     </div>
     <div style="font-size:11px;color:var(--label-dim);margin-bottom:10px">${passwordHintText()}</div>
     <div class="modal-actions">
@@ -1735,14 +1737,14 @@ async function renderTranscribe() {
             <div class="mfd-btncol-wrap"><div class="mfd-btncol" id="mfd-leftcol"></div></div>
             <div class="mfd-seam"></div>
             <div class="mfd-screen" id="mfd-screenwrap">
-              <div class="mfd-rows" id="mfd-screen"></div>
+              <div class="mfd-rows" id="mfd-screen" aria-live="polite"></div>
               <div class="mfd-band" id="mfd-band"></div>
             </div>
             <div class="mfd-seam"></div>
             <div class="mfd-navcol">
-              <div class="mfd-navbtn mfd-chevron mfd-chevron-up" id="mfd-btn-up"></div>
-              <div class="mfd-navbtn mfd-ok" id="mfd-btn-ok"></div>
-              <div class="mfd-navbtn mfd-chevron mfd-chevron-down" id="mfd-btn-down"></div>
+              <button type="button" class="mfd-navbtn mfd-chevron mfd-chevron-up" id="mfd-btn-up" aria-label="Up"></button>
+              <button type="button" class="mfd-navbtn mfd-ok" id="mfd-btn-ok" aria-label="OK"></button>
+              <button type="button" class="mfd-navbtn mfd-chevron mfd-chevron-down" id="mfd-btn-down" aria-label="Down"></button>
             </div>
           </div>
           <div class="mfd-handle"></div>
@@ -1958,13 +1960,17 @@ function fitMfdMarquee() {
 
 function renderMfdButtons() {
   const cats = mfdCatDefs();
+  // innerHTML rebuilds the buttons on every press; put keyboard focus back
+  const focused = $('mfd-leftcol').contains(document.activeElement) ? document.activeElement.dataset.cat : null;
   $('mfd-leftcol').innerHTML = cats.map(c => {
     let cls = 'mfd-btn';
     if (!mfdAdvanced && mfdEditing === c.key) cls += ' on';
     else if (mfdEditing || mfdAdvanced || S.running) cls += ' dim';
     if (mfdFlashKey === c.key) cls += ' flash';
-    return '<div class="' + cls + '" data-cat="' + c.key + '" title="' + escapeHtml(c.desc) + '"></div>';
+    const val = c.displayOverride != null ? c.displayOverride : c.opts[c.idx];
+    return '<button type="button" class="' + cls + '" data-cat="' + c.key + '" title="' + escapeHtml(c.desc) + '" aria-label="' + escapeHtml(c.label + ': ' + val) + '" aria-pressed="' + (!mfdAdvanced && mfdEditing === c.key) + '"></button>';
   }).join('');
+  if (focused) { const b = $('mfd-leftcol').querySelector('[data-cat="' + focused + '"]'); if (b) b.focus(); }
   document.querySelectorAll('#mfd-leftcol .mfd-btn').forEach(b => {
     b.addEventListener('click', () => mfdOnCatClick(b.dataset.cat));
   });
@@ -2903,7 +2909,7 @@ function renderBulk() {
       <div class="page-status page-status--ok">${n ? n + ' file' + (n !== 1 ? 's' : '') : 'No files loaded'}</div>
     </div>
     <div class="unit" style="padding:24px;margin-bottom:14px">
-      <div id="bulk-drop" style="border:2px dashed var(--edge);border-radius:3px;padding:40px 20px;text-align:center;cursor:pointer;transition:border-color 0.2s">
+      <div id="bulk-drop" role="button" tabindex="0" style="border:2px dashed var(--edge);border-radius:3px;padding:40px 20px;text-align:center;cursor:pointer;transition:border-color 0.2s">
         <div class="t-cap" style="font-size:11.5px;letter-spacing:0.08em;margin-bottom:4px">Drop audio files here — or click to browse</div>
         <div style="font-family:var(--f-mono);font-size:9px;color:var(--label-faint);letter-spacing:0.04em">MP3 · WAV · M4A · FLAC · OGG · MP4 · WEBM</div>
       </div>
@@ -2915,25 +2921,25 @@ function renderBulk() {
         <div class="t-unit" style="margin-bottom:12px">Global defaults</div>
         <div style="display:flex;flex-wrap:wrap;gap:12px;align-items:end">
           <div class="field" style="min-width:140px">
-            <label class="t-label">Provider</label>
+            <label class="t-label" for="bulk-provider">Provider</label>
             <select id="bulk-provider" class="inp">${(S.providers || []).map((p, i) =>
               '<option value="' + i + '" ' + (p.id === (S.bulkDefaults.provider || 'moonshine') ? 'selected' : '') + (p.ready ? '' : ' disabled') + '>' + escapeHtml(p.name) + (p.ready ? '' : ' (unavailable)') + '</option>'
             ).join('')}</select>
           </div>
           <div class="field" style="min-width:160px">
-            <label class="t-label">Model</label>
+            <label class="t-label" for="bulk-model">Model</label>
             <select id="bulk-model" class="inp">${prov.models.map((m, i) =>
               '<option value="' + i + '" ' + (m === S.bulkDefaults.model ? 'selected' : '') + '>' + escapeHtml(m) + '</option>'
             ).join('')}</select>
           </div>
           <div class="field" style="min-width:110px">
-            <label class="t-label">Language</label>
+            <label class="t-label" for="bulk-language">Language</label>
             <select id="bulk-language" class="inp">${LANGUAGES.map((l, i) =>
               '<option value="' + i + '" ' + (l === (S.bulkDefaults.language === 'auto' ? 'Auto-detect' : LANGUAGES.find(x => x.toLowerCase().slice(0, 2) === S.bulkDefaults.language) || 'Auto-detect') ? 'selected' : '') + '>' + escapeHtml(l) + '</option>'
             ).join('')}</select>
           </div>
           <div class="field" style="min-width:100px">
-            <label class="t-label">Kind</label>
+            <label class="t-label" for="bulk-kind">Kind</label>
             <select id="bulk-kind" class="inp">
               <option value="auto" ${S.bulkDefaults.kind === 'auto' ? 'selected' : ''}>Auto</option>
               <option value="meeting" ${S.bulkDefaults.kind === 'meeting' ? 'selected' : ''}>Meeting</option>
@@ -2995,22 +3001,22 @@ function renderBulkFileRow(bf, i) {
         <div style="font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${escapeHtml(bf.file.name)}</div>
         <div style="font-family:var(--f-mono);font-size:10px;color:var(--label-dim)">${fmtBytes(bf.file.size)}</div>
       </div>
-      <input type="text" class="inp bulk-title" data-bulk-idx="${i}" data-field="title" value="${escapeHtml(bf.title || '')}" placeholder="${escapeHtml(bf.file.name.replace(/\.[^.]+$/, '') || bf.file.name)}" style="width:150px;font-size:11px">
-      <select class="inp bulk-field" data-bulk-idx="${i}" data-field="kind" style="font-size:11px;width:100px">
+      <input type="text" class="inp bulk-title" data-bulk-idx="${i}" data-field="title" aria-label="Title for ${escapeHtml(bf.file.name)}" value="${escapeHtml(bf.title || '')}" placeholder="${escapeHtml(bf.file.name.replace(/\.[^.]+$/, '') || bf.file.name)}" style="width:150px;font-size:11px">
+      <select class="inp bulk-field" data-bulk-idx="${i}" data-field="kind" aria-label="Kind for ${escapeHtml(bf.file.name)}" style="font-size:11px;width:100px">
         <option value="auto" ${(bf.kind || S.bulkDefaults.kind) === 'auto' ? 'selected' : ''}>Auto</option>
         <option value="meeting" ${(bf.kind || S.bulkDefaults.kind) === 'meeting' ? 'selected' : ''}>Meeting</option>
         <option value="dictation" ${(bf.kind || S.bulkDefaults.kind) === 'dictation' ? 'selected' : ''}>Dictation</option>
         <option value="voice_note" ${(bf.kind || S.bulkDefaults.kind) === 'voice_note' ? 'selected' : ''}>Voice Note</option>
         <option value="voice_dump" ${(bf.kind || S.bulkDefaults.kind) === 'voice_dump' ? 'selected' : ''}>Audit / stream-of-consciousness dump</option>
       </select>
-      <select class="inp bulk-field" data-bulk-idx="${i}" data-field="language" style="font-size:11px;width:100px">
+      <select class="inp bulk-field" data-bulk-idx="${i}" data-field="language" aria-label="Language for ${escapeHtml(bf.file.name)}" style="font-size:11px;width:100px">
         ${LANGUAGES.map(l => '<option value="' + l + '" ' + ((bf.language == null && l === 'Auto-detect') || bf.language === (l === 'Auto-detect' ? 'auto' : l.toLowerCase().slice(0, 2)) ? 'selected' : '') + '>' + escapeHtml(l) + '</option>').join('')}
       </select>
       <input type="number" class="inp bulk-field" data-bulk-idx="${i}" data-field="num_speakers" min="1" max="12" value="${bf.num_speakers != null ? bf.num_speakers : ''}" placeholder="auto" style="width:70px;font-size:11px;display:${(bf.diarize != null ? bf.diarize : S.bulkDefaults.diarize) ? '' : 'none'}">
       <label style="display:flex;align-items:center;gap:4px;font-size:11px;cursor:pointer;margin:0;white-space:nowrap">
         <input type="checkbox" class="bulk-field" data-bulk-idx="${i}" data-field="diarize" style="margin:0" ${(bf.diarize != null ? bf.diarize : S.bulkDefaults.diarize) ? 'checked' : ''}>Diarize
       </label>
-      <button class="btn btn--red bulk-remove" data-bulk-idx="${i}" style="font-size:10px;padding:4px 8px">✕</button>
+      <button class="btn btn--red bulk-remove" data-bulk-idx="${i}" aria-label="Remove ${escapeHtml(bf.file.name)}" style="font-size:10px;padding:4px 8px">✕</button>
     </div>`;
 }
 
@@ -3019,6 +3025,7 @@ function wireBulkDrop() {
   const input = $('bulk-file-input');
   if (!drop || !input) return;
   drop.addEventListener('click', () => input.click());
+  drop.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); input.click(); } });
   input.addEventListener('change', () => {
     if (input.files.length) { addBulkFiles([...input.files]); input.value = ''; }
   });
@@ -3210,8 +3217,8 @@ async function loadTranscripts() {
       <div class="page-status page-status--ok">${ledDot(GREEN, true, 9)}${list.length} channels · ${active} active</div>
     </div>
     <div class="unit" style="border-radius:3px;display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px;padding:12px 34px">
-      <input id="bank-search" class="inp" type="text" placeholder="Search transcripts…" value="${escapeHtml(S.bankQuery || '')}" style="font-size:12px;padding:8px 10px 8px 16px;flex:1;max-width:320px">
-      <select id="bank-batch-filter" class="inp" style="font-size:12px;padding:8px 10px">
+      <input id="bank-search" class="inp" type="search" autocomplete="off" aria-label="Search transcripts" placeholder="Search transcripts…" value="${escapeHtml(S.bankQuery || '')}" style="font-size:12px;padding:8px 10px 8px 16px;flex:1;max-width:320px">
+      <select id="bank-batch-filter" class="inp" aria-label="Filter by batch" style="font-size:12px;padding:8px 10px">
         <option value="" ${!S.batchFilter ? 'selected' : ''}>All transcripts</option>
         <option value="with-batch" ${S.batchFilter === 'with-batch' ? 'selected' : ''}>In a batch</option>
         <option value="no-batch" ${S.batchFilter === 'no-batch' ? 'selected' : ''}>Single uploads</option>
@@ -3224,7 +3231,7 @@ async function loadTranscripts() {
           }).join('');
         })()}
       </select>
-      <select id="bank-sort" class="inp" style="font-size:12px;padding:8px 10px">
+      <select id="bank-sort" class="inp" aria-label="Sort order" style="font-size:12px;padding:8px 10px">
         <option value="date-desc" ${(!S.bankSort || S.bankSort === 'date-desc') ? 'selected' : ''}>Newest first</option>
         <option value="date-asc" ${S.bankSort === 'date-asc' ? 'selected' : ''}>Oldest first</option>
         <option value="title-asc" ${S.bankSort === 'title-asc' ? 'selected' : ''}>Title A–Z</option>
@@ -3918,7 +3925,7 @@ function detailTabsHtml() {
   return tabs.map(tb => {
     const on = S.detailTab === tb;
     return `
-    <button data-tab="${tb}" style="display:flex;flex-direction:column;align-items:center;gap:5px;background:none;border:none;cursor:pointer;padding:0">
+    <button data-tab="${tb}" aria-pressed="${on}" style="display:flex;flex-direction:column;align-items:center;gap:5px;background:none;border:none;cursor:pointer;padding:0">
       ${ledDot(on ? GREEN : null, on, 6)}
       <span style="font-family:var(--f-cond);font-weight:600;font-size:12px;text-transform:uppercase;letter-spacing:0.04em;width:110px;height:30px;background:${on ? 'linear-gradient(180deg,#FFFFFF,#DEE0E1 55%,#A9ACAF)' : 'linear-gradient(180deg,#D8D9DA,#C6C8C9 55%,#B7B9BA)'};border:1px solid var(--key-edge);border-top-color:var(--key-top);border-radius:0 0 3px 3px;box-shadow:0 2px 0 var(--key-shadow),0 3px 4px rgba(0,0,0,0.5);display:flex;align-items:center;justify-content:center;color:var(--key-ink)">${tb}</span>
     </button>`;
@@ -3940,7 +3947,7 @@ function segmentsHtml(t) {
     const dot = hashColor(sg.speaker || '');
     const seeded = sg.speaker && (seedClips[sg.speaker] || []).some(c => c.start === sg.start && c.end === sg.end);
     const checkbox = selectMode
-      ? `<input type="checkbox" data-seg-select="${i}" ${selectedSegments.has(i) ? 'checked' : ''} style="margin-top:4px;flex-shrink:0">`
+      ? `<input type="checkbox" data-seg-select="${i}" aria-label="Select line at ${formatTime(sg.start)}" ${selectedSegments.has(i) ? 'checked' : ''} style="margin-top:4px;flex-shrink:0">`
       : '';
     const controls = !(t.has_audio || t.has_video) ? '' : `
       <div style="display:flex;flex-direction:column;gap:4px;flex-shrink:0">
@@ -3948,7 +3955,7 @@ function segmentsHtml(t) {
         ${sg.speaker ? `<button data-seg-seed data-speaker="${escapeHtml(sg.speaker)}" data-start="${sg.start}" data-end="${sg.end}" title="${seeded ? 'Flagged as a voice seed — click to unflag' : 'Flag this line as a voice seed for enrollment'}" style="${segBtn};color:${seeded ? 'var(--nixie)' : 'var(--label-dim)'};${seeded ? 'border-color:var(--nixie);text-shadow:0 0 5px rgba(255,138,61,0.6)' : ''}">◈</button>` : ''}
       </div>`;
     const speakerLabel = sg.speaker
-      ? `<span data-seg-rename="${escapeHtml(sg.speaker)}" title="Rename this speaker everywhere" style="font-family:var(--f-cond);font-weight:600;font-size:12.5px;text-transform:uppercase;letter-spacing:0.05em;cursor:pointer;border-bottom:1px dotted var(--label-dim)">${escapeHtml(sg.speaker)}</span>`
+      ? `<button data-seg-rename="${escapeHtml(sg.speaker)}" title="Rename this speaker everywhere" style="font-family:var(--f-cond);font-weight:600;font-size:12.5px;text-transform:uppercase;letter-spacing:0.05em;cursor:pointer;background:none;border:0;border-bottom:1px dotted var(--label-dim);padding:0;color:inherit">${escapeHtml(sg.speaker)}</button>`
       : `<span style="font-family:var(--f-cond);font-weight:600;font-size:12.5px;text-transform:uppercase;letter-spacing:0.05em">Speaker</span>`;
     const lowConf = isLowConfidence(sg);
     return `
@@ -5526,7 +5533,7 @@ function renderDetail() {
       <button id="enroll-marked-btn" class="btn" style="margin-left:auto;font-size:11px;padding:6px 12px;border-color:var(--inset-edge)" ${markedSpeakers().length ? '' : 'disabled title="Flag a line with the ◈ button first"'}>Enroll marked clips</button>
       <button id="select-mode-btn" class="btn" style="font-size:11px;padding:6px 12px;border-color:var(--inset-edge)">${selectMode ? 'Cancel select' : 'Select lines…'}</button>
       ${selectMode ? `<button id="retag-selected-btn" class="btn" style="font-size:11px;padding:6px 12px;border-color:var(--inset-edge)">Re-tag selected (${selectedSegments.size})</button>` : ''}
-      <input id="detail-search" class="inp" type="text" placeholder="Search transcript…" value="${escapeHtml(S.query)}" style="font-size:12px;width:220px;padding:8px 10px">
+      <input id="detail-search" class="inp" type="search" autocomplete="off" aria-label="Search this transcript" placeholder="Search transcript…" value="${escapeHtml(S.query)}" style="font-size:12px;width:220px;padding:8px 10px">
     </div>
     <div id="detail-body"></div>`;
 
@@ -5535,6 +5542,8 @@ function renderDetail() {
   root.querySelectorAll('[data-tab]').forEach(b => b.addEventListener('click', () => {
     S.detailTab = b.dataset.tab;
     renderDetail();
+    const again = $('page-detail').querySelector('[data-tab="' + S.detailTab + '"]');
+    if (again) again.focus();
   }));
   $('detail-search').addEventListener('input', () => {
     S.query = $('detail-search').value;
@@ -6464,7 +6473,7 @@ async function renderFilesPage() {
 
   const fileRow = (f, group) => `
     <div style="display:flex;align-items:center;gap:12px;padding:9px 22px 9px 34px;border-bottom:1px solid var(--seg-edge)">
-      <input type="checkbox" data-file-select="${group}" data-name="${escapeHtml(f.name)}" style="flex-shrink:0">
+      <input type="checkbox" data-file-select="${group}" data-name="${escapeHtml(f.name)}" aria-label="Select ${escapeHtml(f.name)}" style="flex-shrink:0">
       <div style="flex:1;min-width:0">
         <div style="font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${
           f.transcript_title
@@ -6564,7 +6573,7 @@ function jackRow(j, connected) {
       <div style="font-family:var(--f-cond);font-weight:600;font-size:13.5px;text-transform:uppercase;letter-spacing:0.05em">${escapeHtml(j.name)}</div>
       <div style="font-size:11.5px;color:var(--label-dim)">${escapeHtml(j.desc)}</div>
     </div>
-    <input type="${j.kind.startsWith('url') ? 'text' : 'password'}" id="jack-input-${j.id}" placeholder="${escapeHtml(j.placeholder)}"
+    <input type="${j.kind.startsWith('url') ? 'text' : 'password'}" id="jack-input-${j.id}" autocomplete="${j.kind.startsWith('url') ? 'off' : 'new-password'}" aria-label="${escapeHtml(j.name)} ${j.kind.startsWith('url') ? 'URL' : 'key'}" placeholder="${escapeHtml(j.placeholder)}"
       style="font-family:var(--f-mono);font-size:11.5px;background:var(--input);border:1px solid var(--input-edge);color:var(--label);padding:7px 9px;border-radius:2px;width:${j.kind.startsWith('url') ? 190 : 170}px">
     <button id="jack-act-${j.id}" style="font-family:var(--f-mono);font-size:9.5px;background:none;border:1px solid #3A3D41;color:var(--label-dim);padding:5px 9px;border-radius:2px;cursor:pointer;text-transform:uppercase">${escapeHtml(j.action)}</button>
     ${connected && j.kind === 'key' ? `<button id="jack-clear-${j.id}" style="font-family:var(--f-mono);font-size:9.5px;background:none;border:1px solid var(--red);color:var(--red);padding:5px 9px;border-radius:2px;cursor:pointer;text-transform:uppercase">Clear</button>` : ''}
@@ -6624,8 +6633,8 @@ function cleanupFieldRow([id, key, label, kind, unit], settings) {
   if (kind === 'tog') {
     return `
           <div style="display:flex;align-items:center;justify-content:space-between;gap:10px">
-            <label class="t-label">${label}</label>
-            <button id="${id}" class="tog ${settings[key] ? 'on' : ''}" style="background:none;border:none;cursor:pointer;padding:0">
+            <label class="t-label" for="${id}">${label}</label>
+            <button id="${id}" class="tog ${settings[key] ? 'on' : ''}" aria-pressed="${!!settings[key]}" style="background:none;border:none;cursor:pointer;padding:0">
               <span class="tog-plate"><span class="tog-track"><span class="tog-paddle"></span></span></span>
             </button>
           </div>`;
@@ -6680,7 +6689,7 @@ async function loadSettingsPage() {
         <div id="term-glossary-panel" class="unit unit--svc" style="border-radius:3px;padding:16px 30px;height:100%">
           <div style="font-size:11.5px;color:var(--label-dim);margin-bottom:10px">Names and jargon the correction pass should recognize. Added by hand or auto-extracted from a pasted meeting context.</div>
           <div style="display:flex;gap:8px;margin-bottom:12px">
-            <input id="hotword-new" type="text" placeholder="Add a term…" style="flex:1;font-family:var(--f-mono);font-size:11.5px;background:var(--input);border:1px solid var(--input-edge);color:var(--label);padding:7px 9px;border-radius:2px;min-width:0">
+            <input id="hotword-new" type="text" aria-label="Add a glossary term" placeholder="Add a term…" style="flex:1;font-family:var(--f-mono);font-size:11.5px;background:var(--input);border:1px solid var(--input-edge);color:var(--label);padding:7px 9px;border-radius:2px;min-width:0">
             <button id="hotword-add" style="font-family:var(--f-cond);font-weight:600;font-size:12px;text-transform:uppercase;background:var(--input);border:1px solid var(--input-edge);color:var(--label);padding:6px 14px;border-radius:2px;cursor:pointer">Add</button>
           </div>
           <div id="hotword-rows"></div>
@@ -6700,8 +6709,8 @@ async function loadSettingsPage() {
             </div>
           </div>`).join('')}
           <div style="display:flex;align-items:center;justify-content:space-between;gap:10px">
-            <label class="t-label">Auto-correct after transcribe</label>
-            <button id="audio-autocorrect" class="tog ${settings.auto_correct ? 'on' : ''}" style="background:none;border:none;cursor:pointer;padding:0">
+            <label class="t-label" for="audio-autocorrect">Auto-correct after transcribe</label>
+            <button id="audio-autocorrect" class="tog ${settings.auto_correct ? 'on' : ''}" aria-pressed="${!!settings.auto_correct}" style="background:none;border:none;cursor:pointer;padding:0">
               <span class="tog-plate" style="width:26px;height:40px"><span class="tog-track" style="width:12px;height:27px"><span class="tog-paddle" style="height:11px;top:${settings.auto_correct ? '1px' : '15px'}"></span></span></span>
             </button>
           </div>
@@ -6726,20 +6735,20 @@ async function loadSettingsPage() {
         <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
           <label class="t-label" style="width:110px" for="llm-corr-provider">Correction</label>
           <select id="llm-corr-provider" class="inp" style="padding:6px 8px;font-size:12px"></select>
-          <select id="llm-corr-model" class="inp" style="padding:6px 8px;font-size:12px;min-width:250px"></select>
-          <input id="llm-corr-model-text" class="inp" style="padding:6px 8px;font-size:12px;width:250px;display:none" placeholder="model served by your endpoint">
+          <select id="llm-corr-model" class="inp" aria-label="Correction model" style="padding:6px 8px;font-size:12px;min-width:250px"></select>
+          <input id="llm-corr-model-text" class="inp" aria-label="Correction model" style="padding:6px 8px;font-size:12px;width:250px;display:none" placeholder="model served by your endpoint">
         </div>
         <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
           <label class="t-label" style="width:110px" for="llm-sum-provider">Summary</label>
           <select id="llm-sum-provider" class="inp" style="padding:6px 8px;font-size:12px"></select>
-          <select id="llm-sum-model" class="inp" style="padding:6px 8px;font-size:12px;min-width:250px"></select>
-          <input id="llm-sum-model-text" class="inp" style="padding:6px 8px;font-size:12px;width:250px;display:none" placeholder="model served by your endpoint">
+          <select id="llm-sum-model" class="inp" aria-label="Summary model" style="padding:6px 8px;font-size:12px;min-width:250px"></select>
+          <input id="llm-sum-model-text" class="inp" aria-label="Summary model" style="padding:6px 8px;font-size:12px;width:250px;display:none" placeholder="model served by your endpoint">
         </div>
         <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
           <label class="t-label" style="width:110px" for="llm-fmt-provider">Reformat</label>
           <select id="llm-fmt-provider" class="inp" style="padding:6px 8px;font-size:12px"></select>
-          <select id="llm-fmt-model" class="inp" style="padding:6px 8px;font-size:12px;min-width:250px"></select>
-          <input id="llm-fmt-model-text" class="inp" style="padding:6px 8px;font-size:12px;width:250px;display:none" placeholder="model served by your endpoint">
+          <select id="llm-fmt-model" class="inp" aria-label="Reformat model" style="padding:6px 8px;font-size:12px;min-width:250px"></select>
+          <input id="llm-fmt-model-text" class="inp" aria-label="Reformat model" style="padding:6px 8px;font-size:12px;width:250px;display:none" placeholder="model served by your endpoint">
         </div>
         <button id="llm-defaults-save" style="font-family:var(--f-cond);font-weight:600;font-size:12px;text-transform:uppercase;letter-spacing:0.03em;background:var(--input);border:1px solid var(--input-edge);color:var(--label);padding:8px 14px;border-radius:2px;cursor:pointer;align-self:flex-start">Save defaults</button>
       </div>
@@ -6901,6 +6910,7 @@ async function loadSettingsPage() {
     const tog = $('audio-autocorrect');
     const on = !tog.classList.contains('on');
     tog.classList.toggle('on', on);
+    tog.setAttribute('aria-pressed', on);
     tog.querySelector('.tog-paddle').style.top = on ? '1px' : '15px';
   });
   $('audio-save').addEventListener('click', (e) => withBusy(e.currentTarget, async () => {
@@ -6921,7 +6931,7 @@ async function loadSettingsPage() {
   // toggles, one PUT carrying every field in the registry.
   for (const [id, , , kind] of CLEANUP_FIELDS) {
     if (kind !== 'tog') continue;
-    $(id).addEventListener('click', () => $(id).classList.toggle('on'));
+    $(id).addEventListener('click', () => $(id).setAttribute('aria-pressed', $(id).classList.toggle('on')));
   }
   $('cleanup-save').addEventListener('click', (e) => withBusy(e.currentTarget, async () => {
     const body = {};
@@ -7013,6 +7023,7 @@ function syncFaceplate() {
   setVfd('vfd-theme', S.theme);
   setVfd('vfd-phosphor', PHOSPHORS[pi] ? PHOSPHORS[pi].name : '—');
   $('tog-motion').classList.toggle('on', S.motion);
+  $('ctl-motion').setAttribute('aria-pressed', S.motion);
   setVfd('vfd-motion', S.motion ? 'ON' : 'OFF');
 }
 

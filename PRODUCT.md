@@ -27,6 +27,7 @@ Self-hosted and local by default. It works with no API key (Moonshine transcribe
 ## Operating Context
 
 - Runs as a local server (default port 9781) opened in a browser.
+- Desktop browser only. Phone-width layout is out of scope. (Confirmed 2026-12-01.)
 - Inputs: uploaded audio or video files, and live capture (microphone, optionally with system audio).
 - Typical flow: transcribe, diarize, identify speakers against the voice roster, correct with the hotword glossary, summarize, then review the result on the transcript detail page.
 - Long-running work goes through a background job queue with live progress, cancel, resume, and retry. Long recordings are split into chunks.
