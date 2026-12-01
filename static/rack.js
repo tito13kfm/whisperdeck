@@ -3498,6 +3498,7 @@ const KIND_LABELS = {
   transcription: 'TRANSCRIBE', correction: 'CORRECT', summary: 'SUMMARIZE', rediarize: 'DIARIZE',
   voice_match: 'VOICE MATCH', voice_note: 'VOICE NOTE', voice_dump: 'VOICE DUMP', tagging: 'TAG',
   format_markdown: 'MD NOTE', format_email: 'EMAIL DRAFT', format_coding_prompt: 'CODE PROMPT', classify_intent: 'CLASSIFY',
+  followup: 'FOLLOW-UP',
 };
 
 // computeBatchAggregate lives in ./batch_aggregate.js -- kept dependency-free
@@ -3794,6 +3795,11 @@ async function loadCostsPage() {
 // without loading this whole browser script. esbuild inlines it into the
 // bundle at build time, same as batch_aggregate.js above.
 const { DUMP_NOTE_TYPES, normalizeDumpItems, materializeDumpItems } = require('./dump_review.js');
+const {
+  FOLLOWUP_ITEM_TYPES, FOLLOWUP_TYPE_LABELS, followupState, summaryStale,
+  normalizeFollowupItems, sortForReview, materializeApplyInput,
+  normalizeProposals, materializeFinalizeItems,
+} = require('./followup.js');
 
 // The one registry for kind-gated detail tabs. detailTabsHtml (the chrome
 // that offers the tab), renderDetailBody (the renderer that fulfills it)
@@ -3878,6 +3884,7 @@ const DETAIL_JOB_SLOTS = [
   'correction_job', 'summary_job', 'voice_match_job',
   'format_markdown_job', 'format_email_job', 'format_coding_prompt_job',
   'classify_intent_job', 'tagging_job', 'voice_dump_job', 'voice_note_job',
+  'followup_job',
 ];
 
 function _jobFingerprint(t) {
@@ -4382,6 +4389,7 @@ async function updateDetailJobStatus(t, prevActive) {
     { id: 'job-tagging', job: t.tagging_job, label: 'Tagging' },
     { id: 'job-voice-dump', job: t.voice_dump_job, label: 'Voice dump' },
     { id: 'job-voice-note', job: t.voice_note_job, label: 'Voice note' },
+    { id: 'job-followup', job: t.followup_job, label: 'Follow-up' },
   ];
   for (const { id: containerId, job, label } of runningContainers) {
     if (!llmJobActive(job)) continue;
@@ -5060,10 +5068,324 @@ async function summaryHtml(t) {
       <div class="unit" style="padding:16px 32px">
         <div style="font-family:var(--f-cond);font-weight:600;font-size:13px;text-transform:uppercase;letter-spacing:0.05em;margin-bottom:8px;color:${AMBER}">${escapeHtml(c.title)}</div>
         ${c.items.map(it => `<div style="display:flex;gap:9px;font-size:13px;line-height:1.55;color:var(--body);padding:2px 0"><span style="color:${GREEN}">▪</span><span>${escapeHtml(it)}</span></div>`).join('')}
-      </div>`).join('');
+      </div>`).join('') + await followupHtml(t, s);
   } catch (e) {
     return '<div class="empty-unit">' + escapeHtml(e.message) + '</div>';
   }
+}
+
+/* ── Follow-up session (Summary tab, meeting transcripts; plan 14) ── */
+
+// The one sentence allowed to describe `private`, verbatim from plan 14's
+// privacy decision. Wording like "not sent to the model" would be false.
+const FOLLOWUP_PRIVACY_NOTE = 'Private items are excluded from the follow-up rewrite, so the model is never asked to restate or expand them. This is not end-to-end privacy: the meeting transcript is sent to your configured provider by every LLM feature, and both follow-up phases include a transcript excerpt.';
+
+// User edits live here, not on detailData, so they survive the re-render a
+// poll tick fires. `key` pins transcript + job + status. Finalize changes
+// none of those three (the marker lands in result_json of a job that stays
+// completed), so its handler drops this cache explicitly.
+let followupReview = null;
+
+function followupReviewKey(t) {
+  const j = t.followup_job;
+  return t.id + ':' + (j ? j.id : 0) + ':' + (j ? j.status : 'none');
+}
+
+// Same rule the start route enforces: effective_kind() is meeting (the kind
+// only counts once classification is settled) and the transcript completed.
+function followupAvailable(t) {
+  const settled = t.classification_status === 'success' || t.classification_status === 'override';
+  return settled && t.kind === 'meeting' && t.status === 'completed';
+}
+
+async function loadFollowupReview(t) {
+  const key = followupReviewKey(t);
+  if (followupReview && followupReview.key === key) return followupReview;
+  const slot = t.followup_job;
+  let job = null;
+  if (slot) {
+    // The transcript slot carries status only; /runs/followup is the one
+    // route that returns result_json (as `result`). Match on the slot's own
+    // id: both are the newest followup row for this transcript.
+    const runs = (await api('/api/transcripts/' + t.id + '/runs/followup')).runs || [];
+    const run = runs.find(r => r.id === slot.id);
+    if (!run) throw new Error('follow-up job ' + slot.id + ' not found');
+    job = { ...slot, result_json: run.result || {} };
+  }
+  const state = followupState(job);
+  const rj = job ? job.result_json : {};
+  const review = { key, job, state, items: [], finalized: [], sourceText: {}, restOpen: false, truncated: !!rj.truncated };
+  if (state === 'draft') {
+    review.items = sortForReview(normalizeFollowupItems(rj.items, rj.draft));
+  } else if (state === 'apply_failed') {
+    review.items = sortForReview(normalizeFollowupItems(rj.input, rj.draft));
+  } else if (state === 'review') {
+    review.items = sortForReview(normalizeProposals(rj.proposals, rj.review_draft));
+    (Array.isArray(rj.input) ? rj.input : []).forEach(it => { if (it && it.key) review.sourceText[it.key] = it.source_text || ''; });
+  } else if (state === 'finalized') {
+    const rows = (await api('/api/transcripts/' + t.id + '/followup-items')).items || [];
+    review.finalized = rows.filter(r => r.source_job_id === job.id);
+  }
+  followupReview = review;
+  return review;
+}
+
+const FU_CAP = 'font-family:var(--f-mono);font-size:10px;text-transform:uppercase;letter-spacing:0.08em;color:var(--label-dim)';
+const FU_BTN = 'font-size:11px;padding:6px 12px;border-color:var(--inset-edge)';
+
+function followupHeadUnit(caption, detail, buttons, captionColor) {
+  return '<div class="unit" id="followup-head" style="padding:14px 34px;margin-top:10px;margin-bottom:10px;display:flex;align-items:center;gap:10px;flex-wrap:wrap">' +
+    '<div class="t-cap" style="font-size:11px;letter-spacing:0.16em' + (captionColor ? ';color:' + captionColor : '') + '">' + escapeHtml(caption) + '</div>' +
+    (detail ? '<span id="followup-detail" style="font-family:var(--f-mono);font-size:10.5px;color:var(--label-dim)">' + escapeHtml(detail) + '</span>' : '') +
+    '<div style="display:flex;gap:8px;margin-left:auto">' + buttons.map(([act, label]) =>
+      '<button class="btn" data-dact="' + act + '" style="' + FU_BTN + '">' + label + '</button>').join('') + '</div>' +
+  '</div><div id="followup-picker" style="display:none;margin-bottom:10px"></div>';
+}
+
+function followupTypeSelect(it, i) {
+  return '<select class="inp" data-ffield="type" data-fi="' + i + '" aria-label="Item type" style="font-size:11px;padding:5px 8px;width:150px">' +
+    FOLLOWUP_ITEM_TYPES.map(v => '<option value="' + v + '"' + (v === it.type ? ' selected' : '') + '>' + escapeHtml(FOLLOWUP_TYPE_LABELS[v]) + '</option>').join('') +
+  '</select>';
+}
+
+// type / owner / due / private: the editable fields both the draft cards
+// and the review cards share.
+function followupFieldRow(it, i, lead, tail) {
+  return '<div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">' + lead +
+    followupTypeSelect(it, i) +
+    '<input class="inp" type="text" data-ffield="owner" data-fi="' + i + '" value="' + escapeHtml(it.owner) + '" placeholder="Owner" aria-label="Owner" maxlength="255" style="font-size:12px;width:150px;padding:5px 8px">' +
+    '<input class="inp" type="text" data-ffield="due" data-fi="' + i + '" value="' + escapeHtml(it.due || '') + '" placeholder="Due" aria-label="Due" maxlength="64" style="font-size:12px;width:120px;padding:5px 8px">' +
+    '<label title="' + escapeHtml(FOLLOWUP_PRIVACY_NOTE) + '" style="display:flex;align-items:center;gap:6px;cursor:pointer;' + FU_CAP + '">' +
+      '<input type="checkbox" data-ffield="private" data-fi="' + i + '"' + (it.private ? ' checked' : '') + '>Private</label>' +
+    (tail || '') +
+  '</div>';
+}
+
+function followupLamp(lit) {
+  return '<span style="display:inline-block;width:8px;height:8px;border-radius:50%;flex-shrink:0;background:' +
+    (lit ? AMBER + ';box-shadow:0 0 5px ' + AMBER : 'var(--edge)') + '"></span>';
+}
+
+// Amber lamp plus body-colored text: amber text alone is unreadable on the
+// light finishes.
+function followupNotice(id, text) {
+  return '<div class="unit"' + (id ? ' id="' + id + '"' : '') + ' style="padding:16px 34px;margin-top:10px;margin-bottom:10px;display:flex;align-items:center;gap:10px;font-size:12.5px;line-height:1.5;color:var(--body)">' +
+    followupLamp(true) + '<span>' + escapeHtml(text) + '</span></div>';
+}
+
+function followupDraftCard(it, i) {
+  return '<div class="unit" data-fu-item="' + i + '" style="padding:16px 34px;margin-bottom:10px">' +
+    followupFieldRow(it, i, followupLamp(true)) +
+    '<div style="font-size:13.5px;line-height:1.55;color:var(--body);margin-top:12px">' + escapeHtml(it.source_text) + '</div>' +
+    (it.reason ? '<div style="font-family:var(--f-mono);font-size:10.5px;color:var(--label-dim);margin-top:6px">' + escapeHtml(it.reason) + '</div>' : '') +
+    '<div style="margin-top:12px;padding-top:12px;border-top:1px solid var(--seg-edge)">' +
+      it.questions.map((q, qi) =>
+        '<div style="margin-bottom:8px">' +
+          '<div style="font-size:12.5px;line-height:1.45;color:var(--body);margin-bottom:4px">' + escapeHtml(q) + '</div>' +
+          '<input class="inp" type="text" data-ffield="answer" data-fi="' + i + '" data-fq="' + qi + '" value="' + escapeHtml(it.answers[qi] || '') + '" placeholder="Answer (optional)" maxlength="1000" style="font-size:12px;width:100%;padding:6px 9px">' +
+        '</div>').join('') +
+    '</div>' +
+  '</div>';
+}
+
+function followupDraftHtml(r) {
+  const asked = [], rest = [];
+  r.items.forEach((it, i) => (it.questions.length ? asked : rest).push([it, i]));
+  const failed = r.state === 'apply_failed';
+  const banner = failed
+    ? '<div class="unit" style="padding:14px 34px;margin-bottom:10px;font-size:13px;color:var(--red)">' +
+      '<div class="t-cap" style="color:var(--red);margin-bottom:6px">Rewrite ' + (r.job.status === 'cancelled' ? 'cancelled' : 'failed') + '</div>' +
+      '<div>' + escapeHtml(r.job.status === 'cancelled' ? 'The run was cancelled.' : humanizeJobError(r.job.error)) + '</div>' +
+      '<div style="color:var(--body);margin-top:4px">Your answers are kept. Edit them and apply again.</div></div>'
+    : '';
+  const trunc = r.truncated
+    ? followupNotice('', 'This summary has more items than one follow-up can take. The extra items were left out.')
+    : '';
+  const restUnit = rest.length
+    ? '<details class="unit" id="followup-rest"' + (r.restOpen ? ' open' : '') + ' style="margin-bottom:10px">' +
+      '<summary style="padding:17px 34px;cursor:pointer;list-style:none;' + FU_CAP + '"><span class="row-chevron">▸</span> No questions · ' + rest.length + ' item' + (rest.length !== 1 ? 's' : '') + '</summary>' +
+      rest.map(([it, i]) =>
+        '<div data-fu-item="' + i + '" style="padding:12px 34px;border-top:1px solid var(--seg-edge)">' +
+          '<div style="font-size:13px;line-height:1.5;color:var(--body);margin-bottom:8px">' + escapeHtml(it.source_text) + '</div>' +
+          followupFieldRow(it, i, '') +
+        '</div>').join('') +
+      '</details>'
+    : '';
+  const n = r.items.length;
+  return followupHeadUnit(
+      'Follow-up · ' + n + ' item' + (n !== 1 ? 's' : ''),
+      asked.length + ' with questions',
+      [['followup-model', 'Model'], ['followup-restart', 'Start over'], ['followup-save-draft', 'Save draft'], ['followup-apply', failed ? 'Apply again' : 'Apply']]) +
+    banner + trunc + asked.map(([it, i]) => followupDraftCard(it, i)).join('') + restUnit;
+}
+
+function followupKeptText(r) {
+  return r.items.filter(x => !x.discarded).length + ' of ' + r.items.length + ' will be kept';
+}
+
+function followupReviewHtml(r) {
+  const cards = r.items.map((it, i) =>
+    '<div class="unit" data-fu-item="' + i + '" style="padding:16px 34px;margin-bottom:10px' + (it.discarded ? ';opacity:0.45' : '') + '">' +
+      followupFieldRow(it, i, followupLamp(it.changed),
+        '<span style="' + FU_CAP + '">' + (it.changed ? 'Rewritten' : 'Unchanged') + '</span>' +
+        '<label style="display:flex;align-items:center;gap:6px;margin-left:auto;cursor:pointer;' + FU_CAP + '">' +
+          '<input type="checkbox" data-ffield="discarded" data-fi="' + i + '"' + (it.discarded ? ' checked' : '') + '>Discard</label>') +
+      '<div style="' + FU_CAP + ';margin-top:12px">Original</div>' +
+      '<div style="font-size:12.5px;line-height:1.5;color:var(--label-dim);margin:4px 0 10px">' + escapeHtml(r.sourceText[it.key] || '') + '</div>' +
+      '<textarea class="inp" data-ffield="text" data-fi="' + i + '" rows="3" maxlength="600" aria-label="Rewritten item" style="font-size:13px;width:100%;padding:8px 10px;line-height:1.55;resize:vertical">' + escapeHtml(it.text) + '</textarea>' +
+      (it.note ? '<div style="font-family:var(--f-mono);font-size:10.5px;color:var(--label-dim);margin-top:6px">' + escapeHtml(it.note) + '</div>' : '') +
+    '</div>').join('');
+  const n = r.items.length;
+  return followupHeadUnit(
+      'Follow-up review · ' + n + ' item' + (n !== 1 ? 's' : ''),
+      followupKeptText(r),
+      [['followup-model', 'Model'], ['followup-restart', 'Start over'], ['followup-save-draft', 'Save draft'], ['followup-finalize', 'Finalize']]) + cards;
+}
+
+function followupFinalizedHtml(r) {
+  const n = r.finalized.length;
+  const groups = FOLLOWUP_ITEM_TYPES.map(type => ({ type, rows: r.finalized.filter(x => x.item_type === type) })).filter(g => g.rows.length);
+  const head = followupHeadUnit(
+    'Follow-up finalized · ' + n + ' item' + (n !== 1 ? 's' : ''),
+    n ? '' : 'No items were kept',
+    [['followup-model', 'Model'], ['followup-restart', 'New follow-up']], n ? 'var(--green)' : '');
+  return head + groups.map(g =>
+    '<div class="unit" style="padding:16px 32px">' +
+      '<div style="font-family:var(--f-cond);font-weight:600;font-size:13px;text-transform:uppercase;letter-spacing:0.05em;margin-bottom:8px;color:' + AMBER + '">' + escapeHtml(FOLLOWUP_TYPE_LABELS[g.type]) + '</div>' +
+      g.rows.map(row => {
+        const meta = [row.owner, row.due, row.private ? 'private' : ''].filter(Boolean).join(' · ');
+        return '<div style="display:flex;gap:9px;font-size:13px;line-height:1.55;color:var(--body);padding:2px 0"><span style="color:' + GREEN + '">▪</span><span>' + escapeHtml(row.text) +
+          (meta ? ' <span style="font-family:var(--f-mono);font-size:10.5px;color:var(--label-dim)">' + escapeHtml(meta) + '</span>' : '') + '</span></div>';
+      }).join('') +
+    '</div>').join('');
+}
+
+// Appended below the summary cards. Owns its try/catch so a failed fetch
+// here never replaces the summary itself.
+async function followupHtml(t, summary) {
+  if (!followupAvailable(t)) return '';
+  let r;
+  try { r = await loadFollowupReview(t); }
+  catch (e) {
+    return '<div class="unit" style="padding:14px 34px;margin-top:10px;font-size:13px;color:var(--red)">Could not load the follow-up: ' + escapeHtml(e.message) + '</div>';
+  }
+  const stale = r.job && summaryStale(summary, r.job)
+    ? followupNotice('followup-stale', 'The summary was rerun after this follow-up started, so it is based on the older summary. ' + (r.state === 'finalized' ? 'Start a new follow-up' : 'Start over') + ' to use the new one.')
+    : '';
+  let html;
+  if (r.state === 'none') {
+    html = followupHeadUnit('Follow-up', 'Ask clarifying questions about these items, then rewrite each into a self-contained line',
+        [['followup-start', 'Follow-up']]);
+  } else if (r.state === 'generating' || r.state === 'applying') {
+    // One label for both phases: the poll tick repaints this container
+    // from runningContainers, which knows only "Follow-up".
+    html = '<div id="job-followup" style="margin-top:10px">' + jobRunningUnit(r.job, 'Follow-up') + '</div>';
+  } else if (r.state === 'generate_failed') {
+    html = followupHeadUnit('Follow-up ' + (r.job.status === 'cancelled' ? 'cancelled' : 'failed'),
+      r.job.status === 'cancelled' ? 'The run was cancelled' : humanizeJobError(r.job.error),
+      [['followup-model', 'Model'], ['followup-retry', 'Retry']], 'var(--red)');
+  } else if (r.state === 'review') {
+    html = followupReviewHtml(r);
+  } else if (r.state === 'finalized') {
+    html = followupFinalizedHtml(r);
+  } else {
+    html = followupDraftHtml(r);
+  }
+  return stale + html;
+}
+
+// Two-way binding: every edit writes straight into followupReview.items, so
+// a re-render keeps the draft and the handlers never scrape the DOM.
+function bindFollowupFields(root) {
+  const r = followupReview;
+  if (!r) return;
+  const rest = root.querySelector('#followup-rest');
+  if (rest) rest.addEventListener('toggle', () => { r.restOpen = rest.open; });
+  root.querySelectorAll('[data-ffield]').forEach(el => {
+    const evt = (el.tagName === 'SELECT' || el.type === 'checkbox') ? 'change' : 'input';
+    el.addEventListener(evt, () => {
+      const item = r.items[Number(el.dataset.fi)];
+      if (!item) return;
+      const field = el.dataset.ffield;
+      if (field === 'answer') { item.answers[Number(el.dataset.fq)] = el.value; return; }
+      if (field === 'private') { item.private = el.checked; return; }
+      if (field === 'discarded') {
+        item.discarded = el.checked;
+        // Patched in place: a full re-render would drop the caret.
+        const card = el.closest('[data-fu-item]');
+        if (card) card.style.opacity = el.checked ? '0.45' : '';
+        const detail = $('followup-detail');
+        if (detail) detail.textContent = followupKeptText(r);
+        return;
+      }
+      item[field] = el.value;
+    });
+  });
+}
+
+// provider/model are sent only when known; otherwise the server resolves the
+// stored followup_provider / followup_model. Never a literal fallback here:
+// sending a transcript off this machine is opt-in.
+async function startFollowup(t, provider, model) {
+  const fd = new FormData();
+  if (provider) fd.append('provider', provider);
+  if (model) fd.append('model', model);
+  await api('/api/transcripts/' + t.id + '/followup', { method: 'POST', body: fd });
+  followupReview = null;
+  toast('Follow-up queued', 'info');
+  refreshQueueBadge(true);
+  await loadTranscriptDetail(t.id);
+}
+
+// The provider/model the next run should use: the open picker if there is
+// one, otherwise the job's own. Returns null (after a toast) when the picker
+// is open with no model chosen.
+function followupChoice(r) {
+  const box = $('followup-picker');
+  if (box && box.style.display !== 'none' && $('followup-provider')) {
+    const provider = $('followup-provider').value;
+    const model = llmPickerValue('followup-model', 'followup-model-text', provider);
+    if (!model) { toast('Pick a model first', 'error'); return null; }
+    return { provider, model };
+  }
+  return { provider: r.job.provider, model: r.job.model };
+}
+
+// With no job yet the picker carries its own Start button and starts from
+// the stored settings. On an existing follow-up it only chooses what the
+// next Retry / Apply / Start over uses, prefilled from that job, so a failed
+// run can be repeated on a different model without losing the answers.
+async function toggleFollowupPicker(job) {
+  const box = $('followup-picker');
+  if (!box) return;
+  if (box.style.display !== 'none') { box.style.display = 'none'; return; }
+  box.style.display = 'block';
+  box.innerHTML = '<div class="unit" style="padding:12px 34px;font-size:12px;color:var(--label-dim)">Loading…</div>';
+  let settings = {};
+  if (job) settings = { followup_provider: job.provider, followup_model: job.model };
+  else { try { settings = await api('/api/settings'); } catch { /* picker still works, server resolves defaults */ } }
+  const prov = normalizeLlmProvider(settings.followup_provider || 'local_llm');
+  box.innerHTML = `
+    <div class="unit" style="padding:12px 34px;display:flex;gap:12px;align-items:center;flex-wrap:wrap">
+      <span class="t-unit">${job ? 'Next run uses' : 'Follow-up with'}</span>
+      <select id="followup-provider" class="inp" aria-label="Provider" style="padding:6px 8px;font-size:12px">
+        ${LLM_PROVIDERS.map(p => '<option value="' + p.id + '"' + (p.id === prov ? ' selected' : '') + '>' + p.name + '</option>').join('')}
+      </select>
+      <select id="followup-model" class="inp" aria-label="Model" style="padding:6px 8px;font-size:12px;min-width:230px"></select>
+      <input id="followup-model-text" class="inp" style="padding:6px 8px;font-size:12px;width:230px;display:none" placeholder="model served by your endpoint" title="Model name your local endpoint serves">
+      ${job ? '' : '<button id="followup-go" class="btn btn--amber" style="font-size:12px;padding:7px 14px">Start</button>'}
+    </div>`;
+  // Bound before the model list loads: that fetch can be slow against an
+  // unreachable local endpoint, and Start must not be a dead button meanwhile.
+  $('followup-provider').addEventListener('change', () =>
+    fillModelPicker('followup-model', 'followup-model-text', $('followup-provider').value, ''));
+  if (!job) $('followup-go').addEventListener('click', (e) => withBusy(e.currentTarget, async () => {
+    const provider = $('followup-provider').value;
+    const model = llmPickerValue('followup-model', 'followup-model-text', provider);
+    if (!model) { toast('Pick a model first', 'error'); return; }
+    try { await startFollowup(detailData, provider, model); } catch (err) { toast(err.message, 'error'); }
+  }));
+  await fillModelPicker('followup-model', 'followup-model-text', prov, settings.followup_model);
 }
 
 function fmtCost(n) {
@@ -5302,7 +5624,13 @@ async function renderDetailBody() {
     body.innerHTML = '<div class="empty-unit">Not available for non-voice-dump transcripts</div>';
   } else {
     body.innerHTML = '<div class="empty-unit">Loading summary…</div>';
-    body.innerHTML = (t.has_summary ? exportToolbarHtml('summary') : '') + await summaryHtml(t);
+    const html = (t.has_summary ? exportToolbarHtml('summary') : '') + await summaryHtml(t);
+    if (detailData !== t || S.detailTab !== 'summary') return;
+    body.innerHTML = html;
+    // Same reason as the review branch: this body is filled after
+    // renderDetail's own [data-dact] pass.
+    body.querySelectorAll('[data-dact]').forEach(b => b.addEventListener('click', () => detailAction(b.dataset.dact, b)));
+    bindFollowupFields(body);
   }
 }
 
@@ -5421,6 +5749,85 @@ async function detailAction(act, btn) {
     }
     if (act === 'open-dumpnotes') {
       navigate('dumpnotes');
+      return;
+    }
+    if (act === 'followup-start') {
+      await toggleFollowupPicker(null);
+      return;
+    }
+    if (act === 'followup-model') {
+      if (followupReview && followupReview.job) await toggleFollowupPicker(followupReview.job);
+      return;
+    }
+    if (act === 'followup-retry' || act === 'followup-restart') {
+      const r = followupReview;
+      if (!r || !r.job) return;
+      const choice = followupChoice(r);
+      if (!choice) return;
+      if (act === 'followup-restart' && !(await styledConfirm(r.state === 'finalized'
+        ? 'Start a new follow-up from the current summary? The finalized items stay stored, but this tab will show the new follow-up instead.'
+        : 'Start over? Your answers and edits on this follow-up are dropped.'))) return;
+      await startFollowup(t, choice.provider, choice.model);
+      return;
+    }
+    if (act === 'followup-save-draft') {
+      const r = followupReview;
+      if (!r || ['draft', 'apply_failed', 'review'].indexOf(r.state) === -1) return;
+      // Draft answers go as bare strings aligned to the question order (a
+      // generate-phase draft is stored verbatim and reloaded by index).
+      // materializeApplyInput drops unanswered questions, which would shift
+      // a second answer under the first question on reload.
+      const items = r.state === 'review'
+        ? materializeFinalizeItems(r.items)
+        : r.items.map(it => ({ key: it.key, type: it.type, owner: it.owner, due: it.due, private: it.private, answers: it.answers }));
+      await api('/api/transcripts/' + t.id + '/followup/save-draft', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ items }),
+      });
+      toast('Draft saved', 'ok');
+      return;
+    }
+    if (act === 'followup-apply') {
+      const r = followupReview;
+      if (!r || (r.state !== 'draft' && r.state !== 'apply_failed')) return;
+      const choice = followupChoice(r);
+      if (!choice) return;
+      const body = { items: materializeApplyInput(r.items) };
+      if (choice.provider) body.provider = choice.provider;
+      if (choice.model) body.model = choice.model;
+      await api('/api/transcripts/' + t.id + '/followup/apply', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(body),
+      });
+      followupReview = null;
+      toast('Follow-up rewrite queued', 'info');
+      refreshQueueBadge(true);
+      await loadTranscriptDetail(t.id);
+      return;
+    }
+    if (act === 'followup-finalize') {
+      const r = followupReview;
+      if (!r || r.state !== 'review') return;
+      const payload = materializeFinalizeItems(r.items);
+      const keep = payload.filter(it => !it.discarded);
+      if (keep.some(it => !it.text.trim())) { toast('Every kept item needs text. Fill it in or mark it discard.', 'error'); return; }
+      // An all-discarded finalize is valid here: it closes the follow-up
+      // with zero items (unlike voice dump, which refuses).
+      if (!(await styledConfirm(keep.length
+        ? 'Finalize ' + keep.length + ' item' + (keep.length !== 1 ? 's' : '') + '? Items marked discard are dropped.'
+        : 'Every item is marked discard. Finalize anyway? This closes the follow-up with no items.'))) return;
+      await api('/api/transcripts/' + t.id + '/followup/finalize', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ items: payload }),
+      });
+      // Finalize changes neither the job id nor its status, so the cache
+      // key would not move on its own.
+      followupReview = null;
+      toast('Follow-up finalized', 'ok');
+      await renderDetailBody();
       return;
     }
     if (act === 'delete-voice-note') {

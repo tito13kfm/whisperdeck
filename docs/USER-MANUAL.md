@@ -387,6 +387,26 @@ On the Transcript Detail page, click **Summarize**. Pick a provider and model, t
 
 The summary job generates meeting notes from the transcript. The result appears in the Summary tab when complete.
 
+### Follow-up Session
+
+A summary's action items, decisions, and key points are short lines, and some of them are ambiguous: an action item with no owner, a decision with no date. A follow-up session has the model ask you about those, then rewrites each item into one self-contained sentence. It is available on completed meeting transcripts that have a summary.
+
+1. **Start.** On the Summary tab, below the summary, click **Follow-up**. Pick a provider and model and click **Start**. The model reads the summary items and flags the ambiguous ones.
+2. **Answer.** Items with a clarifying question appear as cards at the top. Answer the questions you can; answers are optional. Items with no question sit in a collapsed **No questions** unit that you can open. On any item you can change the type (Action item, Decision, Reference, Question for later), set an owner and a due date, or mark it Private. **Save draft** keeps your work across a reload.
+3. **Apply.** Click **Apply**. The model rewrites each item using your answers. It never invents an owner or a date: one it proposes is only accepted if it appears in the item, your answers, or what you set.
+4. **Review.** Each card shows the original line above the rewritten sentence, marked Rewritten or Unchanged. Edit the sentence, adjust type, owner, or due, or tick **Discard**. **Save draft** works here too.
+5. **Finalize.** Click **Finalize**. The kept items are stored and listed below the summary, grouped by type. Finalizing with every item discarded is allowed and closes the follow-up with no items.
+
+If a run fails, your answers are kept: fix what you need and click **Apply again** (or **Retry** if the first step failed). Follow-up jobs are not retried automatically. To repeat a run on a different provider or model, click **Model** first and choose one; the next Retry, Apply, or Start over uses it. **Start over** discards the current draft and begins again. After finalizing, **New follow-up** starts another session. Items from the earlier session stay stored (`GET /api/transcripts/{id}/followup-items` returns them), but the Summary tab shows only the latest session.
+
+If you rerun Summarize after starting a follow-up, a notice says the follow-up is based on the older summary. It does not block anything. Start over to use the new summary.
+
+**Private items.** Private items are excluded from the follow-up rewrite, so the model is never asked to restate or expand them. This is not end-to-end privacy: the meeting transcript is sent to your configured provider by every LLM feature, and both follow-up phases include a transcript excerpt.
+
+The private flag is stored with the item. Nothing else reads it yet.
+
+**Defaults.** The picker starts from the `followup_provider` and `followup_model` settings (`local_llm` and `gpt-oss-20b-mxfp4-GGUF` unless changed through `PUT /api/settings`). A follow-up handles up to 40 summary items; extra items are left out and the draft says so.
+
 ### Context Documents
 
 Before running a correction or summary, you can attach a **context document** - a meeting agenda, slide deck text, or any document that provides domain context. The LLM uses this context to improve accuracy.
@@ -509,6 +529,7 @@ The Queue screen shows every background job with live progress, cancel/resume/re
 | Transcription | Chunked transcription (files > 5 min) | Yes, per-chunk | Retry failed chunks |
 | Correction | LLM transcript correction | Yes | Yes |
 | Summary | LLM meeting summary | Yes | Yes |
+| Follow-up | Clarifying questions over a summary, then the rewrite | Yes | Yes (not retried automatically) |
 | Rediarize | Re-running speaker diarization | Yes | Yes |
 | Voice Match | Matching speakers against roster | Yes | Yes |
 
@@ -796,6 +817,11 @@ curl -sb cookies.txt -c cookies.txt -X POST http://localhost:9781/api/login \
 | | `POST` | `/api/transcripts/{id}/format/{target}` | Reformat (dictation) |
 | | `POST` | `/api/transcripts/{id}/context` | Attach context doc |
 | | `GET` | `/api/transcripts/{id}/summary` | Get summary |
+| | `POST` | `/api/transcripts/{id}/followup` | Start a follow-up session (clarifying questions) |
+| | `POST` | `/api/transcripts/{id}/followup/save-draft` | Save follow-up draft or review edits |
+| | `POST` | `/api/transcripts/{id}/followup/apply` | Rewrite the items from the answered draft |
+| | `POST` | `/api/transcripts/{id}/followup/finalize` | Store the reviewed items |
+| | `GET` | `/api/transcripts/{id}/followup-items` | List finalized follow-up items |
 | **Speakers** | `POST` | `/api/transcripts/{id}/speakers/rename` | Rename speaker |
 | | `POST` | `/api/transcripts/{id}/segments/retag` | Re-tag segments |
 | | `POST` | `/api/transcripts/{id}/relabel-undo` | Undo speaker relabel |

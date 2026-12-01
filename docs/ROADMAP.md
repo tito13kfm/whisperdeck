@@ -32,10 +32,11 @@ file isn't touched in the same session, that's a bug — fix it before moving on
 - pyannote.audio voice-ID embedding backend (`docs/superpowers/plans/2026-07-21-pyannote-voice-id-backend.md`)
 - Diarization misidentification fixes, issue #67: metadata persistence, channel-aware live-stereo diarization, undo for bulk speaker relabels (closes #55), per-line speaker-confidence signal, post-review hardening (`docs/superpowers/plans/2026-07-22-issue-67-diarization.md`) — merged via PR #72. Phase 5 (contingent repro runbook) only runs if over-splitting persists in production.
 - Voice dump: multi-item stream-of-consciousness capture (`docs/plans/12-voice-dump-multi-item-capture.md`) — closed as #261; one long dictation splits into separate bugs/ideas/todos through a review/finalize step
+- Post-meeting follow-up session (`docs/plans/14-followup-session.md`) — closed as #253; after a meeting summary, an LLM pass asks clarifying questions about ambiguous items, the owner answers on the Summary tab, and a second pass rewrites each item into a self-contained, typed row in `followup_items`. Shipped as two PRs (backend #457, then UI).
 
 ## In Progress
 
-- **Post-meeting follow-up session** (#253) — after a meeting summary, an LLM pass asks clarifying questions about ambiguous action items and decisions, the owner answers inline on the Summary tab, and a second pass rewrites each item into a self-contained, typed row in a new `followup_items` table. Design locked in `docs/plans/14-followup-session.md`; shipping as two PRs (backend, then UI).
+Nothing in progress.
 
 ## Designed, not scheduled
 
