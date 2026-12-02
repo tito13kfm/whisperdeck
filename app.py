@@ -1248,6 +1248,24 @@ async def update_provider_config(name: str, data: dict = Body(...), db: Session 
     return {"ok": True, "name": name}
 
 
+@app.get("/api/providers/{name}/health")
+async def provider_health(name: str, db: Session = Depends(get_db), current_user: User = Depends(get_current_user)):
+    """Live check of one provider with the user's saved config. On demand
+    only (the Service panel's Test button): GET /api/providers never probes
+    the network."""
+    from backends import get_provider, list_providers
+    from services.settings import resolve_provider_key
+
+    if name not in [p["id"] for p in list_providers()]:
+        raise HTTPException(status_code=404, detail=f"Unknown provider: {name}")
+    _, prov_config = resolve_provider_key(db, current_user.id, name)
+    try:
+        health = await get_provider(name, prov_config).check_health()
+    except Exception as e:
+        health = {"ok": False, "error": str(e)}
+    return {"ok": bool(health.get("ok")), "error": health.get("error")}
+
+
 @app.get("/api/providers/{name}/models")
 async def list_provider_models(name: str, db: Session = Depends(get_db), current_user: User = Depends(get_current_user)):
     """Fetch available transcription models for a given provider (live if possible)."""
