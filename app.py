@@ -1179,7 +1179,14 @@ async def get_providers(db: Session = Depends(get_db), current_user: User = Depe
         else:
             p["configured"] = False
             p["is_active"] = False
-        if not p["needs_key"]:
+        if p["id"] == "local":
+            # A server reached over the network. Probing it here cost every
+            # Transcribe and Service panel load about two seconds when
+            # nothing was listening, and it probed the default URL, never
+            # the saved one. Ready means a URL is saved; the panel's Test
+            # button does the live check.
+            p["configured"] = bool(saved and saved.api_url)
+        elif not p["needs_key"]:
             # Local providers: "no key needed" isn't "ready" — the optional
             # package (faster-whisper, moonshine-voice) might not be
             # installed. Probe check_health instead of trusting needs_key,
@@ -1239,6 +1246,24 @@ async def update_provider_config(name: str, data: dict = Body(...), db: Session 
 
     db.commit()
     return {"ok": True, "name": name}
+
+
+@app.get("/api/providers/{name}/health")
+async def provider_health(name: str, db: Session = Depends(get_db), current_user: User = Depends(get_current_user)):
+    """Live check of one provider with the user's saved config. On demand
+    only (the Service panel's Test button): GET /api/providers never probes
+    the network."""
+    from backends import get_provider, list_providers
+    from services.settings import resolve_provider_key
+
+    if name not in [p["id"] for p in list_providers()]:
+        raise HTTPException(status_code=404, detail=f"Unknown provider: {name}")
+    _, prov_config = resolve_provider_key(db, current_user.id, name)
+    try:
+        health = await get_provider(name, prov_config).check_health()
+    except Exception as e:
+        health = {"ok": False, "error": str(e)}
+    return {"ok": bool(health.get("ok")), "error": health.get("error")}
 
 
 @app.get("/api/providers/{name}/models")

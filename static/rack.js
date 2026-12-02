@@ -1577,16 +1577,16 @@ async function ensureProviders() {
   const gen = ++providersLoadGen;
   const provs = await api('/api/providers');
   if (gen !== providersLoadGen) return; // stale response
-  // `configured` already reflects reality for both kinds: for local
-  // providers the backend probed check_health (package actually
-  // importable), for hosted providers it means a key is saved.
+  // `configured` means: package importable (builtin, moonshine), a URL is
+  // saved (the local server, which is not probed on page load), or a key is
+  // saved (hosted providers).
   S.providers = provs.map(p => ({
     id: p.id,
     name: p.name,
     ready: p.configured,
     needsKey: p.needs_key,
     statusText: p.name + (!p.needs_key
-      ? (p.configured ? ' · local · ready' : ' · local · not installed')
+      ? (p.configured ? ' · local · ready' : p.id === 'local' ? ' · no URL saved — see service panel' : ' · local · not installed')
       : (p.configured ? ' · key connected · ready' : ' · no key — see service panel')),
     models: [p.default_model].filter(Boolean),
     modelsFetched: false,
@@ -6920,7 +6920,15 @@ async function loadSettingsPage() {
         }
         // key/url kinds only reach here — hf and url-save both return above,
         // so this guard can't block hf's status-check or url-save's clear.
-        if (!val) { toast('Enter a key first', 'info'); return; }
+        if (!val) { toast(j.kind === 'url' ? 'Enter a URL first' : 'Enter a key first', 'info'); return; }
+        if (j.kind === 'url') {
+          // The lamp only says a URL is saved. Test is the live check, and
+          // the models call below cannot be it: it falls back to a stock list.
+          const h = await api('/api/providers/' + j.id + '/health');
+          S.providers = [];
+          setJackLed(j.id, true);
+          if (!h.ok) { toast(j.name + ': URL saved, but no server answered there', 'error'); return; }
+        }
         const r = await api('/api/providers/' + j.id + '/models');
         const n = (r.models || []).length;
         setJackLed(j.id, true);
