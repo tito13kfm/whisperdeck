@@ -221,7 +221,10 @@ def test_unconfirmed_meeting_explains_why_followup_is_missing(page, registered_u
         session.close()
 
     _open_summary(page, meeting_id, "Unconfirmed mode meeting")
-    assert "Available once the mode is confirmed" in page.locator("#followup-head").inner_text()
+    hint = page.locator("#followup-head").inner_text()
+    assert "Available once the mode is confirmed" in hint
+    # One press moves off Meeting, so the hint has to say the button cycles.
+    assert "cycles through the modes" in hint
     assert page.locator("[data-dact='followup-start']").count() == 0
     assert "Auto-detect failed" in page.locator("#page-detail").inner_text()
 

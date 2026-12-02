@@ -1743,7 +1743,7 @@ async function renderTranscribe() {
             <div class="mfd-btncol-wrap"><div class="mfd-btncol" id="mfd-leftcol"></div></div>
             <div class="mfd-seam"></div>
             <div class="mfd-screen" id="mfd-screenwrap">
-              <div class="mfd-rows" id="mfd-screen" aria-live="polite"></div>
+              <div class="mfd-rows" id="mfd-screen"></div>
               <div class="mfd-band" id="mfd-band"></div>
             </div>
             <div class="mfd-seam"></div>
@@ -5281,7 +5281,7 @@ async function followupHtml(t, summary) {
   if (!followupAvailable(t)) {
     // a meeting whose mode was never confirmed gets a pointer instead of a missing section
     return t.kind === 'meeting' && t.status === 'completed'
-      ? followupHeadUnit('Follow-up', 'Available once the mode is confirmed. Press the Mode button above to confirm it.', [])
+      ? followupHeadUnit('Follow-up', 'Available once the mode is confirmed. Press the Mode button above until it shows Meeting again (it cycles through the modes).', [])
       : '';
   }
   let r;
@@ -5461,7 +5461,7 @@ function renderDetail() {
   const cs = t.classification_status || 'override';
   let classStatusText = '';
   if (cs === 'pending') classStatusText = 'Detecting mode…';
-  else if (cs === 'failed') classStatusText = 'Auto-detect failed. Press to set the mode.';
+  else if (cs === 'failed') classStatusText = 'Auto-detect failed. Press Mode to cycle to the right one.';
   else if (cs === 'uncertain') classStatusText = (t.classification_confidence != null ? Math.round(t.classification_confidence * 100) + '% — uncertain' : 'Uncertain');
   else if (cs === 'success') {
     classStatusText = (t.classification_confidence != null ? Math.round(t.classification_confidence * 100) + '% confidence' : '');
