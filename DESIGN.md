@@ -237,6 +237,7 @@ Rows with an LED, a condensed uppercase label, and an optional mono count. The a
 - **VFD:** uppercase cyan text in a dark recessed window of fixed width. Text scrolls as a marquee only when it overflows.
 - **LED bargraph:** a row of 1px-radius cells, unlit by default, lit in the status color with a glow.
 - **Status badge:** mono uppercase text in the lamp color for the state.
+- **Tape counter:** four mechanical wheels beside the Deck A window, showing elapsed minutes and seconds of the running job or recording. It holds its value when the run stops and a Reset key zeroes it. It is a mechanism, not a lamp: ivory digits (`--window-ink`) in IBM Plex Mono on black wheels, no glow, the same on every finish. Wheels roll forward (320ms) and snap on a wrap or a reset. It rolls over at 100 minutes; the Deck A status line carries the full time.
 
 ### Knobs and toggles
 A metal plate with a knurled grip and a green pointer. Clicking steps the position (120ms). Toggles are a paddle in a slot, up for on, with a green glow when on. Each sits beside a mono caption and a VFD showing the current value.
@@ -245,14 +246,14 @@ A metal plate with a knurled grip and a green pointer. Clicking steps the positi
 Deck windows are dark recessed panes holding the reels. The drop target is the same pane with a dashed border. The Signal Path display is a single large VFD screen in a bezel with rack handles, square soft-keys down one side, and chevron keys for navigation. Its screen carries a faint dot-matrix grid, the one place a screen texture is used.
 
 ### Motion
-Reels spin, VFD text scrolls, lamps pulse while waiting. Decorative motion (reels, marquees, the ticker) stops under `prefers-reduced-motion` and when the Motion toggle is off. Informational motion (the waiting pulse, the busy spinner) keeps running.
+Reels spin, VFD text scrolls, lamps pulse while waiting. Decorative motion (reels, marquees, the ticker, the roll of the tape counter wheels) stops under `prefers-reduced-motion` and when the Motion toggle is off. Informational motion (the waiting pulse, the busy spinner) keeps running.
 
 ## Do's and Don'ts
 
 ### Do:
 - **Do** put new content on a rack unit and stack it in the column with the existing 3px gap.
 - **Do** use the chassis variables for surfaces and text so all four finishes work.
-- **Do** give headline counts a nixie, set values a VFD, progress a bargraph, and state a lamp. Inline numbers (row metadata, counters) stay in mono captions.
+- **Do** give headline counts a nixie, set values a VFD, progress a bargraph, and state a lamp. Inline numbers (row metadata, counters) stay in mono captions. The tape counter is the one mechanical readout: it counts tape, so it gets wheels, not a tube.
 - **Do** keep legends uppercase and spaced, and readable content in Barlow sentence case.
 - **Do** keep control widths fixed so changing values do not shift the layout.
 - **Do** make decorative animation stop under reduced motion and the Motion toggle.
