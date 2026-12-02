@@ -235,6 +235,9 @@ function humanizeJobError(raw) {
   if (/did not return valid JSON/i.test(raw)) {
     return 'The AI model returned an unreadable response. Try rerunning — if it keeps happening, try a different model.';
   }
+  if (/classifier returned invalid kind/i.test(raw)) {
+    return 'The AI model could not tell what kind of recording this is. Open the transcript and set the mode yourself, or rerun.';
+  }
   const apiErr = raw.match(/API error \((\d+)\)/);
   if (apiErr) {
     return 'The AI provider returned an error (HTTP ' + apiErr[1] + '). Check the provider/model configuration and try again.';
@@ -3508,7 +3511,7 @@ const KIND_LABELS = {
   transcription: 'TRANSCRIBE', correction: 'CORRECT', summary: 'SUMMARIZE', rediarize: 'DIARIZE',
   voice_match: 'VOICE MATCH', voice_note: 'VOICE NOTE', voice_dump: 'VOICE DUMP', tagging: 'TAG',
   format_markdown: 'MD NOTE', format_email: 'EMAIL DRAFT', format_coding_prompt: 'CODE PROMPT', classify_intent: 'CLASSIFY',
-  followup: 'FOLLOW-UP',
+  followup: 'FOLLOW-UP', classify_pipeline: 'MODE DETECT', assistant: 'ASSISTANT',
 };
 
 // computeBatchAggregate lives in ./batch_aggregate.js -- kept dependency-free
@@ -3564,8 +3567,8 @@ async function loadQueue(opts = {}) {
 
     batchHtml += `
     <details class="unit batch-group" data-bid="${escapeHtml(bid)}" ${batchOpen ? 'open' : ''}>
-      <summary style="list-style:none;cursor:pointer;padding:12px 22px 12px 34px;display:grid;grid-template-columns:88px 1fr 170px 100px;align-items:center;gap:14px">
-        <span class="vfd" style="width:88px"><span>BATCH</span></span>
+      <summary style="list-style:none;cursor:pointer;padding:12px 22px 12px 34px;display:grid;grid-template-columns:104px 1fr 170px 100px;align-items:center;gap:14px">
+        <span class="vfd" style="width:104px"><span>BATCH</span></span>
         <div style="min-width:0">
           <div style="font-weight:600;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">Batch — ${total} file${total !== 1 ? 's' : ''} — ${escapeHtml(titles)}</div>
           <div style="font-family:var(--f-mono);font-size:11px;color:var(--label-dim);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${escapeHtml(statusLine)}${statusLine && durText ? ' · ' : ''}${escapeHtml(durText)}</div>
@@ -3601,6 +3604,7 @@ async function loadQueue(opts = {}) {
           </div>
         </summary>
         <div style="padding:10px 22px 12px 22px;border-top:1px solid var(--panel-lo);display:flex;gap:8px;flex-wrap:wrap">
+          ${j.error ? '<div style="flex-basis:100%;font-size:12.5px;line-height:1.5;color:var(--red-text)">' + escapeHtml(humanizeJobError(j.error)) + '</div>' : ''}
           ${jobActions(j)}
         </div>
       </details>`;
@@ -3618,8 +3622,8 @@ async function loadQueue(opts = {}) {
       j.error ? humanizeJobError(j.error) : null, timeAgo(j.created_at)].filter(Boolean).join(' · ');
     return `
     <details class="unit" data-qid="${escapeHtml(String(j.id))}" ${openIds.has(String(j.id)) ? 'open' : ''}>
-      <summary style="list-style:none;cursor:pointer;padding:12px 22px 12px 34px;display:grid;grid-template-columns:88px 1fr 170px 100px;align-items:center;gap:14px">
-        <span class="vfd" style="width:88px"><span>${KIND_LABELS[j.kind] || j.kind}</span></span>
+      <summary style="list-style:none;cursor:pointer;padding:12px 22px 12px 34px;display:grid;grid-template-columns:104px 1fr 170px 100px;align-items:center;gap:14px">
+        <span class="vfd" style="width:104px"><span>${KIND_LABELS[j.kind] || j.kind}</span></span>
         <div style="min-width:0">
           <div style="font-weight:600;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${escapeHtml(j.title || 'Untitled')}</div>
           <div style="font-family:var(--f-mono);font-size:11px;color:${j.error ? 'var(--red-text)' : 'var(--label-dim)'};margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${escapeHtml(meta)}</div>
@@ -3631,6 +3635,7 @@ async function loadQueue(opts = {}) {
         </div>
       </summary>
       <div style="padding:12px 22px 14px 34px;border-top:1px solid var(--panel-lo);display:flex;gap:8px;flex-wrap:wrap">
+        ${j.error ? '<div style="flex-basis:100%;font-size:12.5px;line-height:1.5;color:var(--red-text)">' + escapeHtml(humanizeJobError(j.error)) + '</div>' : ''}
         ${jobActions(j)}
       </div>
     </details>`;
@@ -5273,7 +5278,14 @@ function followupFinalizedHtml(r) {
 // Appended below the summary cards. Owns its try/catch so a failed fetch
 // here never replaces the summary itself.
 async function followupHtml(t, summary) {
-  if (!followupAvailable(t)) return '';
+  if (!followupAvailable(t)) {
+    // a meeting whose mode was never confirmed gets a pointer instead of a missing section
+    return t.kind === 'meeting' && t.status === 'completed'
+      ? followupHeadUnit('Follow-up', t.classification_status === 'pending'
+          ? 'Available once mode detection finishes.'   // still running: nothing for the user to press yet
+          : 'Available once the mode is confirmed. Press the Mode button above until it shows Meeting again (it cycles through the modes).', [])
+      : '';
+  }
   let r;
   try { r = await loadFollowupReview(t); }
   catch (e) {
@@ -5450,8 +5462,8 @@ function renderDetail() {
   const kindLabel = kind === 'voice_note' ? 'Voice note' : kind === 'voice_dump' ? 'Voice dump' : (kind.charAt(0).toUpperCase() + kind.slice(1));
   const cs = t.classification_status || 'override';
   let classStatusText = '';
-  if (cs === 'pending') classStatusText = 'Classifying…';
-  else if (cs === 'failed') classStatusText = 'Failed';
+  if (cs === 'pending') classStatusText = 'Detecting mode…';
+  else if (cs === 'failed') classStatusText = 'Auto-detect failed. Press Mode to cycle to the right one.';
   else if (cs === 'uncertain') classStatusText = (t.classification_confidence != null ? Math.round(t.classification_confidence * 100) + '% — uncertain' : 'Uncertain');
   else if (cs === 'success') {
     classStatusText = (t.classification_confidence != null ? Math.round(t.classification_confidence * 100) + '% confidence' : '');
