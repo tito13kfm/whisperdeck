@@ -3048,7 +3048,7 @@ function renderBulkFileRow(bf, i) {
         <option value="voice_note" ${(bf.kind || S.bulkDefaults.kind) === 'voice_note' ? 'selected' : ''}>Voice Note</option>
         <option value="voice_dump" ${(bf.kind || S.bulkDefaults.kind) === 'voice_dump' ? 'selected' : ''}>Audit / stream-of-consciousness dump</option>
       </select>
-      <select class="inp bulk-field" data-bulk-idx="${i}" data-field="language" aria-label="Language for ${escapeHtml(bf.file.name)}" style="font-size:11px;width:100px">
+      <select class="inp bulk-field" data-bulk-idx="${i}" data-field="language" aria-label="Language for ${escapeHtml(bf.file.name)}" style="font-size:11px;width:128px">
         ${LANGUAGES.map(l => '<option value="' + l + '" ' + ((bf.language == null && l === 'Auto-detect') || bf.language === (l === 'Auto-detect' ? 'auto' : l.toLowerCase().slice(0, 2)) ? 'selected' : '') + '>' + escapeHtml(l) + '</option>').join('')}
       </select>
       <input type="number" class="inp bulk-field" data-bulk-idx="${i}" data-field="num_speakers" min="1" max="12" value="${bf.num_speakers != null ? bf.num_speakers : ''}" placeholder="auto" style="width:70px;font-size:11px;display:${(bf.diarize != null ? bf.diarize : S.bulkDefaults.diarize) ? '' : 'none'}">
@@ -6520,7 +6520,7 @@ async function renderFilesPage() {
   try { data = await api('/api/files'); } catch (e) { toast(e.message, 'error'); return; }
 
   const fileRow = (f, group) => `
-    <div style="display:flex;align-items:center;gap:12px;padding:9px 22px 9px 34px;border-bottom:1px solid var(--seg-edge)">
+    <div style="display:flex;align-items:center;gap:12px;padding:9px 34px;border-bottom:1px solid var(--seg-edge)">
       <input type="checkbox" data-file-select="${group}" data-name="${escapeHtml(f.name)}" aria-label="Select ${escapeHtml(f.name)}" style="flex-shrink:0">
       <div style="flex:1;min-width:0">
         <div style="font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${
@@ -6731,7 +6731,7 @@ async function loadSettingsPage() {
       ${JACK_DEFS.map(j => jackRow(j, connected[j.id])).join('')}
     </div>
 
-    <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:30px">
+    <div style="display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;margin-top:30px">
       <div>
         <div class="t-cap" style="font-size:11px;letter-spacing:0.14em;margin:0 0 8px 36px">Term glossary</div>
         <div id="term-glossary-panel" class="unit unit--svc" style="border-radius:3px;padding:16px 30px;height:100%">
@@ -6815,7 +6815,7 @@ async function loadSettingsPage() {
       </div>
     </div>
 
-    <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:30px">
+    <div style="display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;margin-top:30px">
       <div>
         <div class="t-cap" style="font-size:11px;letter-spacing:0.14em;margin:0 0 8px 36px">Environment readout</div>
         <div class="unit unit--svc" style="border-radius:3px;padding:16px 30px;display:flex;align-items:center;gap:16px;height:100%">
@@ -6831,7 +6831,7 @@ async function loadSettingsPage() {
             <input id="export-dir-input" type="text" value="${escapeHtml(settings.export_directory || '')}" placeholder="e.g. C:\\Users\\you\\Documents\\Vault" style="font-family:var(--f-mono);font-size:11px;background:var(--input);border:1px solid var(--input-edge);color:var(--label);padding:6px 8px;border-radius:2px;flex:1;min-width:0">
             <button id="export-dir-save" style="font-family:var(--f-cond);font-weight:600;font-size:11px;text-transform:uppercase;letter-spacing:0.03em;background:var(--input);border:1px solid var(--input-edge);color:var(--label);padding:6px 12px;border-radius:2px;cursor:pointer;white-space:nowrap">Save</button>
           </div>
-          <div style="display:flex;align-items:center;justify-content:flex-end;gap:8px">
+          <div style="display:flex;align-items:center;justify-content:flex-end;flex-wrap:wrap;gap:8px">
             ${S.isAdmin ? `<button id="svc-invite-code" style="font-family:var(--f-cond);font-weight:600;font-size:12px;text-transform:uppercase;letter-spacing:0.03em;background:var(--input);border:1px solid var(--amber);color:var(--amber-text);padding:7px 16px;border-radius:2px;cursor:pointer">Generate invite code</button>` : ''}
             ${S.isAdmin ? `<button id="svc-reset-code" style="font-family:var(--f-cond);font-weight:600;font-size:12px;text-transform:uppercase;letter-spacing:0.03em;background:var(--input);border:1px solid var(--amber);color:var(--amber-text);padding:7px 16px;border-radius:2px;cursor:pointer">Generate reset code</button>` : ''}
             <button id="svc-logout" style="font-family:var(--f-cond);font-weight:600;font-size:12px;text-transform:uppercase;letter-spacing:0.03em;background:var(--input);border:1px solid var(--red);color:var(--red-text);padding:7px 16px;border-radius:2px;cursor:pointer">Log out</button>
