@@ -13,8 +13,10 @@ colors:
   window-black: "#0B0C0D"
   input-well: "#1D1F22"
   silkscreen-ivory: "#D8D3C4"
-  silkscreen-dim: "#9B9A94"
-  silkscreen-faint: "#6E6D68"
+  silkscreen-dim: "#ACABA6"
+  silkscreen-faint: "#ACABA6"
+  fault-red-text: "#EC948D"
+  window-ink: "#ACABA6"
   body-ivory: "#C9C4B6"
   pilot-amber: "#E0A83E"
   amber-ink: "#241C0C"
@@ -153,13 +155,15 @@ A neutral warm-grey chassis with ivory silkscreen, lit by a small fixed set of l
 - **Rack Black** (`--rack`): the cabinet behind everything. **Rail Black** (`--rail`) is the navigation rail.
 - **Faceplate Grey** (`--panel`, with `--panel-hi` and `--panel-lo`): the unit face, drawn as a vertical gradient that is lighter at the top edge and darker at the bottom. **Service Grey** (`--svc`) is the darker variant for settings units.
 - **Window Black** (`--window`): the inside of deck windows. **Input Well** (`--input`): fields on service units.
-- **Silkscreen Ivory** (`--label`), **Silkscreen Dim** (`--label-dim`), **Silkscreen Faint** (`--label-faint`): panel legends at three strengths. **Body Ivory** (`--body`) is for running text.
+- **Silkscreen Ivory** (`--label`) and **Silkscreen Dim** (`--label-dim`): panel legends at two strengths. Dim is set per finish to the lightest value that still reaches 4.5:1 on every chassis surface. `--label-faint` is kept as an alias of dim, because a third, fainter strength cannot meet that bar on these panels. Placeholders use dim. **Body Ivory** (`--body`) is for running text.
 - **Key Metal** (`--key-metal` gradient) with **Key Ink** (`--key-ink`): the piano keys, knob plates, and toggle plates.
 
 ### Named Rules
 **The Emitter Rule.** Saturated color belongs first to things that emit light: LEDs, nixies, VFDs, the oscilloscope trace. Chassis surfaces stay neutral. The same colors carry their meaning onto a few non-lamps: status badge text, the left edge of a toast, the amber and red buttons, and the nixie-orange border of an open batch group.
 
 **The Constant Hardware Rule.** Chassis tokens are overridden per finish. Hardware and semantic colors are not themed. A new color should be declared as one or the other.
+
+**The Lamp Ink Rule.** A lamp color used as text on the chassis goes through its text token: `--green-text`, `--amber-text`, `--red-text`, `--nixie-text`. The dark finishes keep the lamp value where it already reaches 4.5:1 (red is lightened to `#EC948D`). Silverface and Champagne override all four with dark inks of the same hue. The lamps, nixies, VFDs, borders and fills keep the constant hardware colors. Text inside a dark window (the Signal Path display, a nixie) also keeps the lamp color. Legends printed inside a deck window use `--window-ink`, a constant, because that glass is dark on every finish.
 
 **The Semantic Lamp Rule.** Green is done or ready, amber is working or waiting, red is failed, unlit is idle. Wherever these colors appear, they keep that meaning.
 

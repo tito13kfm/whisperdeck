@@ -75,7 +75,8 @@ const THEMES = {
   'silverface': {
     '--rack': '#E7E2D5', '--rail': '#DCD6C6', '--rail-edge': '#C2BCAA',
     '--panel-hi': '#F6F4EE', '--panel': '#E5E2D8', '--panel-lo': '#CDC9BC', '--edge': '#ACA795',
-    '--label': '#2C2A24', '--label-dim': '#6E695C', '--label-faint': '#979181', '--body': '#3D3A31',
+    '--label': '#2C2A24', '--label-dim': '#565248', '--body': '#3D3A31',
+    '--green-text': '#1F5E2E', '--amber-text': '#6C4D11', '--red-text': '#9F251B', '--nixie-text': '#8F3900',
     '--hover': '#DBD7CB', '--hover-rail': '#D6D0C0', '--nav-active': '#D3CDBB', '--nav-border': '#B4AE9C',
     '--svc-hi': '#EAE7DE', '--svc': '#DEDACE', '--svc-lo': '#C6C2B4', '--svc-edge': '#AAA593',
     '--inset-edge': '#B0AB99', '--input': '#F2F0E8', '--input-edge': '#B0AB99',
@@ -84,7 +85,8 @@ const THEMES = {
   'champagne': {
     '--rack': '#EFE8D8', '--rail': '#E4D9BE', '--rail-edge': '#C8BB98',
     '--panel-hi': '#F4EBD3', '--panel': '#E9DDBE', '--panel-lo': '#D2C29C', '--edge': '#AE9D74',
-    '--label': '#3E3524', '--label-dim': '#7C7054', '--label-faint': '#A29572', '--body': '#4A4030',
+    '--label': '#3E3524', '--label-dim': '#584F3B', '--body': '#4A4030',
+    '--green-text': '#1D5A2D', '--amber-text': '#684A11', '--red-text': '#96231A', '--nixie-text': '#873600',
     '--hover': '#E0D4B4', '--hover-rail': '#DCD0AE', '--nav-active': '#DCCEA8', '--nav-border': '#BBAB82',
     '--svc-hi': '#EDE3C9', '--svc': '#E2D5B4', '--svc-lo': '#CBBB92', '--svc-edge': '#AC9B70',
     '--inset-edge': '#B5A47B', '--input': '#F5EEDC', '--input-edge': '#B5A47B',
@@ -93,7 +95,8 @@ const THEMES = {
   'blue-glass': {
     '--rack': '#07090E', '--rail': '#0B0D13', '--rail-edge': '#1B1F2B',
     '--panel-hi': '#292E3A', '--panel': '#212630', '--panel-lo': '#161A22', '--edge': '#141823',
-    '--label': '#D9DDEA', '--label-dim': '#8A90A4', '--label-faint': '#5C6274', '--body': '#C2C7D7',
+    '--label': '#D9DDEA', '--label-dim': '#949AAC', '--body': '#C2C7D7',
+    '--red-text': '#E77A71',
     '--hover': '#2B303D', '--hover-rail': '#151923', '--nav-active': '#171B26', '--nav-border': '#2B3140',
     '--svc-hi': '#1D212B', '--svc': '#161A23', '--svc-lo': '#0F1218', '--svc-edge': '#10131B',
     '--inset-edge': '#10131B', '--input': '#10131B', '--input-edge': '#0B0E15',
@@ -544,7 +547,7 @@ function renderAssistant() {
 
   input.addEventListener('input', () => {
     charCount.textContent = input.value.length + ' / 2000';
-    charCount.style.color = input.value.length > 1900 ? 'var(--amber)' : 'var(--label-dim)';
+    charCount.style.color = input.value.length > 1900 ? 'var(--amber-text)' : 'var(--label-dim)';
   });
   sendBtn.addEventListener('click', () => submitAssistantRequest());
   input.addEventListener('keydown', (e) => {
@@ -556,7 +559,7 @@ function renderAssistant() {
   if (S._assistantPrefill) {
     input.value = S._assistantPrefill;
     charCount.textContent = input.value.length + ' / 2000';
-    charCount.style.color = input.value.length > 1900 ? 'var(--amber)' : 'var(--label-dim)';
+    charCount.style.color = input.value.length > 1900 ? 'var(--amber-text)' : 'var(--label-dim)';
     delete S._assistantPrefill;
   }
 }
@@ -676,7 +679,7 @@ function showAssistantResult(request, result) {
   const filePath = inner.file_path || null;
   const preview = inner.preview || summary;
 
-  let html = '<div class="t-cap" style="font-size:11px;margin-bottom:8px;color:var(--green)">Complete</div>';
+  let html = '<div class="t-cap" style="font-size:11px;margin-bottom:8px;color:var(--green-text)">Complete</div>';
   if (summary) {
     html += '<div class="unit" style="padding:16px;margin-bottom:10px;font-size:13px;line-height:1.6;color:var(--body);white-space:pre-wrap">' + escapeHtml(summary) + '</div>';
   }
@@ -702,7 +705,7 @@ function showAssistantError(request, error) {
   if (!el) return;
   el.style.display = 'block';
   el.innerHTML =
-    '<div class="t-cap" style="font-size:11px;margin-bottom:8px;color:var(--red)">Error</div>' +
+    '<div class="t-cap" style="font-size:11px;margin-bottom:8px;color:var(--red-text)">Error</div>' +
     '<div style="font-size:12px;color:var(--body);margin-bottom:10px">' + escapeHtml(error || 'Unknown error') + '</div>' +
     '<button id="assistant-retry" class="btn" style="font-size:11px;padding:6px 12px;border-color:var(--inset-edge)">Retry</button>';
   $('assistant-retry')?.addEventListener('click', () => submitAssistantRequest());
@@ -1076,7 +1079,7 @@ async function showGenerateResetCode() {
     <input class="inp" id="fp-username" type="text" placeholder="username" style="font-size:13px;padding:8px 10px;width:100%;margin-bottom:16px">
     <div id="fp-token-result" style="display:none;margin-bottom:14px;padding:12px;border:1px solid var(--nixie);border-radius:2px;background:var(--nixie-bg)">
       <div style="font-family:var(--f-mono);font-size:10px;text-transform:uppercase;color:var(--label-dim);margin-bottom:6px">Reset code (valid 1 hour)</div>
-      <div id="fp-token-text" style="font-family:var(--f-mono);font-size:12px;color:var(--nixie);word-break:break-all;text-shadow:0 0 4px rgba(255,138,61,0.4)"></div>
+      <div id="fp-token-text" style="font-family:var(--f-mono);font-size:12px;color:var(--nixie-text);word-break:break-all;text-shadow:0 0 4px rgba(255,138,61,0.4)"></div>
       <div style="font-size:10px;color:var(--label-dim);margin-top:8px">Give this code to the operator — they enter it on the login screen.</div>
     </div>
     <div class="modal-actions">
@@ -1105,7 +1108,7 @@ async function showGenerateInviteCode() {
     <div style="font-size:13px;color:var(--label-dim);margin-bottom:14px">Mints a single-use registration invite. Share it out-of-band with the person you're inviting.</div>
     <div id="iv-token-result" style="display:none;margin-bottom:14px;padding:12px;border:1px solid var(--nixie);border-radius:2px;background:var(--nixie-bg)">
       <div style="font-family:var(--f-mono);font-size:10px;text-transform:uppercase;color:var(--label-dim);margin-bottom:6px">Invite code (valid 72 hours, single use)</div>
-      <div id="iv-token-text" style="font-family:var(--f-mono);font-size:12px;color:var(--nixie);word-break:break-all;text-shadow:0 0 4px rgba(255,138,61,0.4)"></div>
+      <div id="iv-token-text" style="font-family:var(--f-mono);font-size:12px;color:var(--nixie-text);word-break:break-all;text-shadow:0 0 4px rgba(255,138,61,0.4)"></div>
       <div style="font-size:10px;color:var(--label-dim);margin-top:8px">They enter it in the "Invite code" field when registering.</div>
     </div>
     <div class="modal-actions">
@@ -1653,8 +1656,8 @@ async function renderTranscribe() {
           <div class="t-unit" style="text-align:center">Deck A · Input</div>
           <div id="deck-a-window">
             <button class="deck-drop" id="deck-drop">
-              <span style="font-family:var(--f-mono);font-size:10.5px;color:var(--label-dim);letter-spacing:0.06em">DROP AUDIO HERE — OR CLICK TO BROWSE</span>
-              <span style="font-family:var(--f-mono);font-size:9px;color:var(--label-faint);letter-spacing:0.04em">MP3 · WAV · M4A · FLAC · OGG · MP4</span>
+              <span style="font-family:var(--f-mono);font-size:10.5px;color:var(--window-ink);letter-spacing:0.06em">DROP AUDIO HERE — OR CLICK TO BROWSE</span>
+              <span style="font-family:var(--f-mono);font-size:9px;color:var(--window-ink);letter-spacing:0.04em">MP3 · WAV · M4A · FLAC · OGG · MP4</span>
             </button>
           </div>
           <div id="deck-a-status" style="font-family:var(--f-mono);font-size:10px;color:var(--label-dim);text-align:center;padding:0 4px;min-height:26px;line-height:1.3">No media loaded</div>
@@ -2118,7 +2121,7 @@ function syncTranscribe() {
 
   // header provider status
   const psColor = prov.ready ? GREEN : AMBER;
-  $('tx-prov-status').style.color = psColor;
+  $('tx-prov-status').style.color = prov.ready ? 'var(--green-text)' : 'var(--amber-text)';
   $('tx-prov-status').innerHTML = ledDot(psColor, true, 9) + escapeHtml(prov.statusText);
 
   // deck A window: drop zone vs reels
@@ -2128,8 +2131,8 @@ function syncTranscribe() {
   if (!wantReels && !winA.querySelector('.deck-drop')) {
     winA.innerHTML = `
       <button class="deck-drop" id="deck-drop">
-        <span style="font-family:var(--f-mono);font-size:10.5px;color:var(--label-dim);letter-spacing:0.06em">DROP AUDIO HERE — OR CLICK TO BROWSE</span>
-        <span style="font-family:var(--f-mono);font-size:9px;color:var(--label-faint);letter-spacing:0.04em">MP3 · WAV · M4A · FLAC · OGG · MP4</span>
+        <span style="font-family:var(--f-mono);font-size:10.5px;color:var(--window-ink);letter-spacing:0.06em">DROP AUDIO HERE — OR CLICK TO BROWSE</span>
+        <span style="font-family:var(--f-mono);font-size:9px;color:var(--window-ink);letter-spacing:0.04em">MP3 · WAV · M4A · FLAC · OGG · MP4</span>
       </button>`;
     wireTranscribeDrop();
   }
@@ -2142,16 +2145,16 @@ function syncTranscribe() {
   const dA = $('deck-a-status');
   if (S.capturing) {
     dA.textContent = '● REC — mic' + (S.stereoLive ? ' (L) + system (R)' : '') + ' — ' + formatTime((Date.now() - (S.captureStartedAt || Date.now())) / 1000);
-    dA.style.color = RED;
+    dA.style.color = 'var(--red-text)';
   } else if (S.running) {
     dA.textContent = S.indeterminate
       ? 'Reading: ' + S.tapeName + ' — ' + formatTime((Date.now() - S.jobStartedAt) / 1000) + ' elapsed'
       : 'Reading (' + S.pct + '%): ' + S.tapeName;
-    dA.style.color = AMBER;
+    dA.style.color = 'var(--amber-text)';
   } else if (S.tapeLoaded) {
     const mb = S.tapeFile ? ' · ' + fmtBytes(S.tapeFile.size) : '';
     dA.textContent = S.tapeName + mb + ' · loaded';
-    dA.style.color = AMBER;
+    dA.style.color = 'var(--amber-text)';
   } else {
     dA.textContent = 'No media loaded';
     dA.style.color = 'var(--label-dim)';
@@ -2159,10 +2162,10 @@ function syncTranscribe() {
   const dB = $('deck-b-status');
   if (S.running) {
     dB.textContent = S.stage === 'diarize' || S.stage === 'finalize' ? 'Writing output — diarizing' : 'Standing by — transcription in progress';
-    dB.style.color = S.stage === 'diarize' || S.stage === 'finalize' ? AMBER : 'var(--label-dim)';
+    dB.style.color = S.stage === 'diarize' || S.stage === 'finalize' ? 'var(--amber-text)' : 'var(--label-dim)';
   } else if (S.jobDone) {
     dB.textContent = 'Transcript written — press ⏹ to view';
-    dB.style.color = GREEN;
+    dB.style.color = 'var(--green-text)';
   } else {
     dB.textContent = 'Idle — output writes here';
     dB.style.color = 'var(--label-dim)';
@@ -2283,7 +2286,7 @@ async function updateCostEstimate() {
     est = await api('/api/costs/estimate', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: body });
   } catch (_) {
     box.style.display = '';
-    box.innerHTML = '<span style="color:var(--amber)">Cost estimate unavailable</span>';
+    box.innerHTML = '<span style="color:var(--amber-text)">Cost estimate unavailable</span>';
     return;
   }
   box.style.display = '';
@@ -2712,7 +2715,7 @@ function noteStructuredBits(n) {
       '<div style="font-size:12px;color:var(--body);padding:2px 0;border-top:1px solid var(--seg-edge)">' +
         '<span style="font-size:9px;padding:1px 5px;border-radius:3px;background:' +
           (it.priority === 'high' ? 'var(--red)' : it.priority === 'low' ? 'var(--label-dim)' : 'var(--nixie)') +
-          ';color:#04140C;text-transform:uppercase;letter-spacing:0.05em;font-family:var(--f-mono);margin-right:6px">' + escapeHtml(it.priority || 'med') + '</span>' +
+          ';color:' + (it.priority === 'low' ? 'var(--rack)' : '#04140C') + ';text-transform:uppercase;letter-spacing:0.05em;font-family:var(--f-mono);margin-right:6px">' + escapeHtml(it.priority || 'med') + '</span>' +
         escapeHtml((it.text || '').slice(0, 80)) +
       '</div>'
     ).join('');
@@ -2749,7 +2752,7 @@ async function loadVoiceNotes() {
         '<h1 class="t-title">Voice notes</h1>' +
         '<div class="page-status page-status--ok">0 notes</div>' +
       '</div>' +
-      '<div class="empty-unit">No voice notes yet. Record one in <a href="#" data-nav="transcribe" style="color:var(--nixie)">Transcribe</a> with the mode toggle set to VOICE NOTE.</div>';
+      '<div class="empty-unit">No voice notes yet. Record one in <a href="#" data-nav="transcribe" style="color:var(--nixie-text)">Transcribe</a> with the mode toggle set to VOICE NOTE.</div>';
     root.querySelector('[data-nav]')?.addEventListener('click', (e) => { e.preventDefault(); navigate('transcribe'); });
     return;
   }
@@ -2829,7 +2832,7 @@ async function loadVoiceDumpItems() {
         '<h1 class="t-title">Dump notes</h1>' +
         '<div class="page-status page-status--ok">0 notes</div>' +
       '</div>' +
-      '<div class="empty-unit">No dump notes yet. Record one in <a href="#" data-nav="transcribe" style="color:var(--nixie)">Transcribe</a> with the mode toggle set to VOICE DUMP, then finalize the items it picks out.</div>';
+      '<div class="empty-unit">No dump notes yet. Record one in <a href="#" data-nav="transcribe" style="color:var(--nixie-text)">Transcribe</a> with the mode toggle set to VOICE DUMP, then finalize the items it picks out.</div>';
     root.querySelector('[data-nav]')?.addEventListener('click', (e) => { e.preventDefault(); navigate('transcribe'); });
     return;
   }
@@ -3435,7 +3438,7 @@ function renderBankRows(preservedOpenIds) {
       ? `<div style="display:flex;flex-wrap:wrap;gap:4px;margin-top:4px">${tags.map(tag => `<span style="display:inline-block;font-family:var(--f-mono);font-size:10px;padding:2px 7px;border:1px solid var(--panel-lo);border-radius:9px;background:var(--panel-lo);color:var(--label);text-transform:lowercase;letter-spacing:0.02em" title="Tag from issue #171 auto-tagging">${escapeHtml(tag)}</span>`).join('')}</div>`
       : '';
     const batchPill = t.batch_id
-      ? `<span class="batch-pill" data-batch-id="${escapeHtml(t.batch_id)}" title="Part of batch ${escapeHtml(t.batch_id)}" style="display:inline-block;font-family:var(--f-mono);font-size:9px;padding:1px 6px;border:1px solid var(--nixie);border-radius:8px;color:var(--nixie);text-transform:uppercase;letter-spacing:0.06em;cursor:pointer;margin-left:6px;vertical-align:middle">BATCH</span>`
+      ? `<span class="batch-pill" data-batch-id="${escapeHtml(t.batch_id)}" title="Part of batch ${escapeHtml(t.batch_id)}" style="display:inline-block;font-family:var(--f-mono);font-size:9px;padding:1px 6px;border:1px solid var(--nixie);border-radius:8px;color:var(--nixie-text);text-transform:uppercase;letter-spacing:0.06em;cursor:pointer;margin-left:6px;vertical-align:middle">BATCH</span>`
       : '';
     return `
     <details class="unit" data-tid="${t.id}" ${openIds.has(String(t.id)) ? 'open' : ''}>
@@ -3589,7 +3592,7 @@ async function loadQueue(opts = {}) {
         <summary style="list-style:none;cursor:pointer;padding:10px 22px 10px 22px;display:grid;grid-template-columns:1fr 170px 100px;align-items:center;gap:14px">
           <div style="min-width:0">
             <div style="font-weight:600;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${escapeHtml(j.title || 'Untitled')}</div>
-            <div style="font-family:var(--f-mono);font-size:10.5px;color:${j.error ? 'var(--red)' : 'var(--label-dim)'};margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${escapeHtml(meta)}</div>
+            <div style="font-family:var(--f-mono);font-size:10.5px;color:${j.error ? 'var(--red-text)' : 'var(--label-dim)'};margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${escapeHtml(meta)}</div>
           </div>
           ${bargraph(cells)}
           <div style="display:flex;flex-direction:column;align-items:flex-end;gap:3px">
@@ -3619,7 +3622,7 @@ async function loadQueue(opts = {}) {
         <span class="vfd" style="width:88px"><span>${KIND_LABELS[j.kind] || j.kind}</span></span>
         <div style="min-width:0">
           <div style="font-weight:600;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${escapeHtml(j.title || 'Untitled')}</div>
-          <div style="font-family:var(--f-mono);font-size:10.5px;color:${j.error ? 'var(--red)' : 'var(--label-dim)'};margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${escapeHtml(meta)}</div>
+          <div style="font-family:var(--f-mono);font-size:10.5px;color:${j.error ? 'var(--red-text)' : 'var(--label-dim)'};margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${escapeHtml(meta)}</div>
         </div>
         ${bargraph(cells)}
         <div style="display:flex;flex-direction:column;align-items:flex-end;gap:3px">
@@ -3747,7 +3750,7 @@ async function loadCostsPage() {
             <div style="font-family:var(--f-cond);font-size:15px;font-weight:700;letter-spacing:0.04em;text-transform:uppercase">${escapeHtml(p)}</div>
             <div style="font-family:var(--f-mono);font-size:11px;color:var(--label-dim);margin-top:2px">${escapeHtml(mins)} min STT · rate: $${rate.toFixed(4)}/min (${escapeHtml(source)})</div>
           </div>
-          <div style="font-family:var(--f-mono);font-size:16px;font-weight:700;color:var(--green)">
+          <div style="font-family:var(--f-mono);font-size:16px;font-weight:700;color:var(--green-text)">
             $${cost.toFixed(2)}
           </div>
         </div>
@@ -3774,7 +3777,7 @@ async function loadCostsPage() {
       <div style="display:grid;grid-template-columns:repeat(auto-fit, minmax(200px, 1fr));gap:16px">
         <div>
           <div class="t-label" style="margin-bottom:4px">Monthly Spend</div>
-          <div style="font-family:var(--f-mono);font-size:22px;font-weight:700;color:var(--green)">$${monthlyTotal.toFixed(2)}</div>
+          <div style="font-family:var(--f-mono);font-size:22px;font-weight:700;color:var(--green-text)">$${monthlyTotal.toFixed(2)}</div>
           <div style="font-family:var(--f-mono);font-size:10px;color:var(--label-dim);margin-top:2px">Trailing 30 days</div>
         </div>
         <div>
@@ -3962,12 +3965,12 @@ function segmentsHtml(t) {
     <div style="display:flex;gap:16px;padding:12px 0;border-bottom:1px solid var(--seg-edge)">
       ${checkbox}
       ${controls}
-      <div style="font-family:var(--f-mono);font-size:11px;color:var(--nixie);text-shadow:0 0 4px rgba(255,138,61,0.4);width:44px;flex-shrink:0;padding-top:2px">${formatTime(sg.start)}</div>
+      <div style="font-family:var(--f-mono);font-size:11px;color:var(--nixie-text);text-shadow:0 0 4px rgba(255,138,61,0.4);width:44px;flex-shrink:0;padding-top:2px">${formatTime(sg.start)}</div>
       <div style="min-width:0">
         <div style="display:flex;align-items:center;gap:7px;margin-bottom:3px">
           <span style="width:7px;height:7px;border-radius:50%;background:${dot};box-shadow:0 0 4px ${dot}"></span>
           ${speakerLabel}
-          ${lowConf ? '<span title="Low-confidence speaker assignment — the diarizer was unsure here" style="font-family:var(--f-mono);font-size:10px;color:var(--nixie);cursor:help">?</span>' : ''}
+          ${lowConf ? '<span title="Low-confidence speaker assignment — the diarizer was unsure here" style="font-family:var(--f-mono);font-size:10px;color:var(--nixie-text);cursor:help">?</span>' : ''}
         </div>
         <div style="font-size:13.5px;line-height:1.55;color:var(--body)">${escapeHtml(sg.text || '')}</div>
       </div>
@@ -4417,7 +4420,7 @@ function jobRunningUnit(job, label) {
   return `
   <div class="unit" style="padding:20px 32px;display:flex;align-items:center;gap:12px">
     ${ledDot(AMBER, true, 9)}
-    <span style="font-family:var(--f-mono);font-size:11px;text-transform:uppercase;letter-spacing:0.08em;color:${AMBER}">${escapeHtml(text)}</span>
+    <span style="font-family:var(--f-mono);font-size:11px;text-transform:uppercase;letter-spacing:0.08em;color:var(--amber-text)">${escapeHtml(text)}</span>
     <span style="font-family:var(--f-mono);font-size:10px;color:var(--label-dim);margin-left:auto">${escapeHtml((job.provider || '') + (job.model ? ' · ' + job.model : ''))}</span>
   </div>`;
 }
@@ -4538,7 +4541,7 @@ function summaryDiffHtml(oldSummary, newSummary) {
     ['Decisions', bulletListDiffHtml(oldSummary.decisions, newSummary.decisions)],
   ];
   return sections.map(([title, html]) =>
-    '<div style="font-family:var(--f-cond);font-weight:600;font-size:12px;text-transform:uppercase;letter-spacing:0.05em;margin:10px 0 4px;color:' + AMBER + '">' + escapeHtml(title) + '</div>' + html
+    '<div style="font-family:var(--f-cond);font-weight:600;font-size:12px;text-transform:uppercase;letter-spacing:0.05em;margin:10px 0 4px;color:var(--amber-text)">' + escapeHtml(title) + '</div>' + html
   ).join('');
 }
 
@@ -4691,8 +4694,8 @@ async function handleExportClick(kind, copy) {
 function correctedHtml(t) {
   if (llmJobActive(t.correction_job)) return '<div id="job-correction">' + jobRunningUnit(t.correction_job, 'Correction') + '</div>';
   if (t.correction_error) {
-    return '<div class="unit" style="padding:20px 32px;font-size:13px;color:var(--red)">' +
-      '<div class="t-cap" style="color:var(--red);margin-bottom:6px">Correction ' +
+    return '<div class="unit" style="padding:20px 32px;font-size:13px;color:var(--red-text)">' +
+      '<div class="t-cap" style="color:var(--red-text);margin-bottom:6px">Correction ' +
       (t.correction_error.startsWith('auto-correct skipped') ? 'skipped' : 'failed') + '</div>' +
       escapeHtml(t.correction_error) + '</div>';
   }
@@ -4773,7 +4776,7 @@ async function voiceNoteHtml(t) {
   }
   if (job && job.status === 'failed') {
     return '<div class="unit" style="padding:32px">' +
-      '<div class="t-cap" style="font-size:11px;letter-spacing:0.16em;margin-bottom:12px;color:var(--red)">Voice note chain failed</div>' +
+      '<div class="t-cap" style="font-size:11px;letter-spacing:0.16em;margin-bottom:12px;color:var(--red-text)">Voice note chain failed</div>' +
       '<div style="font-family:var(--f-mono);font-size:11.5px;color:var(--label-dim)">' + escapeHtml(job.error || 'unknown error') + '</div>' +
       '<div style="margin-top:14px"><button class="btn" data-dact="rerun-voice-note" style="font-size:12px;padding:7px 14px;border-color:var(--inset-edge)">Rerun chain</button></div>' +
     '</div>';
@@ -4804,7 +4807,7 @@ async function voiceNoteHtml(t) {
         const pri = it.priority || 'medium';
         const priColor = pri === 'high' ? 'var(--red)' : pri === 'low' ? 'var(--label-dim)' : 'var(--nixie)';
         return '<div style="display:flex;gap:10px;align-items:flex-start;padding:6px 0;border-bottom:1px solid var(--seg-edge)">' +
-          '<span style="font-size:9px;padding:2px 6px;border-radius:3px;background:' + priColor + ';color:#04140C;text-transform:uppercase;letter-spacing:0.05em;font-family:var(--f-mono);flex-shrink:0;margin-top:2px">' + escapeHtml(pri) + '</span>' +
+          '<span style="font-size:9px;padding:2px 6px;border-radius:3px;background:' + priColor + ';color:' + (pri === 'low' ? 'var(--rack)' : '#04140C') + ';text-transform:uppercase;letter-spacing:0.05em;font-family:var(--f-mono);flex-shrink:0;margin-top:2px">' + escapeHtml(pri) + '</span>' +
           '<div style="min-width:0"><div style="font-size:13.5px;line-height:1.5">' + escapeHtml(it.text || '') + '</div>' +
             (it.due_date ? '<div style="font-family:var(--f-mono);font-size:10.5px;color:var(--label-dim);margin-top:2px">Due ' + escapeHtml(it.due_date) + '</div>' : '') +
           '</div></div>';
@@ -4913,7 +4916,7 @@ async function dumpReviewHtml(t) {
     return '<div id="job-voice-dump">' + jobRunningUnit(job, 'Voice dump') + '</div>';
   }
   if (job.status === 'failed') {
-    return dumpDeadEndUnit('Voice-dump chain failed', humanizeJobError(job.error), 'var(--red)');
+    return dumpDeadEndUnit('Voice-dump chain failed', humanizeJobError(job.error), 'var(--red-text)');
   }
   if (job.status === 'cancelled') {
     // A cancelled run can still have written a partial items payload, so
@@ -5025,7 +5028,7 @@ async function formatHtml(t) {
     if (llmJobActive(job)) {
       body = '<div id="job-format-' + target.key + '">' + jobRunningUnit(job, target.label) + '</div>';
     } else if (job && job.status === 'failed') {
-      body = '<div style="padding:14px 0;font-size:13px;color:var(--red)">' + escapeHtml(humanizeJobError(job.error)) + '</div>';
+      body = '<div style="padding:14px 0;font-size:13px;color:var(--red-text)">' + escapeHtml(humanizeJobError(job.error)) + '</div>';
     } else if (job && job.status === 'completed') {
       try {
         const runs = (await api('/api/transcripts/' + t.id + '/runs/' + target.kind)).runs;
@@ -5035,7 +5038,7 @@ async function formatHtml(t) {
           ? exportToolbarHtml(target.kind) + '<div style="padding:0 0 6px;font-size:13.5px;line-height:1.6;color:var(--body);white-space:pre-wrap">' + escapeHtml(text) + '</div>'
           : '<div style="padding:14px 0;font-size:13px;color:var(--label-dim)">No result recorded.</div>';
       } catch (e) {
-        body = '<div style="padding:14px 0;font-size:13px;color:var(--red)">Could not load result: ' + escapeHtml(e.message) + '</div>';
+        body = '<div style="padding:14px 0;font-size:13px;color:var(--red-text)">Could not load result: ' + escapeHtml(e.message) + '</div>';
       }
     } else {
       body = '<div style="padding:14px 0;font-size:13px;color:var(--label-dim)">Not generated yet.</div>';
@@ -5043,7 +5046,7 @@ async function formatHtml(t) {
 
     return `<div class="unit" style="padding:16px 32px;margin-bottom:10px">
       <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px">
-        <div style="font-family:var(--f-cond);font-weight:600;font-size:13px;text-transform:uppercase;letter-spacing:0.05em;color:${AMBER}">${escapeHtml(target.label)}${badge}</div>
+        <div style="font-family:var(--f-cond);font-weight:600;font-size:13px;text-transform:uppercase;letter-spacing:0.05em;color:var(--amber-text)">${escapeHtml(target.label)}${badge}</div>
         ${genBtn}
       </div>
       ${body}
@@ -5055,8 +5058,8 @@ async function formatHtml(t) {
 async function summaryHtml(t) {
   if (llmJobActive(t.summary_job)) return '<div id="job-summary">' + jobRunningUnit(t.summary_job, 'Summary') + '</div>';
   const failedBanner = (t.summary_job && t.summary_job.status === 'failed')
-    ? '<div class="unit" style="padding:14px 32px;margin-bottom:10px;font-size:13px;color:var(--red)">' +
-      '<div class="t-cap" style="color:var(--red);margin-bottom:6px">Summary failed</div>' +
+    ? '<div class="unit" style="padding:14px 32px;margin-bottom:10px;font-size:13px;color:var(--red-text)">' +
+      '<div class="t-cap" style="color:var(--red-text);margin-bottom:6px">Summary failed</div>' +
       escapeHtml(humanizeJobError(t.summary_job.error)) + ' — rerun it from the Queue screen.' +
       (t.has_summary ? ' Showing the last successful summary below.' : '') + '</div>'
     : '';
@@ -5073,8 +5076,8 @@ async function summaryHtml(t) {
     ].filter(c => c.items.length);
     return failedBanner + cards.map(c => `
       <div class="unit" style="padding:16px 32px">
-        <div style="font-family:var(--f-cond);font-weight:600;font-size:13px;text-transform:uppercase;letter-spacing:0.05em;margin-bottom:8px;color:${AMBER}">${escapeHtml(c.title)}</div>
-        ${c.items.map(it => `<div style="display:flex;gap:9px;font-size:13px;line-height:1.55;color:var(--body);padding:2px 0"><span style="color:${GREEN}">▪</span><span>${escapeHtml(it)}</span></div>`).join('')}
+        <div style="font-family:var(--f-cond);font-weight:600;font-size:13px;text-transform:uppercase;letter-spacing:0.05em;margin-bottom:8px;color:var(--amber-text)">${escapeHtml(c.title)}</div>
+        ${c.items.map(it => `<div style="display:flex;gap:9px;font-size:13px;line-height:1.55;color:var(--body);padding:2px 0"><span style="color:var(--green-text)">▪</span><span>${escapeHtml(it)}</span></div>`).join('')}
       </div>`).join('') + await followupHtml(t, s);
   } catch (e) {
     return '<div class="empty-unit">' + escapeHtml(e.message) + '</div>';
@@ -5200,8 +5203,8 @@ function followupDraftHtml(r) {
   r.items.forEach((it, i) => (it.questions.length ? asked : rest).push([it, i]));
   const failed = r.state === 'apply_failed';
   const banner = failed
-    ? '<div class="unit" style="padding:14px 34px;margin-bottom:10px;font-size:13px;color:var(--red)">' +
-      '<div class="t-cap" style="color:var(--red);margin-bottom:6px">Rewrite ' + (r.job.status === 'cancelled' ? 'cancelled' : 'failed') + '</div>' +
+    ? '<div class="unit" style="padding:14px 34px;margin-bottom:10px;font-size:13px;color:var(--red-text)">' +
+      '<div class="t-cap" style="color:var(--red-text);margin-bottom:6px">Rewrite ' + (r.job.status === 'cancelled' ? 'cancelled' : 'failed') + '</div>' +
       '<div>' + escapeHtml(r.job.status === 'cancelled' ? 'The run was cancelled.' : humanizeJobError(r.job.error)) + '</div>' +
       '<div style="color:var(--body);margin-top:4px">Your answers are kept. Edit them and apply again.</div></div>'
     : '';
@@ -5255,13 +5258,13 @@ function followupFinalizedHtml(r) {
   const head = followupHeadUnit(
     'Follow-up finalized · ' + n + ' item' + (n !== 1 ? 's' : ''),
     n ? '' : 'No items were kept',
-    [['followup-model', 'Model'], ['followup-restart', 'New follow-up']], n ? 'var(--green)' : '');
+    [['followup-model', 'Model'], ['followup-restart', 'New follow-up']], n ? 'var(--green-text)' : '');
   return head + groups.map(g =>
     '<div class="unit" style="padding:16px 32px">' +
-      '<div style="font-family:var(--f-cond);font-weight:600;font-size:13px;text-transform:uppercase;letter-spacing:0.05em;margin-bottom:8px;color:' + AMBER + '">' + escapeHtml(FOLLOWUP_TYPE_LABELS[g.type]) + '</div>' +
+      '<div style="font-family:var(--f-cond);font-weight:600;font-size:13px;text-transform:uppercase;letter-spacing:0.05em;margin-bottom:8px;color:var(--amber-text)">' + escapeHtml(FOLLOWUP_TYPE_LABELS[g.type]) + '</div>' +
       g.rows.map(row => {
         const meta = [row.owner, row.due, row.private ? 'private' : ''].filter(Boolean).join(' · ');
-        return '<div style="display:flex;gap:9px;font-size:13px;line-height:1.55;color:var(--body);padding:2px 0"><span style="color:' + GREEN + '">▪</span><span>' + escapeHtml(row.text) +
+        return '<div style="display:flex;gap:9px;font-size:13px;line-height:1.55;color:var(--body);padding:2px 0"><span style="color:var(--green-text)">▪</span><span>' + escapeHtml(row.text) +
           (meta ? ' <span style="font-family:var(--f-mono);font-size:10.5px;color:var(--label-dim)">' + escapeHtml(meta) + '</span>' : '') + '</span></div>';
       }).join('') +
     '</div>').join('');
@@ -5274,7 +5277,7 @@ async function followupHtml(t, summary) {
   let r;
   try { r = await loadFollowupReview(t); }
   catch (e) {
-    return '<div class="unit" style="padding:14px 34px;margin-top:10px;font-size:13px;color:var(--red)">Could not load the follow-up: ' + escapeHtml(e.message) + '</div>';
+    return '<div class="unit" style="padding:14px 34px;margin-top:10px;font-size:13px;color:var(--red-text)">Could not load the follow-up: ' + escapeHtml(e.message) + '</div>';
   }
   const stale = r.job && summaryStale(summary, r.job)
     ? followupNotice('followup-stale', 'The summary was rerun after this follow-up started, so it is based on the older summary. ' + (r.state === 'finalized' ? 'Start a new follow-up' : 'Start over') + ' to use the new one.')
@@ -5290,7 +5293,7 @@ async function followupHtml(t, summary) {
   } else if (r.state === 'generate_failed') {
     html = followupHeadUnit('Follow-up ' + (r.job.status === 'cancelled' ? 'cancelled' : 'failed'),
       r.job.status === 'cancelled' ? 'The run was cancelled' : humanizeJobError(r.job.error),
-      [['followup-model', 'Model'], ['followup-retry', 'Retry']], 'var(--red)');
+      [['followup-model', 'Model'], ['followup-retry', 'Retry']], 'var(--red-text)');
   } else if (r.state === 'review') {
     html = followupReviewHtml(r);
   } else if (r.state === 'finalized') {
@@ -5521,7 +5524,7 @@ function renderDetail() {
         <div style="font-size:12.5px"><div style="font-family:var(--f-mono);font-size:10px;text-transform:uppercase;letter-spacing:0.08em;color:var(--label-dim);margin-bottom:3px">Duration</div>${formatDur(t.duration_seconds)}</div>
         <div style="font-size:12.5px"><div style="font-family:var(--f-mono);font-size:10px;text-transform:uppercase;letter-spacing:0.08em;color:var(--label-dim);margin-bottom:3px">Provider</div>${escapeHtml((t.provider || '—') + (t.model ? ' · ' + t.model : ''))}</div>
         <div style="font-size:12.5px"><div style="font-family:var(--f-mono);font-size:10px;text-transform:uppercase;letter-spacing:0.08em;color:var(--label-dim);margin-bottom:3px">Status</div><span id="detail-status-badge" class="status-badge status-badge--${escapeHtml(sv.word)}" data-word="${escapeHtml(sv.word)}">${escapeHtml(sv.word)}</span></div>
-        <div style="font-size:12.5px"><div style="font-family:var(--f-mono);font-size:10px;text-transform:uppercase;letter-spacing:0.08em;color:var(--label-dim);margin-bottom:3px">Speakers</div>${t.speaker_count || '—'}${t.diarization_method ? ` <span style="font-size:10px;color:var(--label-dim)"${t.diarization_method.includes('(pyannote failed)') ? ` title="${escapeHtml(t.error || 'pyannote failed; pause-gap heuristic used')}"` : ''}>${escapeHtml(t.diarization_method)}${t.num_speakers ? '' : ' (auto)'}</span>` : ''}${(() => { const u = (t.segments || []).filter(isLowConfidence).length; return u ? ` <span style="font-size:10px;color:var(--nixie)" title="Lines where the speaker assignment is uncertain">${u} uncertain</span>` : ''; })()}</div>
+        <div style="font-size:12.5px"><div style="font-family:var(--f-mono);font-size:10px;text-transform:uppercase;letter-spacing:0.08em;color:var(--label-dim);margin-bottom:3px">Speakers</div>${t.speaker_count || '—'}${t.diarization_method ? ` <span style="font-size:10px;color:var(--label-dim)"${t.diarization_method.includes('(pyannote failed)') ? ` title="${escapeHtml(t.error || 'pyannote failed; pause-gap heuristic used')}"` : ''}>${escapeHtml(t.diarization_method)}${t.num_speakers ? '' : ' (auto)'}</span>` : ''}${(() => { const u = (t.segments || []).filter(isLowConfidence).length; return u ? ` <span style="font-size:10px;color:var(--nixie-text)" title="Lines where the speaker assignment is uncertain">${u} uncertain</span>` : ''; })()}</div>
         <div style="font-size:12.5px"><div style="font-family:var(--f-mono);font-size:10px;text-transform:uppercase;letter-spacing:0.08em;color:var(--label-dim);margin-bottom:3px">Segments</div>${(t.segments || []).length}</div>
         <div style="font-size:12.5px"><div style="font-family:var(--f-mono);font-size:10px;text-transform:uppercase;letter-spacing:0.08em;color:var(--label-dim);margin-bottom:3px">Mode</div><button class="btn" style="font-size:11px;padding:2px 10px;border-color:var(--inset-edge);cursor:pointer" title="Switch mode — explicit selection overrides auto-classification" data-dact="toggle-kind">${escapeHtml(kindLabel)}</button>${classStatusText ? ' <span style="font-size:10px;color:var(--label-dim)">' + escapeHtml(classStatusText) + '</span>' : ''}</div>
       </div>
@@ -6227,7 +6230,7 @@ async function loadVoices() {
       <div style="display:flex;align-items:center;gap:10px;padding:6px 0;border-bottom:1px solid var(--seg-edge)">
         <button data-clip-play="${c.id}" data-vid="${v.id}" style="background:none;border:1px solid var(--inset-edge);border-radius:3px;width:24px;height:22px;cursor:pointer;font-size:10px;color:var(--label-dim)">▶</button>
         <span style="font-family:var(--f-mono);font-size:10.5px;color:var(--label-dim)">${c.created_at ? new Date(c.created_at).toLocaleString() : ''}</span>
-        <button data-clip-del="${c.id}" data-vid="${v.id}" style="margin-left:auto;background:none;border:none;color:var(--red);cursor:pointer;font-size:11px">Remove</button>
+        <button data-clip-del="${c.id}" data-vid="${v.id}" style="margin-left:auto;background:none;border:none;color:var(--red-text);cursor:pointer;font-size:11px">Remove</button>
       </div>`).join('') || '<div style="font-size:11.5px;color:var(--label-dim);padding:6px 0">No clips yet</div>';
     return `
     <div class="unit" style="padding:11px 34px">
@@ -6441,11 +6444,11 @@ async function runIdentify() {
     const best = (r.matches || [])[0];
     if (best) {
       box.style.borderColor = GREEN;
-      box.innerHTML = '<span style="font-size:13px;color:' + GREEN + ';font-weight:600">Match: ' + escapeHtml(best.name) + '</span>' +
+      box.innerHTML = '<span style="font-size:13px;color:var(--green-text);font-weight:600">Match: ' + escapeHtml(best.name) + '</span>' +
         '<span style="font-family:var(--f-mono);font-size:11px;color:var(--label-dim)">' + similarityPct(best.similarity) + ' similarity</span>';
     } else {
       box.style.borderColor = AMBER;
-      box.innerHTML = '<span style="font-size:13px;color:' + AMBER + ';font-weight:600">No match above ' + identifyThreshold + '%</span>' +
+      box.innerHTML = '<span style="font-size:13px;color:var(--amber-text);font-weight:600">No match above ' + identifyThreshold + '%</span>' +
         '<span style="font-family:var(--f-mono);font-size:11px;color:var(--label-dim)">' + (r.total_profiles || 0) + ' profiles checked</span>';
     }
     // "0 matches" alone can't say whether nobody matched or nothing could be
@@ -6505,7 +6508,7 @@ async function renderFilesPage() {
   root.innerHTML = `
     <div class="page-head">
       <h1 class="t-title">Files</h1>
-      <div class="page-status" style="color:${GREEN}">${ledDot(GREEN, true, 9)}${fmtBytes(data.total_linked_bytes + data.total_orphaned_bytes)} on disk</div>
+      <div class="page-status" style="color:var(--green-text)">${ledDot(GREEN, true, 9)}${fmtBytes(data.total_linked_bytes + data.total_orphaned_bytes)} on disk</div>
     </div>
     <div style="font-family:var(--f-mono);font-size:10.5px;color:var(--label-dim);letter-spacing:0.06em;margin:0 36px 4px">Linked files back an existing transcript. Orphaned files aren't referenced by any transcript — safe to remove once you no longer need them.</div>
     ${section('Linked', 'linked', data.linked, data.total_linked_bytes)}
@@ -6576,7 +6579,7 @@ function jackRow(j, connected) {
     <input type="${j.kind.startsWith('url') ? 'text' : 'password'}" id="jack-input-${j.id}" autocomplete="${j.kind.startsWith('url') ? 'off' : 'new-password'}" aria-label="${escapeHtml(j.name)} ${j.kind.startsWith('url') ? 'URL' : 'key'}" placeholder="${escapeHtml(j.placeholder)}"
       style="font-family:var(--f-mono);font-size:11.5px;background:var(--input);border:1px solid var(--input-edge);color:var(--label);padding:7px 9px;border-radius:2px;width:${j.kind.startsWith('url') ? 190 : 170}px">
     <button id="jack-act-${j.id}" style="font-family:var(--f-mono);font-size:9.5px;background:none;border:1px solid #3A3D41;color:var(--label-dim);padding:5px 9px;border-radius:2px;cursor:pointer;text-transform:uppercase">${escapeHtml(j.action)}</button>
-    ${connected && j.kind === 'key' ? `<button id="jack-clear-${j.id}" style="font-family:var(--f-mono);font-size:9.5px;background:none;border:1px solid var(--red);color:var(--red);padding:5px 9px;border-radius:2px;cursor:pointer;text-transform:uppercase">Clear</button>` : ''}
+    ${connected && j.kind === 'key' ? `<button id="jack-clear-${j.id}" style="font-family:var(--f-mono);font-size:9.5px;background:none;border:1px solid var(--red);color:var(--red-text);padding:5px 9px;border-radius:2px;cursor:pointer;text-transform:uppercase">Clear</button>` : ''}
     <div style="display:flex;flex-direction:column;align-items:center;gap:3px;width:64px">
       <div class="led-dot" id="jack-led-${j.id}" style="${connected ? 'background:' + GREEN + ';box-shadow:0 0 5px ' + GREEN : ''}"></div>
       <div style="font-family:var(--f-mono);font-size:8.5px;text-transform:uppercase;color:var(--label-dim)" id="jack-state-${j.id}">${connected ? 'linked' : 'open'}</div>
@@ -6784,9 +6787,9 @@ async function loadSettingsPage() {
             <button id="export-dir-save" style="font-family:var(--f-cond);font-weight:600;font-size:11px;text-transform:uppercase;letter-spacing:0.03em;background:var(--input);border:1px solid var(--input-edge);color:var(--label);padding:6px 12px;border-radius:2px;cursor:pointer;white-space:nowrap">Save</button>
           </div>
           <div style="display:flex;align-items:center;justify-content:flex-end;gap:8px">
-            ${S.isAdmin ? `<button id="svc-invite-code" style="font-family:var(--f-cond);font-weight:600;font-size:12px;text-transform:uppercase;letter-spacing:0.03em;background:var(--input);border:1px solid var(--amber);color:var(--amber);padding:7px 16px;border-radius:2px;cursor:pointer">Generate invite code</button>` : ''}
-            ${S.isAdmin ? `<button id="svc-reset-code" style="font-family:var(--f-cond);font-weight:600;font-size:12px;text-transform:uppercase;letter-spacing:0.03em;background:var(--input);border:1px solid var(--amber);color:var(--amber);padding:7px 16px;border-radius:2px;cursor:pointer">Generate reset code</button>` : ''}
-            <button id="svc-logout" style="font-family:var(--f-cond);font-weight:600;font-size:12px;text-transform:uppercase;letter-spacing:0.03em;background:var(--input);border:1px solid var(--red);color:var(--red);padding:7px 16px;border-radius:2px;cursor:pointer">Log out</button>
+            ${S.isAdmin ? `<button id="svc-invite-code" style="font-family:var(--f-cond);font-weight:600;font-size:12px;text-transform:uppercase;letter-spacing:0.03em;background:var(--input);border:1px solid var(--amber);color:var(--amber-text);padding:7px 16px;border-radius:2px;cursor:pointer">Generate invite code</button>` : ''}
+            ${S.isAdmin ? `<button id="svc-reset-code" style="font-family:var(--f-cond);font-weight:600;font-size:12px;text-transform:uppercase;letter-spacing:0.03em;background:var(--input);border:1px solid var(--amber);color:var(--amber-text);padding:7px 16px;border-radius:2px;cursor:pointer">Generate reset code</button>` : ''}
+            <button id="svc-logout" style="font-family:var(--f-cond);font-weight:600;font-size:12px;text-transform:uppercase;letter-spacing:0.03em;background:var(--input);border:1px solid var(--red);color:var(--red-text);padding:7px 16px;border-radius:2px;cursor:pointer">Log out</button>
           </div>
         </div>
       </div>
@@ -7038,7 +7041,7 @@ async function renderHotwordRows() {
         <span style="font-family:var(--f-mono);font-size:12px">${escapeHtml(h.term)}</span>
         <span style="font-family:var(--f-mono);font-size:8.5px;color:var(--label-dim);border:1px solid var(--edge);border-radius:2px;padding:1px 5px;text-transform:uppercase">${escapeHtml(h.source || 'manual')}</span>
       </div>
-      <button data-hwdel="${h.id}" title="Remove term" style="background:none;border:none;color:var(--red);cursor:pointer;font-size:13px;padding:0 4px">×</button>
+      <button data-hwdel="${h.id}" title="Remove term" style="background:none;border:none;color:var(--red-text);cursor:pointer;font-size:13px;padding:0 4px">×</button>
     </div>`).join('')
     : '<div style="font-family:var(--f-mono);font-size:10.5px;color:var(--label-faint);padding:8px 0">No terms yet.</div>';
   box.querySelectorAll('[data-hwdel]').forEach(b => b.addEventListener('click', () => withBusy(b, async () => {
