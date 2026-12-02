@@ -53,3 +53,15 @@ def test_transcribe_text_clears_the_unit_ears(page, registered_user):
     )
     for i in insets:
         assert i["left"] >= EAR and i["right"] >= EAR, i
+
+
+def test_service_panel_has_no_sideways_scroll_in_a_narrow_window(page, registered_user):
+    page.set_viewport_size({"width": 820, "height": 900})
+    page.fill("#auth-user", registered_user[0])
+    page.fill("#auth-pass", registered_user[1])
+    page.click("#auth-form button:has-text('Power on')")
+    page.wait_for_selector("#app-shell", state="visible", timeout=10000)
+    page.click("button[data-nav='settings']")
+    page.wait_for_selector("#svc-logout", timeout=10000)
+    de = "document.documentElement"
+    assert page.evaluate(f"{de}.scrollWidth - {de}.clientWidth") <= 0
