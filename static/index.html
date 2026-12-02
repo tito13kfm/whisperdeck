@@ -113,7 +113,7 @@
   </nav>
 
   <!-- main -->
-  <div class="main-col">
+  <main class="main-col">
     <div class="content">
       <div class="holes holes-l"></div>
       <div class="holes holes-r"></div>
@@ -132,7 +132,7 @@
       <div class="page" id="page-settings"></div>
       <div class="page" id="page-assistant"></div>
     </div>
-  </div>
+  </main>
 </div>
 
 <!-- shared modal mount (ONE primitive; content swapped per use) -->
@@ -140,7 +140,7 @@
   <div class="unit modal" id="modal-box" role="dialog" aria-modal="true"></div>
 </div>
 
-<div id="toast-wrap"></div>
+<div id="toast-wrap" role="status" aria-live="polite"></div>
 
 <!-- persistent floating video dock — survives renderDetail() re-renders,
      stays visible while scrolling through segments for speaker ID workflow -->

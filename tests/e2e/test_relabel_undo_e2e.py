@@ -199,7 +199,7 @@ def test_rename_then_undo_restores_every_line_of_that_speaker(page, registered_u
     transcript_id = _seed_transcript(username, title)
     _open_detail(page, transcript_id, title)
 
-    page.click("#detail-body span[data-seg-rename='SPEAKER_00']")
+    page.click("#detail-body [data-seg-rename='SPEAKER_00']")
     page.fill("#styled-prompt-input", "Bob")
     page.click("#styled-prompt-ok")
 
@@ -209,8 +209,8 @@ def test_rename_then_undo_restores_every_line_of_that_speaker(page, registered_u
         timeout=10000,
     )
     # Both SPEAKER_00 lines renamed, the SPEAKER_01 line untouched.
-    assert page.locator("#detail-body span[data-seg-rename='Bob']").count() == 2
-    assert page.locator("#detail-body span[data-seg-rename='SPEAKER_01']").count() == 1
+    assert page.locator("#detail-body [data-seg-rename='Bob']").count() == 2
+    assert page.locator("#detail-body [data-seg-rename='SPEAKER_01']").count() == 1
     assert _undo_button(page).count() == 1
 
     _undo_button(page).click()
@@ -220,7 +220,7 @@ def test_rename_then_undo_restores_every_line_of_that_speaker(page, registered_u
         "return el && !el.innerText.includes('BOB'); }",
         timeout=10000,
     )
-    assert page.locator("#detail-body span[data-seg-rename='SPEAKER_00']").count() == 2
+    assert page.locator("#detail-body [data-seg-rename='SPEAKER_00']").count() == 2
     assert _undo_button(page).count() == 0
 
     assert errors == []
