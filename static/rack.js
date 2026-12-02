@@ -5281,7 +5281,9 @@ async function followupHtml(t, summary) {
   if (!followupAvailable(t)) {
     // a meeting whose mode was never confirmed gets a pointer instead of a missing section
     return t.kind === 'meeting' && t.status === 'completed'
-      ? followupHeadUnit('Follow-up', 'Available once the mode is confirmed. Press the Mode button above until it shows Meeting again (it cycles through the modes).', [])
+      ? followupHeadUnit('Follow-up', t.classification_status === 'pending'
+          ? 'Available once mode detection finishes.'   // still running: nothing for the user to press yet
+          : 'Available once the mode is confirmed. Press the Mode button above until it shows Meeting again (it cycles through the modes).', [])
       : '';
   }
   let r;
