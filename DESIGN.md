@@ -48,7 +48,7 @@ typography:
     fontWeight: 400
   caption:
     fontFamily: "'IBM Plex Mono', monospace"
-    fontSize: "9.5px"
+    fontSize: "11px"
     letterSpacing: "0.08em"
   readout:
     fontFamily: "'Share Tech Mono', monospace"
@@ -179,7 +179,7 @@ A neutral warm-grey chassis with ivory silkscreen, lit by a small fixed set of l
 - **Title** (700, 22px, uppercase, 0.03em): the page name at the top of each rack. One per page.
 - **Label** (600, 12.5px to 13.5px, uppercase, 0.04em to 0.06em): unit headings, navigation, button text.
 - **Body** (400, 14px): transcript text, titles of recordings, dialog copy (13px to 13.5px at 1.55 line height in modals).
-- **Caption** (IBM Plex Mono, 8px to 11px, uppercase, 0.06em to 0.14em, dim): legends under controls, status lines, badges, hints.
+- **Caption** (IBM Plex Mono, 11px, uppercase, 0.06em to 0.14em, dim): legends under controls, status lines, badges, hints. 11px is the floor for any text in the interface: nothing is set smaller.
 - **Readout** (Share Tech Mono, 11px to 15px): nixie digits and VFD text, always with a glow in its own color. The large Signal Path display is the exception: it sets its cyan values in IBM Plex Mono (600, 20px).
 
 ### Named Rules

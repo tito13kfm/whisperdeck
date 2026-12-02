@@ -105,8 +105,8 @@ button { font: inherit; }
 .t-title { font-family: var(--f-cond); font-weight: 700; font-size: 22px; letter-spacing: 0.03em; text-transform: uppercase; margin: 0; }
 .t-unit { font-family: var(--f-cond); font-weight: 600; font-size: 12px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--label-dim); }
 .t-label { font-family: var(--f-cond); font-weight: 600; font-size: 12.5px; text-transform: uppercase; letter-spacing: 0.04em; }
-.t-cap { font-family: var(--f-mono); font-size: 9.5px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--label-dim); }
-.t-cap-sm { font-family: var(--f-mono); font-size: 8px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--label-dim); }
+.t-cap { font-family: var(--f-mono); font-size: 11px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--label-dim); }
+.t-cap-sm { font-family: var(--f-mono); font-size: 11px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--label-dim); }
 .t-mono { font-family: var(--f-mono); }
 .t-hint { font-size: 11.5px; color: var(--label-dim); }
 
@@ -189,7 +189,7 @@ button.unit:hover { border-color: var(--dash); }
 }
 .rail-logo { padding: 0 8px 18px; }
 .rail-logo .name { font-family: var(--f-cond); font-weight: 700; font-size: 19px; letter-spacing: 0.05em; text-transform: uppercase; }
-.rail-logo .sub { font-family: var(--f-mono); font-size: 9.5px; letter-spacing: 0.14em; color: var(--label-dim); text-transform: uppercase; margin-top: 3px; }
+.rail-logo .sub { font-family: var(--f-mono); font-size: 11px; letter-spacing: 0.14em; color: var(--label-dim); text-transform: uppercase; margin-top: 3px; }
 .rail-btn {
   display: flex;
   align-items: center;
@@ -205,12 +205,12 @@ button.unit:hover { border-color: var(--dash); }
 .rail-btn:hover { background: var(--hover-rail); }
 .rail-btn .led { width: 7px; height: 7px; border-radius: 50%; flex-shrink: 0; background: var(--edge); }
 .rail-btn .lbl { font-family: var(--f-cond); font-weight: 600; font-size: 13.5px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--label-dim); flex: 1; }
-.rail-btn .badge { font-family: var(--f-mono); font-size: 9.5px; color: var(--label-faint); }
+.rail-btn .badge { font-family: var(--f-mono); font-size: 11px; color: var(--label-faint); }
 .rail-btn.active { background: var(--nav-active); border-color: var(--nav-border); }
 .rail-btn.active .led { background: var(--amber); box-shadow: 0 0 5px var(--amber); }
 .rail-btn.active .lbl { color: var(--label); }
 .rail-foot { margin-top: auto; display: flex; flex-direction: column; gap: 7px; padding: 0 8px; }
-.rail-foot .row { display: flex; justify-content: space-between; font-family: var(--f-mono); font-size: 10.5px; color: var(--label-dim); text-transform: uppercase; letter-spacing: 0.08em; }
+.rail-foot .row { display: flex; justify-content: space-between; font-family: var(--f-mono); font-size: 11px; color: var(--label-dim); text-transform: uppercase; letter-spacing: 0.08em; }
 
 .main-col { flex: 1; min-width: 0; display: flex; justify-content: center; }
 .content {
@@ -315,7 +315,7 @@ button.unit:hover { border-color: var(--dash); }
   border-radius: 2px;
   padding: 7px 3px;
   font-family: var(--f-tube);
-  font-size: 9px;
+  font-size: 11px;
   color: var(--vfd);
   text-shadow: 0 0 3px rgba(77, 232, 216, 0.6);
   writing-mode: vertical-rl;
@@ -368,7 +368,7 @@ button.unit:hover { border-color: var(--dash); }
 }
 .dash-stage-light.active { background: var(--amber); box-shadow: 0 0 5px var(--amber); }
 .dash-stage-label {
-  font-family: var(--f-mono); font-size: 9px; text-transform: uppercase;
+  font-family: var(--f-mono); font-size: 11px; text-transform: uppercase;
   letter-spacing: 0.06em; color: var(--label-dim); margin-right: 14px;
 }
 
@@ -405,7 +405,7 @@ button.unit:hover { border-color: var(--dash); }
 .key--wide:active:not(:disabled):not(.inert) { transform: translateY(2px); box-shadow: 0 1px 0 var(--key-shadow); }
 .key-stack { display: flex; flex-direction: column; align-items: center; gap: 5px; }
 .key-stack .led { width: 6px; height: 6px; border-radius: 50%; background: var(--edge); }
-.key-stack .cap { font-family: var(--f-mono); font-size: 8px; text-transform: uppercase; color: var(--label-dim); }
+.key-stack .cap { font-family: var(--f-mono); font-size: 11px; text-transform: uppercase; color: var(--label-dim); }
 
 /* ── amber pulse for permission-pending Rec key LED ── */
 @keyframes pulse-amber {
@@ -460,7 +460,7 @@ button.unit:hover { border-color: var(--dash); }
   color: var(--label);
 }
 .ctl .stack { display: flex; flex-direction: column; gap: 3px; flex: 1; min-width: 0; }
-.ctl .name { font-family: var(--f-mono); font-size: 9px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--label-dim); }
+.ctl .name { font-family: var(--f-mono); font-size: 11px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--label-dim); }
 .ctl.locked, .ctl.locked * { cursor: not-allowed; }
 
 /* ── toggle (paddle top = ON) ── */
@@ -585,7 +585,7 @@ button:disabled:not(.btn):not(.key) { opacity: 0.5; cursor: default; }
 .modal-stack { display: flex; flex-direction: column; gap: 10px; margin: 0 0 16px; }
 .modal-hint {
   font-family: var(--f-mono);
-  font-size: 10px;
+  font-size: 11px;
   color: var(--label-dim);
   margin: 0 0 18px;
   text-transform: uppercase;
@@ -605,7 +605,7 @@ button:disabled:not(.btn):not(.key) { opacity: 0.5; cursor: default; }
 .page-status--busy { color: var(--amber-text); }
 
 /* ── status badge (rendered in detail header, bank row, queue row, dashboard recents) ── */
-.status-badge { font-family: var(--f-mono); font-size: 10px; text-transform: uppercase; letter-spacing: 0.05em; }
+.status-badge { font-family: var(--f-mono); font-size: 11px; text-transform: uppercase; letter-spacing: 0.05em; }
 .status-badge--done { color: var(--green-text); }
 .status-badge--failed { color: var(--red-text); }
 .status-badge--partial { color: var(--amber-text); }
@@ -720,7 +720,7 @@ button:disabled:not(.btn):not(.key) { opacity: 0.5; cursor: default; }
   border-radius: 2px;
   color: var(--label-dim);
   font-family: var(--f-mono);
-  font-size: 9px;
+  font-size: 11px;
   text-transform: uppercase;
   letter-spacing: 0.07em;
   padding: 6px 10px;

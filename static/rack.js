@@ -525,8 +525,8 @@ function renderAssistant() {
         <button id="assistant-send" class="key" style="height:52px;padding:0 20px;font-size:12px">Send</button>
       </div>
       <div style="display:flex;justify-content:space-between;margin-top:6px">
-        <span id="assistant-char-count" style="font-family:var(--f-mono);font-size:10px;color:var(--label-dim)">0 / 2000</span>
-        <span id="assistant-status" style="font-family:var(--f-mono);font-size:10px;color:var(--label-dim)"></span>
+        <span id="assistant-char-count" style="font-family:var(--f-mono);font-size:11px;color:var(--label-dim)">0 / 2000</span>
+        <span id="assistant-status" style="font-family:var(--f-mono);font-size:11px;color:var(--label-dim)"></span>
       </div>
       <div id="assistant-progress" style="display:none;margin-top:16px">
         <div class="t-cap" style="font-size:11px;margin-bottom:6px;color:var(--label-dim)" id="assistant-progress-label">Processing…</div>
@@ -1078,9 +1078,9 @@ async function showGenerateResetCode() {
     <div style="font-size:13px;color:var(--label-dim);margin-bottom:14px">Enter the username that needs a new password.</div>
     <input class="inp" id="fp-username" type="text" placeholder="username" style="font-size:13px;padding:8px 10px;width:100%;margin-bottom:16px">
     <div id="fp-token-result" style="display:none;margin-bottom:14px;padding:12px;border:1px solid var(--nixie);border-radius:2px;background:var(--nixie-bg)">
-      <div style="font-family:var(--f-mono);font-size:10px;text-transform:uppercase;color:var(--label-dim);margin-bottom:6px">Reset code (valid 1 hour)</div>
+      <div style="font-family:var(--f-mono);font-size:11px;text-transform:uppercase;color:var(--label-dim);margin-bottom:6px">Reset code (valid 1 hour)</div>
       <div id="fp-token-text" style="font-family:var(--f-mono);font-size:12px;color:var(--nixie-text);word-break:break-all;text-shadow:0 0 4px rgba(255,138,61,0.4)"></div>
-      <div style="font-size:10px;color:var(--label-dim);margin-top:8px">Give this code to the operator — they enter it on the login screen.</div>
+      <div style="font-size:11px;color:var(--label-dim);margin-top:8px">Give this code to the operator — they enter it on the login screen.</div>
     </div>
     <div class="modal-actions">
       <button id="fp-close" class="btn btn--ghost btn--sm">Close</button>
@@ -1107,9 +1107,9 @@ async function showGenerateInviteCode() {
     <h2 class="modal-title">Generate invite code</h2>
     <div style="font-size:13px;color:var(--label-dim);margin-bottom:14px">Mints a single-use registration invite. Share it out-of-band with the person you're inviting.</div>
     <div id="iv-token-result" style="display:none;margin-bottom:14px;padding:12px;border:1px solid var(--nixie);border-radius:2px;background:var(--nixie-bg)">
-      <div style="font-family:var(--f-mono);font-size:10px;text-transform:uppercase;color:var(--label-dim);margin-bottom:6px">Invite code (valid 72 hours, single use)</div>
+      <div style="font-family:var(--f-mono);font-size:11px;text-transform:uppercase;color:var(--label-dim);margin-bottom:6px">Invite code (valid 72 hours, single use)</div>
       <div id="iv-token-text" style="font-family:var(--f-mono);font-size:12px;color:var(--nixie-text);word-break:break-all;text-shadow:0 0 4px rgba(255,138,61,0.4)"></div>
-      <div style="font-size:10px;color:var(--label-dim);margin-top:8px">They enter it in the "Invite code" field when registering.</div>
+      <div style="font-size:11px;color:var(--label-dim);margin-top:8px">They enter it in the "Invite code" field when registering.</div>
     </div>
     <div class="modal-actions">
       <button id="iv-close" class="btn btn--ghost btn--sm">Close</button>
@@ -1253,7 +1253,7 @@ async function loadDashboard() {
       <div class="page-status page-status--ok">${ledDot(GREEN, true, 9)}${escapeHtml(greeting())}</div>
     </div>
     <div class="unit" id="dash-stats" style="display:grid;grid-template-columns:repeat(4,1fr);padding:8px 28px"></div>
-    <div class="t-cap" style="font-size:10.5px;letter-spacing:0.14em;margin:20px 0 8px 36px">Recent signals</div>
+    <div class="t-cap" style="font-size:11px;letter-spacing:0.14em;margin:20px 0 8px 36px">Recent signals</div>
     <div id="dash-recents"></div>`;
   try {
     const [st, recents] = boot
@@ -1285,7 +1285,7 @@ async function loadDashboard() {
       <button class="unit" data-open="${t.id}" style="display:grid;grid-template-columns:1fr 170px 100px;align-items:center;gap:16px;padding:11px 30px">
         <span style="min-width:0">
           <span style="display:block;font-weight:600;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${escapeHtml(t.title || t.filename || 'Untitled')}</span>
-          <span style="display:block;font-family:var(--f-mono);font-size:10.5px;color:var(--label-dim);margin-top:2px">${escapeHtml(transcriptMeta(t))}</span>
+          <span style="display:block;font-family:var(--f-mono);font-size:11px;color:var(--label-dim);margin-top:2px">${escapeHtml(transcriptMeta(t))}</span>
         </span>
         ${bargraph(sv.cells)}
         <span class="status-badge status-badge--${escapeHtml(sv.word)}" data-word="${escapeHtml(sv.word)}">${escapeHtml(sv.word)}</span>
@@ -1656,11 +1656,11 @@ async function renderTranscribe() {
           <div class="t-unit" style="text-align:center">Deck A · Input</div>
           <div id="deck-a-window">
             <button class="deck-drop" id="deck-drop">
-              <span style="font-family:var(--f-mono);font-size:10.5px;color:var(--window-ink);letter-spacing:0.06em">DROP AUDIO HERE — OR CLICK TO BROWSE</span>
-              <span style="font-family:var(--f-mono);font-size:9px;color:var(--window-ink);letter-spacing:0.04em">MP3 · WAV · M4A · FLAC · OGG · MP4</span>
+              <span style="font-family:var(--f-mono);font-size:11px;color:var(--window-ink);letter-spacing:0.06em">DROP AUDIO HERE — OR CLICK TO BROWSE</span>
+              <span style="font-family:var(--f-mono);font-size:11px;color:var(--window-ink);letter-spacing:0.04em">MP3 · WAV · M4A · FLAC · OGG · MP4</span>
             </button>
           </div>
-          <div id="deck-a-status" style="font-family:var(--f-mono);font-size:10px;color:var(--label-dim);text-align:center;padding:0 4px;min-height:26px;line-height:1.3">No media loaded</div>
+          <div id="deck-a-status" style="font-family:var(--f-mono);font-size:11px;color:var(--label-dim);text-align:center;padding:0 4px;min-height:26px;line-height:1.3">No media loaded</div>
           <div style="display:grid;grid-template-columns:repeat(5,1fr);gap:4px;justify-items:center">
             ${deckKey('key-rew-a', '◀◀', 'Rew', 'inert', 'Rewind — no mapped action')}
             ${deckKey('key-play-a', '▶', 'Play', 'disabled', 'Load media first')}
@@ -1673,7 +1673,7 @@ async function renderTranscribe() {
         <div style="display:flex;flex-direction:column;gap:10px;min-width:0">
           <div class="t-unit" style="text-align:center">Deck B · Output</div>
           <div id="deck-b-window">${reelsSvg('deckb')}</div>
-          <div id="deck-b-status" style="font-family:var(--f-mono);font-size:10px;color:var(--label-dim);text-align:center;padding:0 4px;min-height:26px;line-height:1.3">Idle — output writes here</div>
+          <div id="deck-b-status" style="font-family:var(--f-mono);font-size:11px;color:var(--label-dim);text-align:center;padding:0 4px;min-height:26px;line-height:1.3">Idle — output writes here</div>
           <div style="display:grid;grid-template-columns:repeat(5,1fr);gap:4px;justify-items:center">
             ${deckKey('key-rew-b', '◀◀', 'Rew', 'inert', 'Rewind — no mapped action')}
             ${deckKey('key-play-b', '▶', 'Play', 'disabled', 'Preview voice sample — available in Voice roster')}
@@ -1711,7 +1711,7 @@ async function renderTranscribe() {
         <span class="vfd--vert" id="inst-monitor">STANDBY</span>
         <div style="display:flex;flex-direction:column;align-items:center;gap:4px" title="Lights only when mic (L) and system (R) are both present">
           <span class="led-dot" id="inst-stereo-lamp"></span>
-          <span style="font-family:var(--f-mono);font-size:7.5px;text-transform:uppercase;letter-spacing:0.08em;color:var(--label-dim)">Stereo</span>
+          <span style="font-family:var(--f-mono);font-size:11px;text-transform:uppercase;letter-spacing:0.08em;color:var(--label-dim)">Stereo</span>
         </div>
       </div>
     </div>
@@ -1732,7 +1732,7 @@ async function renderTranscribe() {
       <div style="display:flex;flex-direction:column;gap:10px;padding:16px 20px 18px">
         <div style="display:flex;align-items:center;justify-content:space-between">
           <div class="t-unit">Signal path</div>
-          <div id="tx-path-note" style="font-family:var(--f-mono);font-size:10px;color:var(--label-faint);text-transform:uppercase;letter-spacing:0.06em">Applies to the next job</div>
+          <div id="tx-path-note" style="font-family:var(--f-mono);font-size:11px;color:var(--label-faint);text-transform:uppercase;letter-spacing:0.06em">Applies to the next job</div>
         </div>
         <div class="mfd-wrap">
           <div class="mfd-handle"></div>
@@ -1762,7 +1762,7 @@ async function renderTranscribe() {
     <!-- status strip (arm state + done navigation) -->
     <div class="unit" style="border-radius:3px">
       <div style="display:flex;justify-content:space-between;align-items:center;padding:12px 22px;gap:16px">
-        <div id="tx-arm-text" style="font-family:var(--f-mono);font-size:10.5px;color:var(--label-dim);text-transform:uppercase;letter-spacing:0.08em"></div>
+        <div id="tx-arm-text" style="font-family:var(--f-mono);font-size:11px;color:var(--label-dim);text-transform:uppercase;letter-spacing:0.08em"></div>
         <div style="display:flex;align-items:center;gap:10px">
           <div class="led-dot" id="tx-status-led"></div>
           <button class="key key--wide" id="tx-view-results" style="display:none">☰ View transcript</button>
@@ -2110,7 +2110,7 @@ function stageLeds() {
   return defs.map(d => `
     <div style="display:flex;flex-direction:column;align-items:center;gap:4px">
       ${ledDot(d.fault ? RED : d.done ? GREEN : d.on ? AMBER : null, d.fault || d.done || d.on, 7)}
-      <div style="font-family:var(--f-mono);font-size:9px;text-transform:uppercase;color:var(--label-dim)">${d.label}</div>
+      <div style="font-family:var(--f-mono);font-size:11px;text-transform:uppercase;color:var(--label-dim)">${d.label}</div>
     </div>`).join('');
 }
 
@@ -2131,8 +2131,8 @@ function syncTranscribe() {
   if (!wantReels && !winA.querySelector('.deck-drop')) {
     winA.innerHTML = `
       <button class="deck-drop" id="deck-drop">
-        <span style="font-family:var(--f-mono);font-size:10.5px;color:var(--window-ink);letter-spacing:0.06em">DROP AUDIO HERE — OR CLICK TO BROWSE</span>
-        <span style="font-family:var(--f-mono);font-size:9px;color:var(--window-ink);letter-spacing:0.04em">MP3 · WAV · M4A · FLAC · OGG · MP4</span>
+        <span style="font-family:var(--f-mono);font-size:11px;color:var(--window-ink);letter-spacing:0.06em">DROP AUDIO HERE — OR CLICK TO BROWSE</span>
+        <span style="font-family:var(--f-mono);font-size:11px;color:var(--window-ink);letter-spacing:0.04em">MP3 · WAV · M4A · FLAC · OGG · MP4</span>
       </button>`;
     wireTranscribeDrop();
   }
@@ -2527,7 +2527,7 @@ function openRecModal() {
       <span style="font-family:var(--f-cond);font-weight:700;font-size:16px;text-transform:uppercase;letter-spacing:0.04em">Start a live capture?</span>
     </div>
     <p class="modal-body">This records your microphone (left channel) and system audio (right channel) until you press Stop. Nothing has been recorded yet.</p>
-    <div style="font-family:var(--f-mono);font-size:10.5px;color:var(--label-dim);margin-bottom:18px">The recording stays on this machine.</div>
+    <div style="font-family:var(--f-mono);font-size:11px;color:var(--label-dim);margin-bottom:18px">The recording stays on this machine.</div>
     <div class="modal-actions">
       <button id="rec-notnow" class="btn btn--ghost btn--sm">Not now</button>
       <button id="rec-start" class="btn btn--amber btn--sm">● Start recording</button>
@@ -2713,7 +2713,7 @@ function noteStructuredBits(n) {
   if (n.note_type === 'todo' && n.structured && Array.isArray(n.structured.items)) {
     structuredBits = n.structured.items.slice(0, 3).map(it =>
       '<div style="font-size:12px;color:var(--body);padding:2px 0;border-top:1px solid var(--seg-edge)">' +
-        '<span style="font-size:9px;padding:1px 5px;border-radius:3px;background:' +
+        '<span style="font-size:11px;padding:1px 5px;border-radius:3px;background:' +
           (it.priority === 'high' ? 'var(--red)' : it.priority === 'low' ? 'var(--label-dim)' : 'var(--nixie)') +
           ';color:' + (it.priority === 'low' ? 'var(--rack)' : '#04140C') + ';text-transform:uppercase;letter-spacing:0.05em;font-family:var(--f-mono);margin-right:6px">' + escapeHtml(it.priority || 'med') + '</span>' +
         escapeHtml((it.text || '').slice(0, 80)) +
@@ -2721,15 +2721,15 @@ function noteStructuredBits(n) {
     ).join('');
   } else if (n.note_type === 'reminder' && n.structured) {
     structuredBits =
-      (n.structured.trigger ? '<div style="font-family:var(--f-mono);font-size:10px;color:var(--label-dim);text-transform:uppercase;letter-spacing:0.06em">When</div><div style="font-size:12px">' + escapeHtml(n.structured.trigger) + '</div>' : '') +
-      (n.structured.subject ? '<div style="font-family:var(--f-mono);font-size:10px;color:var(--label-dim);text-transform:uppercase;letter-spacing:0.06em;margin-top:4px">What</div><div style="font-size:12px">' + escapeHtml(n.structured.subject) + '</div>' : '');
+      (n.structured.trigger ? '<div style="font-family:var(--f-mono);font-size:11px;color:var(--label-dim);text-transform:uppercase;letter-spacing:0.06em">When</div><div style="font-size:12px">' + escapeHtml(n.structured.trigger) + '</div>' : '') +
+      (n.structured.subject ? '<div style="font-family:var(--f-mono);font-size:11px;color:var(--label-dim);text-transform:uppercase;letter-spacing:0.06em;margin-top:4px">What</div><div style="font-size:12px">' + escapeHtml(n.structured.subject) + '</div>' : '');
   } else if (n.note_type === 'idea' && n.structured && Array.isArray(n.structured.tags) && n.structured.tags.length) {
     structuredBits = '<div style="display:flex;gap:4px;flex-wrap:wrap;margin-top:6px">' + n.structured.tags.slice(0, 4).map(t =>
-      '<span style="font-size:9px;padding:2px 7px;border-radius:9px;background:var(--panel-hi);color:var(--body);border:1px solid var(--inset-edge);text-transform:lowercase;letter-spacing:0.04em;font-family:var(--f-mono)">' + escapeHtml(t) + '</span>'
+      '<span style="font-size:11px;padding:2px 7px;border-radius:9px;background:var(--panel-hi);color:var(--body);border:1px solid var(--inset-edge);text-transform:lowercase;letter-spacing:0.04em;font-family:var(--f-mono)">' + escapeHtml(t) + '</span>'
     ).join('') + '</div>';
   } else if (n.note_type === 'journal' && n.structured && Array.isArray(n.structured.themes) && n.structured.themes.length) {
     structuredBits = '<div style="display:flex;gap:4px;flex-wrap:wrap;margin-top:6px">' + n.structured.themes.slice(0, 4).map(t =>
-      '<span style="font-size:9px;padding:2px 7px;border-radius:9px;background:var(--panel-hi);color:var(--body);border:1px solid var(--inset-edge);text-transform:lowercase;letter-spacing:0.04em;font-family:var(--f-mono)">' + escapeHtml(t) + '</span>'
+      '<span style="font-size:11px;padding:2px 7px;border-radius:9px;background:var(--panel-hi);color:var(--body);border:1px solid var(--inset-edge);text-transform:lowercase;letter-spacing:0.04em;font-family:var(--f-mono)">' + escapeHtml(t) + '</span>'
     ).join('') + '</div>';
   }
   return structuredBits;
@@ -2765,16 +2765,16 @@ async function loadVoiceNotes() {
       <div class="unit voice-note-card" data-tid="${n.transcript_id}" style="padding:18px 22px;cursor:pointer">
         <div style="display:flex;align-items:center;gap:8px;margin-bottom:8px">
           <span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:${typeColor};box-shadow:0 0 5px ${typeColor}"></span>
-          <span style="font-family:var(--f-cond);font-weight:600;font-size:10.5px;text-transform:uppercase;letter-spacing:0.1em;color:${typeColor}">${escapeHtml(typeLabel)}</span>
-          <span style="font-family:var(--f-mono);font-size:10px;color:var(--label-dim);margin-left:auto">${timeAgo(n.created_at)}</span>
+          <span style="font-family:var(--f-cond);font-weight:600;font-size:11px;text-transform:uppercase;letter-spacing:0.1em;color:${typeColor}">${escapeHtml(typeLabel)}</span>
+          <span style="font-family:var(--f-mono);font-size:11px;color:var(--label-dim);margin-left:auto">${timeAgo(n.created_at)}</span>
         </div>
         <h3 style="font-family:var(--f-cond);font-weight:700;font-size:16px;line-height:1.25;margin:0 0 6px">${escapeHtml(n.title || 'Voice note')}</h3>
-        <div style="font-family:var(--f-mono);font-size:10.5px;color:var(--label-dim);margin-bottom:10px">From "${escapeHtml(n.transcript_title || 'transcript')}" · ${formatDur(n.transcript_duration_seconds || 0)}</div>
+        <div style="font-family:var(--f-mono);font-size:11px;color:var(--label-dim);margin-bottom:10px">From "${escapeHtml(n.transcript_title || 'transcript')}" · ${formatDur(n.transcript_duration_seconds || 0)}</div>
         ${preview ? '<div style="font-size:12.5px;line-height:1.5;color:var(--body);white-space:pre-wrap;margin-bottom:8px">' + escapeHtml(preview) + '</div>' : ''}
         ${structuredBits ? '<div style="margin-top:8px">' + structuredBits + '</div>' : ''}
         <div style="display:flex;gap:6px;margin-top:12px;justify-content:flex-end">
-          <button class="btn" data-vnact="discard" data-vnid="${n.id}" style="font-size:10px;padding:4px 10px">Discard</button>
-          <button class="btn" data-vnact="open" data-tid="${n.transcript_id}" style="font-size:10px;padding:4px 10px">Open →</button>
+          <button class="btn" data-vnact="discard" data-vnid="${n.id}" style="font-size:11px;padding:4px 10px">Discard</button>
+          <button class="btn" data-vnact="open" data-tid="${n.transcript_id}" style="font-size:11px;padding:4px 10px">Open →</button>
         </div>
       </div>`;
   }).join('');
@@ -2845,16 +2845,16 @@ async function loadVoiceDumpItems() {
       <div class="unit voice-note-card voice-dump-card" data-tid="${n.transcript_id}" style="padding:18px 22px;cursor:pointer">
         <div style="display:flex;align-items:center;gap:8px;margin-bottom:8px">
           <span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:${typeColor};box-shadow:0 0 5px ${typeColor}"></span>
-          <span style="font-family:var(--f-cond);font-weight:600;font-size:10.5px;text-transform:uppercase;letter-spacing:0.1em;color:${typeColor}">${escapeHtml(typeLabel)}</span>
-          <span style="font-family:var(--f-mono);font-size:10px;color:var(--label-dim);margin-left:auto">${timeAgo(n.created_at)}</span>
+          <span style="font-family:var(--f-cond);font-weight:600;font-size:11px;text-transform:uppercase;letter-spacing:0.1em;color:${typeColor}">${escapeHtml(typeLabel)}</span>
+          <span style="font-family:var(--f-mono);font-size:11px;color:var(--label-dim);margin-left:auto">${timeAgo(n.created_at)}</span>
         </div>
         <h3 style="font-family:var(--f-cond);font-weight:700;font-size:16px;line-height:1.25;margin:0 0 6px">${escapeHtml(n.title || 'Dump note')}</h3>
-        <div style="font-family:var(--f-mono);font-size:10.5px;color:var(--label-dim);margin-bottom:10px">From "${escapeHtml(n.transcript_title || 'transcript')}" · ${formatDur(n.transcript_duration_seconds || 0)}</div>
+        <div style="font-family:var(--f-mono);font-size:11px;color:var(--label-dim);margin-bottom:10px">From "${escapeHtml(n.transcript_title || 'transcript')}" · ${formatDur(n.transcript_duration_seconds || 0)}</div>
         ${preview ? '<div style="font-size:12.5px;line-height:1.5;color:var(--body);white-space:pre-wrap;margin-bottom:8px">' + escapeHtml(preview) + '</div>' : ''}
         ${structuredBits ? '<div style="margin-top:8px">' + structuredBits + '</div>' : ''}
         <div style="display:flex;gap:6px;margin-top:12px;justify-content:flex-end">
-          <button class="btn" data-vdact="discard" data-vdid="${n.id}" style="font-size:10px;padding:4px 10px">Discard</button>
-          <button class="btn" data-vdact="open" data-tid="${n.transcript_id}" style="font-size:10px;padding:4px 10px">Open →</button>
+          <button class="btn" data-vdact="discard" data-vdid="${n.id}" style="font-size:11px;padding:4px 10px">Discard</button>
+          <button class="btn" data-vdact="open" data-tid="${n.transcript_id}" style="font-size:11px;padding:4px 10px">Open →</button>
         </div>
       </div>`;
   }).join('');
@@ -2914,7 +2914,7 @@ function renderBulk() {
     <div class="unit" style="padding:24px;margin-bottom:14px">
       <div id="bulk-drop" role="button" tabindex="0" style="border:2px dashed var(--edge);border-radius:3px;padding:40px 20px;text-align:center;cursor:pointer;transition:border-color 0.2s">
         <div class="t-cap" style="font-size:11.5px;letter-spacing:0.08em;margin-bottom:4px">Drop audio files here — or click to browse</div>
-        <div style="font-family:var(--f-mono);font-size:9px;color:var(--label-faint);letter-spacing:0.04em">MP3 · WAV · M4A · FLAC · OGG · MP4 · WEBM</div>
+        <div style="font-family:var(--f-mono);font-size:11px;color:var(--label-faint);letter-spacing:0.04em">MP3 · WAV · M4A · FLAC · OGG · MP4 · WEBM</div>
       </div>
       <input type="file" id="bulk-file-input" multiple accept=".mp3,.wav,.m4a,.flac,.ogg,.mp4,.webm" style="display:none">
     </div>
@@ -2987,7 +2987,7 @@ function renderBulk() {
       <button class="key key--wide" id="bulk-start" style="font-size:13px;padding:10px 28px;${S.bulkSubmitting ? 'opacity:0.4;pointer-events:none' : ''}">
         ${S.bulkSubmitting ? 'Submitting…' : 'Start Batch · ' + n + ' file' + (n !== 1 ? 's' : '')}
       </button>
-      <span style="font-family:var(--f-mono);font-size:10.5px;color:var(--label-dim)">
+      <span style="font-family:var(--f-mono);font-size:11px;color:var(--label-dim)">
         Total: ${fmtBytes(S.bulkFiles.reduce((s, f) => s + f.file.size, 0))}
       </span>
     </div>
@@ -3002,7 +3002,7 @@ function renderBulkFileRow(bf, i) {
     <div class="bulk-file-row" data-bulk-idx="${i}" style="display:flex;align-items:center;gap:10px;padding:10px 34px;border-bottom:1px solid var(--seg-edge);flex-wrap:wrap">
       <div style="flex:1;min-width:180px">
         <div style="font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${escapeHtml(bf.file.name)}</div>
-        <div style="font-family:var(--f-mono);font-size:10px;color:var(--label-dim)">${fmtBytes(bf.file.size)}</div>
+        <div style="font-family:var(--f-mono);font-size:11px;color:var(--label-dim)">${fmtBytes(bf.file.size)}</div>
       </div>
       <input type="text" class="inp bulk-title" data-bulk-idx="${i}" data-field="title" aria-label="Title for ${escapeHtml(bf.file.name)}" value="${escapeHtml(bf.title || '')}" placeholder="${escapeHtml(bf.file.name.replace(/\.[^.]+$/, '') || bf.file.name)}" style="width:150px;font-size:11px">
       <select class="inp bulk-field" data-bulk-idx="${i}" data-field="kind" aria-label="Kind for ${escapeHtml(bf.file.name)}" style="font-size:11px;width:100px">
@@ -3019,7 +3019,7 @@ function renderBulkFileRow(bf, i) {
       <label style="display:flex;align-items:center;gap:4px;font-size:11px;cursor:pointer;margin:0;white-space:nowrap">
         <input type="checkbox" class="bulk-field" data-bulk-idx="${i}" data-field="diarize" style="margin:0" ${(bf.diarize != null ? bf.diarize : S.bulkDefaults.diarize) ? 'checked' : ''}>Diarize
       </label>
-      <button class="btn btn--red bulk-remove" data-bulk-idx="${i}" aria-label="Remove ${escapeHtml(bf.file.name)}" style="font-size:10px;padding:4px 8px">✕</button>
+      <button class="btn btn--red bulk-remove" data-bulk-idx="${i}" aria-label="Remove ${escapeHtml(bf.file.name)}" style="font-size:11px;padding:4px 8px">✕</button>
     </div>`;
 }
 
@@ -3372,9 +3372,9 @@ function renderSearchResults() {
       '<div style="display:flex;justify-content:space-between;align-items:center">' +
         '<div style="font-weight:600;font-size:13px">' + title + '</div>' +
         '<div style="display:flex;gap:6px;align-items:center">' +
-          '<span style="font-family:var(--f-mono);font-size:10px;color:var(--label-dim)">' + escapeHtml(date) + '</span>' +
-          '<span style="font-size:9px;padding:1px 6px;border:1px solid var(--inset-edge);border-radius:8px;color:var(--label-dim)">' + escapeHtml(sourceLabel) + '</span>' +
-          '<button class="btn" style="font-size:10px;padding:3px 8px" data-act="open-search" data-id="' + r.transcript_id + '">Open</button>' +
+          '<span style="font-family:var(--f-mono);font-size:11px;color:var(--label-dim)">' + escapeHtml(date) + '</span>' +
+          '<span style="font-size:11px;padding:1px 6px;border:1px solid var(--inset-edge);border-radius:8px;color:var(--label-dim)">' + escapeHtml(sourceLabel) + '</span>' +
+          '<button class="btn" style="font-size:11px;padding:3px 8px" data-act="open-search" data-id="' + r.transcript_id + '">Open</button>' +
         '</div>' +
       '</div>' +
       '<div style="font-size:12px;color:var(--label);margin-top:4px;line-height:1.5">' + snippet + '</div>' +
@@ -3435,10 +3435,10 @@ function renderBankRows(preservedOpenIds) {
     acts.push('<button class="btn btn--red" style="font-size:12px;padding:6px 12px" data-act="delete" data-id="' + t.id + '">Delete</button>');
     const tags = Array.isArray(t.tags) ? t.tags : [];
     const tagPills = tags.length
-      ? `<div style="display:flex;flex-wrap:wrap;gap:4px;margin-top:4px">${tags.map(tag => `<span style="display:inline-block;font-family:var(--f-mono);font-size:10px;padding:2px 7px;border:1px solid var(--panel-lo);border-radius:9px;background:var(--panel-lo);color:var(--label);text-transform:lowercase;letter-spacing:0.02em" title="Tag from issue #171 auto-tagging">${escapeHtml(tag)}</span>`).join('')}</div>`
+      ? `<div style="display:flex;flex-wrap:wrap;gap:4px;margin-top:4px">${tags.map(tag => `<span style="display:inline-block;font-family:var(--f-mono);font-size:11px;padding:2px 7px;border:1px solid var(--panel-lo);border-radius:9px;background:var(--panel-lo);color:var(--label);text-transform:lowercase;letter-spacing:0.02em" title="Tag from issue #171 auto-tagging">${escapeHtml(tag)}</span>`).join('')}</div>`
       : '';
     const batchPill = t.batch_id
-      ? `<span class="batch-pill" data-batch-id="${escapeHtml(t.batch_id)}" title="Part of batch ${escapeHtml(t.batch_id)}" style="display:inline-block;font-family:var(--f-mono);font-size:9px;padding:1px 6px;border:1px solid var(--nixie);border-radius:8px;color:var(--nixie-text);text-transform:uppercase;letter-spacing:0.06em;cursor:pointer;margin-left:6px;vertical-align:middle">BATCH</span>`
+      ? `<span class="batch-pill" data-batch-id="${escapeHtml(t.batch_id)}" title="Part of batch ${escapeHtml(t.batch_id)}" style="display:inline-block;font-family:var(--f-mono);font-size:11px;padding:1px 6px;border:1px solid var(--nixie);border-radius:8px;color:var(--nixie-text);text-transform:uppercase;letter-spacing:0.06em;cursor:pointer;margin-left:6px;vertical-align:middle">BATCH</span>`
       : '';
     return `
     <details class="unit" data-tid="${t.id}" ${openIds.has(String(t.id)) ? 'open' : ''}>
@@ -3457,7 +3457,7 @@ function renderBankRows(preservedOpenIds) {
       </summary>
       <div style="padding:12px 22px 16px 34px;border-top:1px solid var(--panel-lo)">
         <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:12px">
-          ${fields.map(f => `<div style="font-size:12.5px"><div style="font-family:var(--f-mono);font-size:10px;text-transform:uppercase;letter-spacing:0.08em;color:var(--label-dim);margin-bottom:3px">${escapeHtml(f[0])}</div>${escapeHtml(f[1])}</div>`).join('')}
+          ${fields.map(f => `<div style="font-size:12.5px"><div style="font-family:var(--f-mono);font-size:11px;text-transform:uppercase;letter-spacing:0.08em;color:var(--label-dim);margin-bottom:3px">${escapeHtml(f[0])}</div>${escapeHtml(f[1])}</div>`).join('')}
         </div>
         <div style="display:flex;gap:8px;flex-wrap:wrap">${acts.join('')}</div>
       </div>
@@ -3568,7 +3568,7 @@ async function loadQueue(opts = {}) {
         <span class="vfd" style="width:88px"><span>BATCH</span></span>
         <div style="min-width:0">
           <div style="font-weight:600;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">Batch — ${total} file${total !== 1 ? 's' : ''} — ${escapeHtml(titles)}</div>
-          <div style="font-family:var(--f-mono);font-size:10.5px;color:var(--label-dim);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${escapeHtml(statusLine)}${statusLine && durText ? ' · ' : ''}${escapeHtml(durText)}</div>
+          <div style="font-family:var(--f-mono);font-size:11px;color:var(--label-dim);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${escapeHtml(statusLine)}${statusLine && durText ? ' · ' : ''}${escapeHtml(durText)}</div>
         </div>
         ${bargraph(batchCells)}
         <div style="display:flex;flex-direction:column;align-items:flex-end;gap:3px">
@@ -3592,7 +3592,7 @@ async function loadQueue(opts = {}) {
         <summary style="list-style:none;cursor:pointer;padding:10px 22px 10px 22px;display:grid;grid-template-columns:1fr 170px 100px;align-items:center;gap:14px">
           <div style="min-width:0">
             <div style="font-weight:600;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${escapeHtml(j.title || 'Untitled')}</div>
-            <div style="font-family:var(--f-mono);font-size:10.5px;color:${j.error ? 'var(--red-text)' : 'var(--label-dim)'};margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${escapeHtml(meta)}</div>
+            <div style="font-family:var(--f-mono);font-size:11px;color:${j.error ? 'var(--red-text)' : 'var(--label-dim)'};margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${escapeHtml(meta)}</div>
           </div>
           ${bargraph(cells)}
           <div style="display:flex;flex-direction:column;align-items:flex-end;gap:3px">
@@ -3622,7 +3622,7 @@ async function loadQueue(opts = {}) {
         <span class="vfd" style="width:88px"><span>${KIND_LABELS[j.kind] || j.kind}</span></span>
         <div style="min-width:0">
           <div style="font-weight:600;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${escapeHtml(j.title || 'Untitled')}</div>
-          <div style="font-family:var(--f-mono);font-size:10.5px;color:${j.error ? 'var(--red-text)' : 'var(--label-dim)'};margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${escapeHtml(meta)}</div>
+          <div style="font-family:var(--f-mono);font-size:11px;color:${j.error ? 'var(--red-text)' : 'var(--label-dim)'};margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${escapeHtml(meta)}</div>
         </div>
         ${bargraph(cells)}
         <div style="display:flex;flex-direction:column;align-items:flex-end;gap:3px">
@@ -3778,17 +3778,17 @@ async function loadCostsPage() {
         <div>
           <div class="t-label" style="margin-bottom:4px">Monthly Spend</div>
           <div style="font-family:var(--f-mono);font-size:22px;font-weight:700;color:var(--green-text)">$${monthlyTotal.toFixed(2)}</div>
-          <div style="font-family:var(--f-mono);font-size:10px;color:var(--label-dim);margin-top:2px">Trailing 30 days</div>
+          <div style="font-family:var(--f-mono);font-size:11px;color:var(--label-dim);margin-top:2px">Trailing 30 days</div>
         </div>
         <div>
           <div class="t-label" style="margin-bottom:4px">Lifetime Spend</div>
           <div style="font-family:var(--f-mono);font-size:22px;font-weight:700;color:var(--text)">$${lifetimeTotal.toFixed(2)}</div>
-          <div style="font-family:var(--f-mono);font-size:10px;color:var(--label-dim);margin-top:2px">All-time total</div>
+          <div style="font-family:var(--f-mono);font-size:11px;color:var(--label-dim);margin-top:2px">All-time total</div>
         </div>
         <div>
           <div class="t-label" style="margin-bottom:4px">Rate-Limit Budget</div>
           <div style="font-family:var(--f-mono);font-size:14px;font-weight:700;color:var(--text);margin-top:4px">${gaugeUsedFormatted} / ${gaugeLimitFormatted} audio-s</div>
-          <div style="font-family:var(--f-mono);font-size:10px;color:var(--label-dim);margin-top:2px">~$${gaugeUsedCost} / $${gaugeLimitCost} today${escapeHtml(resetText)}</div>
+          <div style="font-family:var(--f-mono);font-size:11px;color:var(--label-dim);margin-top:2px">~$${gaugeUsedCost} / $${gaugeLimitCost} today${escapeHtml(resetText)}</div>
         </div>
       </div>
     </div>
@@ -3945,7 +3945,7 @@ function segmentsHtml(t) {
     return '<div class="empty-unit">' +
       (q ? 'No segments match — clear the search or check job status' : 'No segments yet — check job status') + '</div>';
   }
-  const segBtn = 'background:none;border:1px solid var(--inset-edge);border-radius:3px;width:24px;height:22px;cursor:pointer;font-size:10px;padding:0;flex-shrink:0';
+  const segBtn = 'background:none;border:1px solid var(--inset-edge);border-radius:3px;width:24px;height:22px;cursor:pointer;font-size:11px;padding:0;flex-shrink:0';
   return segs.map(({ sg, i }) => {
     const dot = hashColor(sg.speaker || '');
     const seeded = sg.speaker && (seedClips[sg.speaker] || []).some(c => c.start === sg.start && c.end === sg.end);
@@ -3970,7 +3970,7 @@ function segmentsHtml(t) {
         <div style="display:flex;align-items:center;gap:7px;margin-bottom:3px">
           <span style="width:7px;height:7px;border-radius:50%;background:${dot};box-shadow:0 0 4px ${dot}"></span>
           ${speakerLabel}
-          ${lowConf ? '<span title="Low-confidence speaker assignment — the diarizer was unsure here" style="font-family:var(--f-mono);font-size:10px;color:var(--nixie-text);cursor:help">?</span>' : ''}
+          ${lowConf ? '<span title="Low-confidence speaker assignment — the diarizer was unsure here" style="font-family:var(--f-mono);font-size:11px;color:var(--nixie-text);cursor:help">?</span>' : ''}
         </div>
         <div style="font-size:13.5px;line-height:1.55;color:var(--body)">${escapeHtml(sg.text || '')}</div>
       </div>
@@ -4421,7 +4421,7 @@ function jobRunningUnit(job, label) {
   <div class="unit" style="padding:20px 32px;display:flex;align-items:center;gap:12px">
     ${ledDot(AMBER, true, 9)}
     <span style="font-family:var(--f-mono);font-size:11px;text-transform:uppercase;letter-spacing:0.08em;color:var(--amber-text)">${escapeHtml(text)}</span>
-    <span style="font-family:var(--f-mono);font-size:10px;color:var(--label-dim);margin-left:auto">${escapeHtml((job.provider || '') + (job.model ? ' · ' + job.model : ''))}</span>
+    <span style="font-family:var(--f-mono);font-size:11px;color:var(--label-dim);margin-left:auto">${escapeHtml((job.provider || '') + (job.model ? ' · ' + job.model : ''))}</span>
   </div>`;
 }
 
@@ -4455,7 +4455,7 @@ function voiceMatchSummaryUnit(job) {
       : similarityPct(s.mean_similarity);
     const tip = s.segments + ' line' + (s.segments !== 1 ? 's' : '') + ' relabeled to ' + s.name +
       (thin ? ' — weakest match sits within ' + Math.round(LOW_MATCH_MARGIN * 100) + ' points of the ' + similarityPct(threshold) + ' threshold' : '');
-    return '<span title="' + escapeHtml(tip) + '" style="display:inline-flex;align-items:center;gap:7px;font-family:var(--f-mono);font-size:10px;' +
+    return '<span title="' + escapeHtml(tip) + '" style="display:inline-flex;align-items:center;gap:7px;font-family:var(--f-mono);font-size:11px;' +
       'padding:3px 9px;border:1px solid ' + (thin ? AMBER : 'var(--panel-lo)') + ';border-radius:10px;background:var(--panel-lo);' +
       'color:' + (thin ? AMBER : 'var(--label)') + '">' +
       '<span>' + escapeHtml(s.name) + '</span>' +
@@ -4466,13 +4466,13 @@ function voiceMatchSummaryUnit(job) {
     ' matched at ' + similarityPct(threshold) + ' or better';
   return '<div class="unit" style="padding:12px 32px;margin-bottom:10px;display:flex;align-items:center;gap:10px;flex-wrap:wrap">' +
     ledDot(r.matched ? GREEN : AMBER, false, 9) +
-    '<span style="font-family:var(--f-mono);font-size:10px;text-transform:uppercase;letter-spacing:0.08em;color:var(--label-dim)">Voice match</span>' +
+    '<span style="font-family:var(--f-mono);font-size:11px;text-transform:uppercase;letter-spacing:0.08em;color:var(--label-dim)">Voice match</span>' +
     '<span style="font-size:12.5px;color:var(--body)">' + escapeHtml(headline) + '</span>' +
     chips +
     // job.error doubles as a success-path notes field for this kind (skipped /
     // degraded / unmatchable counts). It reaches the Queue screen already; the
     // detail view had nowhere to show it once the running unit disappeared.
-    (job.error ? '<span style="flex-basis:100%;font-family:var(--f-mono);font-size:10px;color:var(--label-dim)">' +
+    (job.error ? '<span style="flex-basis:100%;font-family:var(--f-mono);font-size:11px;color:var(--label-dim)">' +
       escapeHtml(humanizeJobError(job.error)) + '</span>' : '') +
     '</div>';
 }
@@ -4802,33 +4802,33 @@ async function voiceNoteHtml(t) {
   const structured = r.structured || {};
   let structuredHtml = '';
   if (noteType === 'todo' && Array.isArray(structured.items) && structured.items.length) {
-    structuredHtml = '<div style="margin-top:14px"><div class="t-cap" style="font-size:10px;letter-spacing:0.14em;margin-bottom:8px">Items</div>' +
+    structuredHtml = '<div style="margin-top:14px"><div class="t-cap" style="font-size:11px;letter-spacing:0.14em;margin-bottom:8px">Items</div>' +
       structured.items.map(it => {
         const pri = it.priority || 'medium';
         const priColor = pri === 'high' ? 'var(--red)' : pri === 'low' ? 'var(--label-dim)' : 'var(--nixie)';
         return '<div style="display:flex;gap:10px;align-items:flex-start;padding:6px 0;border-bottom:1px solid var(--seg-edge)">' +
-          '<span style="font-size:9px;padding:2px 6px;border-radius:3px;background:' + priColor + ';color:' + (pri === 'low' ? 'var(--rack)' : '#04140C') + ';text-transform:uppercase;letter-spacing:0.05em;font-family:var(--f-mono);flex-shrink:0;margin-top:2px">' + escapeHtml(pri) + '</span>' +
+          '<span style="font-size:11px;padding:2px 6px;border-radius:3px;background:' + priColor + ';color:' + (pri === 'low' ? 'var(--rack)' : '#04140C') + ';text-transform:uppercase;letter-spacing:0.05em;font-family:var(--f-mono);flex-shrink:0;margin-top:2px">' + escapeHtml(pri) + '</span>' +
           '<div style="min-width:0"><div style="font-size:13.5px;line-height:1.5">' + escapeHtml(it.text || '') + '</div>' +
-            (it.due_date ? '<div style="font-family:var(--f-mono);font-size:10.5px;color:var(--label-dim);margin-top:2px">Due ' + escapeHtml(it.due_date) + '</div>' : '') +
+            (it.due_date ? '<div style="font-family:var(--f-mono);font-size:11px;color:var(--label-dim);margin-top:2px">Due ' + escapeHtml(it.due_date) + '</div>' : '') +
           '</div></div>';
       }).join('') + '</div>';
   } else if (noteType === 'idea') {
     structuredHtml = '<div style="margin-top:14px">' +
       (structured.summary ? '<div style="font-size:13.5px;line-height:1.55">' + escapeHtml(structured.summary) + '</div>' : '') +
       (Array.isArray(structured.tags) && structured.tags.length
-        ? '<div style="margin-top:10px;display:flex;gap:6px;flex-wrap:wrap">' + structured.tags.map(t => '<span style="font-size:10px;padding:3px 9px;border-radius:9px;background:var(--panel-hi);color:var(--body);border:1px solid var(--inset-edge);text-transform:lowercase;letter-spacing:0.04em;font-family:var(--f-mono)">' + escapeHtml(t) + '</span>').join('') + '</div>'
+        ? '<div style="margin-top:10px;display:flex;gap:6px;flex-wrap:wrap">' + structured.tags.map(t => '<span style="font-size:11px;padding:3px 9px;border-radius:9px;background:var(--panel-hi);color:var(--body);border:1px solid var(--inset-edge);text-transform:lowercase;letter-spacing:0.04em;font-family:var(--f-mono)">' + escapeHtml(t) + '</span>').join('') + '</div>'
         : '') +
     '</div>';
   } else if (noteType === 'reminder') {
     structuredHtml = '<div style="margin-top:14px">' +
-      (structured.trigger ? '<div style="font-family:var(--f-mono);font-size:10.5px;color:var(--label-dim);text-transform:uppercase;letter-spacing:0.08em;margin-bottom:3px">When</div><div style="font-size:13.5px;line-height:1.5;margin-bottom:10px">' + escapeHtml(structured.trigger) + '</div>' : '') +
-      (structured.subject ? '<div style="font-family:var(--f-mono);font-size:10.5px;color:var(--label-dim);text-transform:uppercase;letter-spacing:0.08em;margin-bottom:3px">What</div><div style="font-size:13.5px;line-height:1.5">' + escapeHtml(structured.subject) + '</div>' : '') +
+      (structured.trigger ? '<div style="font-family:var(--f-mono);font-size:11px;color:var(--label-dim);text-transform:uppercase;letter-spacing:0.08em;margin-bottom:3px">When</div><div style="font-size:13.5px;line-height:1.5;margin-bottom:10px">' + escapeHtml(structured.trigger) + '</div>' : '') +
+      (structured.subject ? '<div style="font-family:var(--f-mono);font-size:11px;color:var(--label-dim);text-transform:uppercase;letter-spacing:0.08em;margin-bottom:3px">What</div><div style="font-size:13.5px;line-height:1.5">' + escapeHtml(structured.subject) + '</div>' : '') +
     '</div>';
   } else if (noteType === 'journal') {
     structuredHtml = '<div style="margin-top:14px">' +
-      (structured.mood ? '<div style="font-family:var(--f-mono);font-size:10.5px;color:var(--label-dim);text-transform:uppercase;letter-spacing:0.08em;margin-bottom:3px">Mood</div><div style="font-size:13.5px;line-height:1.5;margin-bottom:10px">' + escapeHtml(structured.mood) + '</div>' : '') +
+      (structured.mood ? '<div style="font-family:var(--f-mono);font-size:11px;color:var(--label-dim);text-transform:uppercase;letter-spacing:0.08em;margin-bottom:3px">Mood</div><div style="font-size:13.5px;line-height:1.5;margin-bottom:10px">' + escapeHtml(structured.mood) + '</div>' : '') +
       (Array.isArray(structured.themes) && structured.themes.length
-        ? '<div style="display:flex;gap:6px;flex-wrap:wrap">' + structured.themes.map(t => '<span style="font-size:10px;padding:3px 9px;border-radius:9px;background:var(--panel-hi);color:var(--body);border:1px solid var(--inset-edge);text-transform:lowercase;letter-spacing:0.04em;font-family:var(--f-mono)">' + escapeHtml(t) + '</span>').join('') + '</div>'
+        ? '<div style="display:flex;gap:6px;flex-wrap:wrap">' + structured.themes.map(t => '<span style="font-size:11px;padding:3px 9px;border-radius:9px;background:var(--panel-hi);color:var(--body);border:1px solid var(--inset-edge);text-transform:lowercase;letter-spacing:0.04em;font-family:var(--f-mono)">' + escapeHtml(t) + '</span>').join('') + '</div>'
         : '') +
     '</div>';
   }
@@ -4836,7 +4836,7 @@ async function voiceNoteHtml(t) {
     '<div style="display:flex;align-items:center;gap:10px;margin-bottom:14px">' +
       '<span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:' + typeColor + ';box-shadow:0 0 6px ' + typeColor + '"></span>' +
       '<span style="font-family:var(--f-cond);font-weight:600;font-size:11px;text-transform:uppercase;letter-spacing:0.1em;color:' + typeColor + '">' + escapeHtml(typeLabel) + '</span>' +
-      (job.model ? '<span style="font-family:var(--f-mono);font-size:10px;color:var(--label-dim);margin-left:auto">' + escapeHtml((job.provider || '') + (job.model ? ' · ' + job.model : '')) + '</span>' : '') +
+      (job.model ? '<span style="font-family:var(--f-mono);font-size:11px;color:var(--label-dim);margin-left:auto">' + escapeHtml((job.provider || '') + (job.model ? ' · ' + job.model : '')) + '</span>' : '') +
     '</div>' +
     '<h2 style="font-family:var(--f-cond);font-weight:700;font-size:22px;line-height:1.25;margin:0 0 12px">' + escapeHtml(title) + '</h2>' +
     (body ? '<div style="font-size:14px;line-height:1.6;color:var(--body);white-space:pre-wrap">' + escapeHtml(body) + '</div>' : '') +
@@ -4952,7 +4952,7 @@ async function dumpReviewHtml(t) {
       '<option value="' + escapeHtml(v) + '"' + (v === it.type ? ' selected' : '') + '>' + escapeHtml(NOTE_TYPE_LABELS[v] || v) + '</option>').join('');
     const questions = it.clarifying_questions.length
       ? '<div style="margin-top:12px;padding-top:12px;border-top:1px solid var(--seg-edge)">' +
-        '<div style="font-family:var(--f-mono);font-size:10px;text-transform:uppercase;letter-spacing:0.08em;color:var(--label-dim);margin-bottom:8px">Clarifying questions — answers are appended to the body</div>' +
+        '<div style="font-family:var(--f-mono);font-size:11px;text-transform:uppercase;letter-spacing:0.08em;color:var(--label-dim);margin-bottom:8px">Clarifying questions — answers are appended to the body</div>' +
         it.clarifying_questions.map((q, qi) =>
           '<div style="margin-bottom:8px">' +
             '<div style="font-size:12.5px;line-height:1.45;color:var(--body);margin-bottom:4px">' + escapeHtml(q) + '</div>' +
@@ -4963,9 +4963,9 @@ async function dumpReviewHtml(t) {
     return '<div class="unit" data-dump-item="' + i + '" style="padding:16px 22px;margin-bottom:10px' + (it.discarded ? ';opacity:0.45' : '') + '">' +
       '<div style="display:flex;align-items:center;gap:10px;margin-bottom:10px">' +
         '<span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:' + typeColor + ';box-shadow:0 0 5px ' + typeColor + ';flex-shrink:0"></span>' +
-        '<span style="font-family:var(--f-mono);font-size:10px;color:var(--label-dim)">#' + (i + 1) + '</span>' +
+        '<span style="font-family:var(--f-mono);font-size:11px;color:var(--label-dim)">#' + (i + 1) + '</span>' +
         '<select class="inp" data-dfield="type" data-di="' + i + '" style="font-size:11px;padding:5px 8px;width:130px">' + typeOpts + '</select>' +
-        '<label style="display:flex;align-items:center;gap:6px;margin-left:auto;font-family:var(--f-mono);font-size:10px;text-transform:uppercase;letter-spacing:0.06em;color:var(--label-dim);cursor:pointer">' +
+        '<label style="display:flex;align-items:center;gap:6px;margin-left:auto;font-family:var(--f-mono);font-size:11px;text-transform:uppercase;letter-spacing:0.06em;color:var(--label-dim);cursor:pointer">' +
           '<input type="checkbox" data-dfield="discarded" data-di="' + i + '"' + (it.discarded ? ' checked' : '') + '>Discard' +
         '</label>' +
       '</div>' +
@@ -4977,7 +4977,7 @@ async function dumpReviewHtml(t) {
 
   return '<div class="unit" style="padding:14px 22px;margin-bottom:10px;display:flex;align-items:center;gap:10px;flex-wrap:wrap">' +
       '<div class="t-cap" style="font-size:11px;letter-spacing:0.16em">Dump review · ' + items.length + ' item' + (items.length !== 1 ? 's' : '') + '</div>' +
-      '<span id="dump-keep-count" style="font-family:var(--f-mono);font-size:10.5px;color:var(--label-dim)">' + keptCount + ' of ' + items.length + ' will be kept</span>' +
+      '<span id="dump-keep-count" style="font-family:var(--f-mono);font-size:11px;color:var(--label-dim)">' + keptCount + ' of ' + items.length + ' will be kept</span>' +
       '<div style="display:flex;gap:8px;margin-left:auto">' +
         '<button class="btn" data-dact="dump-save-draft" style="font-size:11px;padding:6px 12px;border-color:var(--inset-edge)">Save draft</button>' +
         '<button class="btn" data-dact="dump-finalize" style="font-size:11px;padding:6px 12px">Finalize</button>' +
@@ -5020,7 +5020,7 @@ async function formatHtml(t) {
     const job = t[target.kind + '_job'];
     const suggested = t.classify_intent_hint === target.hint;
     const badge = suggested
-      ? `<span style="margin-left:8px;font-size:9px;padding:2px 7px;border-radius:9px;background:${GREEN};color:#04140C;text-transform:uppercase;letter-spacing:0.05em;font-family:var(--f-mono)">Suggested</span>`
+      ? `<span style="margin-left:8px;font-size:11px;padding:2px 7px;border-radius:9px;background:${GREEN};color:#04140C;text-transform:uppercase;letter-spacing:0.05em;font-family:var(--f-mono)">Suggested</span>`
       : '';
     const genBtn = `<button class="btn" data-dact="format-${target.key}" style="font-size:11px;padding:6px 12px;border-color:var(--inset-edge)" ${llmJobActive(job) ? 'disabled title="Already queued"' : ''}>${job && job.status === 'completed' ? 'Regenerate' : 'Generate'}</button>`;
 
@@ -5140,13 +5140,13 @@ async function loadFollowupReview(t) {
   return review;
 }
 
-const FU_CAP = 'font-family:var(--f-mono);font-size:10px;text-transform:uppercase;letter-spacing:0.08em;color:var(--label-dim)';
+const FU_CAP = 'font-family:var(--f-mono);font-size:11px;text-transform:uppercase;letter-spacing:0.08em;color:var(--label-dim)';
 const FU_BTN = 'font-size:11px;padding:6px 12px;border-color:var(--inset-edge)';
 
 function followupHeadUnit(caption, detail, buttons, captionColor) {
   return '<div class="unit" id="followup-head" style="padding:14px 34px;margin-top:10px;margin-bottom:10px;display:flex;align-items:center;gap:10px;flex-wrap:wrap">' +
     '<div class="t-cap" style="font-size:11px;letter-spacing:0.16em' + (captionColor ? ';color:' + captionColor : '') + '">' + escapeHtml(caption) + '</div>' +
-    (detail ? '<span id="followup-detail" style="font-family:var(--f-mono);font-size:10.5px;color:var(--label-dim)">' + escapeHtml(detail) + '</span>' : '') +
+    (detail ? '<span id="followup-detail" style="font-family:var(--f-mono);font-size:11px;color:var(--label-dim)">' + escapeHtml(detail) + '</span>' : '') +
     '<div style="display:flex;gap:8px;margin-left:auto">' + buttons.map(([act, label]) =>
       '<button class="btn" data-dact="' + act + '" style="' + FU_BTN + '">' + label + '</button>').join('') + '</div>' +
   '</div><div id="followup-picker" style="display:none;margin-bottom:10px"></div>';
@@ -5187,7 +5187,7 @@ function followupDraftCard(it, i) {
   return '<div class="unit" data-fu-item="' + i + '" style="padding:16px 34px;margin-bottom:10px">' +
     followupFieldRow(it, i, followupLamp(true)) +
     '<div style="font-size:13.5px;line-height:1.55;color:var(--body);margin-top:12px">' + escapeHtml(it.source_text) + '</div>' +
-    (it.reason ? '<div style="font-family:var(--f-mono);font-size:10.5px;color:var(--label-dim);margin-top:6px">' + escapeHtml(it.reason) + '</div>' : '') +
+    (it.reason ? '<div style="font-family:var(--f-mono);font-size:11px;color:var(--label-dim);margin-top:6px">' + escapeHtml(it.reason) + '</div>' : '') +
     '<div style="margin-top:12px;padding-top:12px;border-top:1px solid var(--seg-edge)">' +
       it.questions.map((q, qi) =>
         '<div style="margin-bottom:8px">' +
@@ -5243,7 +5243,7 @@ function followupReviewHtml(r) {
       '<div style="' + FU_CAP + ';margin-top:12px">Original</div>' +
       '<div style="font-size:12.5px;line-height:1.5;color:var(--label-dim);margin:4px 0 10px">' + escapeHtml(r.sourceText[it.key] || '') + '</div>' +
       '<textarea class="inp" data-ffield="text" data-fi="' + i + '" rows="3" maxlength="600" aria-label="Rewritten item" style="font-size:13px;width:100%;padding:8px 10px;line-height:1.55;resize:vertical">' + escapeHtml(it.text) + '</textarea>' +
-      (it.note ? '<div style="font-family:var(--f-mono);font-size:10.5px;color:var(--label-dim);margin-top:6px">' + escapeHtml(it.note) + '</div>' : '') +
+      (it.note ? '<div style="font-family:var(--f-mono);font-size:11px;color:var(--label-dim);margin-top:6px">' + escapeHtml(it.note) + '</div>' : '') +
     '</div>').join('');
   const n = r.items.length;
   return followupHeadUnit(
@@ -5265,7 +5265,7 @@ function followupFinalizedHtml(r) {
       g.rows.map(row => {
         const meta = [row.owner, row.due, row.private ? 'private' : ''].filter(Boolean).join(' · ');
         return '<div style="display:flex;gap:9px;font-size:13px;line-height:1.55;color:var(--body);padding:2px 0"><span style="color:var(--green-text)">▪</span><span>' + escapeHtml(row.text) +
-          (meta ? ' <span style="font-family:var(--f-mono);font-size:10.5px;color:var(--label-dim)">' + escapeHtml(meta) + '</span>' : '') + '</span></div>';
+          (meta ? ' <span style="font-family:var(--f-mono);font-size:11px;color:var(--label-dim)">' + escapeHtml(meta) + '</span>' : '') + '</span></div>';
       }).join('') +
     '</div>').join('');
 }
@@ -5493,18 +5493,18 @@ function renderDetail() {
       <h1 class="t-title" style="min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${escapeHtml(t.title || t.filename || 'Untitled')}</h1>
       <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end;align-items:center">
         ${extraActs.join('')}
-        <span style="font-family:var(--f-mono);font-size:9px;color:var(--label-faint);text-transform:uppercase;letter-spacing:0.06em">Transcribe</span>
+        <span style="font-family:var(--f-mono);font-size:11px;color:var(--label-faint);text-transform:uppercase;letter-spacing:0.06em">Transcribe</span>
         <button class="btn" style="font-size:12px;padding:7px 14px;border-color:var(--inset-edge)" data-dact="retranscribe" ${t.has_audio ? '' : 'disabled title="No stored audio for this transcript"'}>Re-transcribe</button>
         <button class="btn" style="font-size:12px;padding:7px 14px;border-color:var(--inset-edge)" data-dact="compare-versions">Compare versions</button>
         ${t.kind === 'dictation' ? '' : `
-        <span style="font-family:var(--f-mono);font-size:9px;color:var(--label-faint);text-transform:uppercase;letter-spacing:0.06em">Diarize</span>
+        <span style="font-family:var(--f-mono);font-size:11px;color:var(--label-faint);text-transform:uppercase;letter-spacing:0.06em">Diarize</span>
         <button class="btn" style="font-size:12px;padding:7px 14px;border-color:var(--inset-edge)" data-dact="rediarize" ${t.has_audio ? '' : 'disabled title="No stored audio for this transcript"'}>Re-diarize</button>
         <button class="btn" style="font-size:12px;padding:7px 14px;border-color:var(--inset-edge)" data-dact="rediarize-history">Rediarize history</button>
         `}
-        <span style="font-family:var(--f-mono);font-size:9px;color:var(--label-faint);text-transform:uppercase;letter-spacing:0.06em">Voice</span>
+        <span style="font-family:var(--f-mono);font-size:11px;color:var(--label-faint);text-transform:uppercase;letter-spacing:0.06em">Voice</span>
         <button id="btn-voicematch" class="btn" style="font-size:12px;padding:7px 14px;border-color:var(--inset-edge)" data-dact="voicematch" ${!t.has_audio ? 'disabled title="No stored audio for this transcript"' : (llmJobActive(t.voice_match_job) ? 'disabled title="Voice match job already queued"' : '')}>Match against voice roster</button>
         ${t.last_relabel ? `<button class="btn" style="font-size:12px;padding:7px 14px;border-color:var(--inset-edge)" data-dact="relabel-undo" title="${escapeHtml(t.last_relabel.description || '')}">Undo relabel</button>` : ''}
-        <span style="font-family:var(--f-mono);font-size:9px;color:var(--label-faint);text-transform:uppercase;letter-spacing:0.06em">Correction</span>
+        <span style="font-family:var(--f-mono);font-size:11px;color:var(--label-faint);text-transform:uppercase;letter-spacing:0.06em">Correction</span>
         <button class="btn" style="font-size:12px;padding:7px 14px;border-color:var(--inset-edge)" data-dact="context">Add context</button>
         <button id="btn-summarize" class="btn" style="font-size:12px;padding:7px 14px;border-color:var(--inset-edge)" data-dact="summarize" ${llmJobActive(t.summary_job) ? 'disabled title="Summary job already queued"' : ''}>Summarize</button>
         <button class="btn" style="font-size:12px;padding:7px 14px;border-color:var(--inset-edge)" data-dact="summary-history">Summary history</button>
@@ -5518,15 +5518,15 @@ function renderDetail() {
     <div id="retranscribe-picker" style="display:none;margin:0 36px 14px"></div>
     <div id="rediarize-picker" style="display:none;margin:0 36px 14px"></div>
     <div id="context-picker" style="display:none;margin:0 36px 14px"></div>
-    ${t.context_extraction_error ? '<div style="margin:0 36px 14px;padding:12px 16px;border-radius:3px;background:var(--panel);border:1px solid var(--inset-edge);font-size:12.5px;color:var(--body)"><span style="font-family:var(--f-mono);font-size:10px;text-transform:uppercase;letter-spacing:0.08em;color:var(--label-dim)">Context glossary failed</span><div style="margin-top:6px;white-space:pre-wrap;word-break:break-word;font-family:var(--f-mono);font-size:11.5px">' + escapeHtml(t.context_extraction_error) + '</div><div style="margin-top:10px"><button class="btn" style="font-size:11px;padding:6px 12px;border-color:var(--inset-edge)" data-dact="context">Retry — paste again</button></div></div>' : ''}
+    ${t.context_extraction_error ? '<div style="margin:0 36px 14px;padding:12px 16px;border-radius:3px;background:var(--panel);border:1px solid var(--inset-edge);font-size:12.5px;color:var(--body)"><span style="font-family:var(--f-mono);font-size:11px;text-transform:uppercase;letter-spacing:0.08em;color:var(--label-dim)">Context glossary failed</span><div style="margin-top:6px;white-space:pre-wrap;word-break:break-word;font-family:var(--f-mono);font-size:11.5px">' + escapeHtml(t.context_extraction_error) + '</div><div style="margin-top:10px"><button class="btn" style="font-size:11px;padding:6px 12px;border-color:var(--inset-edge)" data-dact="context">Retry — paste again</button></div></div>' : ''}
     <div class="unit" style="border-radius:3px;margin-bottom:14px;padding:14px 22px 14px 34px">
       <div style="display:grid;grid-template-columns:repeat(5,1fr);gap:14px">
-        <div style="font-size:12.5px"><div style="font-family:var(--f-mono);font-size:10px;text-transform:uppercase;letter-spacing:0.08em;color:var(--label-dim);margin-bottom:3px">Duration</div>${formatDur(t.duration_seconds)}</div>
-        <div style="font-size:12.5px"><div style="font-family:var(--f-mono);font-size:10px;text-transform:uppercase;letter-spacing:0.08em;color:var(--label-dim);margin-bottom:3px">Provider</div>${escapeHtml((t.provider || '—') + (t.model ? ' · ' + t.model : ''))}</div>
-        <div style="font-size:12.5px"><div style="font-family:var(--f-mono);font-size:10px;text-transform:uppercase;letter-spacing:0.08em;color:var(--label-dim);margin-bottom:3px">Status</div><span id="detail-status-badge" class="status-badge status-badge--${escapeHtml(sv.word)}" data-word="${escapeHtml(sv.word)}">${escapeHtml(sv.word)}</span></div>
-        <div style="font-size:12.5px"><div style="font-family:var(--f-mono);font-size:10px;text-transform:uppercase;letter-spacing:0.08em;color:var(--label-dim);margin-bottom:3px">Speakers</div>${t.speaker_count || '—'}${t.diarization_method ? ` <span style="font-size:10px;color:var(--label-dim)"${t.diarization_method.includes('(pyannote failed)') ? ` title="${escapeHtml(t.error || 'pyannote failed; pause-gap heuristic used')}"` : ''}>${escapeHtml(t.diarization_method)}${t.num_speakers ? '' : ' (auto)'}</span>` : ''}${(() => { const u = (t.segments || []).filter(isLowConfidence).length; return u ? ` <span style="font-size:10px;color:var(--nixie-text)" title="Lines where the speaker assignment is uncertain">${u} uncertain</span>` : ''; })()}</div>
-        <div style="font-size:12.5px"><div style="font-family:var(--f-mono);font-size:10px;text-transform:uppercase;letter-spacing:0.08em;color:var(--label-dim);margin-bottom:3px">Segments</div>${(t.segments || []).length}</div>
-        <div style="font-size:12.5px"><div style="font-family:var(--f-mono);font-size:10px;text-transform:uppercase;letter-spacing:0.08em;color:var(--label-dim);margin-bottom:3px">Mode</div><button class="btn" style="font-size:11px;padding:2px 10px;border-color:var(--inset-edge);cursor:pointer" title="Switch mode — explicit selection overrides auto-classification" data-dact="toggle-kind">${escapeHtml(kindLabel)}</button>${classStatusText ? ' <span style="font-size:10px;color:var(--label-dim)">' + escapeHtml(classStatusText) + '</span>' : ''}</div>
+        <div style="font-size:12.5px"><div style="font-family:var(--f-mono);font-size:11px;text-transform:uppercase;letter-spacing:0.08em;color:var(--label-dim);margin-bottom:3px">Duration</div>${formatDur(t.duration_seconds)}</div>
+        <div style="font-size:12.5px"><div style="font-family:var(--f-mono);font-size:11px;text-transform:uppercase;letter-spacing:0.08em;color:var(--label-dim);margin-bottom:3px">Provider</div>${escapeHtml((t.provider || '—') + (t.model ? ' · ' + t.model : ''))}</div>
+        <div style="font-size:12.5px"><div style="font-family:var(--f-mono);font-size:11px;text-transform:uppercase;letter-spacing:0.08em;color:var(--label-dim);margin-bottom:3px">Status</div><span id="detail-status-badge" class="status-badge status-badge--${escapeHtml(sv.word)}" data-word="${escapeHtml(sv.word)}">${escapeHtml(sv.word)}</span></div>
+        <div style="font-size:12.5px"><div style="font-family:var(--f-mono);font-size:11px;text-transform:uppercase;letter-spacing:0.08em;color:var(--label-dim);margin-bottom:3px">Speakers</div>${t.speaker_count || '—'}${t.diarization_method ? ` <span style="font-size:11px;color:var(--label-dim)"${t.diarization_method.includes('(pyannote failed)') ? ` title="${escapeHtml(t.error || 'pyannote failed; pause-gap heuristic used')}"` : ''}>${escapeHtml(t.diarization_method)}${t.num_speakers ? '' : ' (auto)'}</span>` : ''}${(() => { const u = (t.segments || []).filter(isLowConfidence).length; return u ? ` <span style="font-size:11px;color:var(--nixie-text)" title="Lines where the speaker assignment is uncertain">${u} uncertain</span>` : ''; })()}</div>
+        <div style="font-size:12.5px"><div style="font-family:var(--f-mono);font-size:11px;text-transform:uppercase;letter-spacing:0.08em;color:var(--label-dim);margin-bottom:3px">Segments</div>${(t.segments || []).length}</div>
+        <div style="font-size:12.5px"><div style="font-family:var(--f-mono);font-size:11px;text-transform:uppercase;letter-spacing:0.08em;color:var(--label-dim);margin-bottom:3px">Mode</div><button class="btn" style="font-size:11px;padding:2px 10px;border-color:var(--inset-edge);cursor:pointer" title="Switch mode — explicit selection overrides auto-classification" data-dact="toggle-kind">${escapeHtml(kindLabel)}</button>${classStatusText ? ' <span style="font-size:11px;color:var(--label-dim)">' + escapeHtml(classStatusText) + '</span>' : ''}</div>
       </div>
       ${detailCostHtml(t)}
     </div>
@@ -5594,8 +5594,8 @@ async function renderDetailBody() {
     const tags = Array.isArray(t.tags) ? t.tags : [];
     const tagRow = tags.length
       ? '<div class="unit" style="padding:10px 32px;margin-bottom:10px;font-size:12.5px;color:var(--body);display:flex;align-items:center;gap:10px;flex-wrap:wrap">' +
-        '<span style="font-family:var(--f-mono);font-size:10px;text-transform:uppercase;letter-spacing:0.08em;color:var(--label-dim)">Tags</span>' +
-        tags.map(tag => `<span style="display:inline-block;font-family:var(--f-mono);font-size:10px;padding:3px 9px;border:1px solid var(--panel-lo);border-radius:10px;background:var(--panel-lo);color:var(--label);text-transform:lowercase;letter-spacing:0.02em">${escapeHtml(tag)}</span>`).join('') +
+        '<span style="font-family:var(--f-mono);font-size:11px;text-transform:uppercase;letter-spacing:0.08em;color:var(--label-dim)">Tags</span>' +
+        tags.map(tag => `<span style="display:inline-block;font-family:var(--f-mono);font-size:11px;padding:3px 9px;border:1px solid var(--panel-lo);border-radius:10px;background:var(--panel-lo);color:var(--label);text-transform:lowercase;letter-spacing:0.02em">${escapeHtml(tag)}</span>`).join('') +
         '</div>'
       : '';
     body.innerHTML = vm + tagging + vmDone + nudge + tagRow + exportToolbarHtml('transcript') + '<div class="unit" style="border-radius:3px;margin-top:' + (vm || tagging || vmDone || nudge ? '10px' : '0') + ';padding:6px 32px">' + segmentsHtml(t) + '</div>';
@@ -6228,8 +6228,8 @@ async function loadVoices() {
     const open = expandedVoice === v.id;
     const clipRows = (v.clips || []).map(c => `
       <div style="display:flex;align-items:center;gap:10px;padding:6px 0;border-bottom:1px solid var(--seg-edge)">
-        <button data-clip-play="${c.id}" data-vid="${v.id}" style="background:none;border:1px solid var(--inset-edge);border-radius:3px;width:24px;height:22px;cursor:pointer;font-size:10px;color:var(--label-dim)">▶</button>
-        <span style="font-family:var(--f-mono);font-size:10.5px;color:var(--label-dim)">${c.created_at ? new Date(c.created_at).toLocaleString() : ''}</span>
+        <button data-clip-play="${c.id}" data-vid="${v.id}" style="background:none;border:1px solid var(--inset-edge);border-radius:3px;width:24px;height:22px;cursor:pointer;font-size:11px;color:var(--label-dim)">▶</button>
+        <span style="font-family:var(--f-mono);font-size:11px;color:var(--label-dim)">${c.created_at ? new Date(c.created_at).toLocaleString() : ''}</span>
         <button data-clip-del="${c.id}" data-vid="${v.id}" style="margin-left:auto;background:none;border:none;color:var(--red-text);cursor:pointer;font-size:11px">Remove</button>
       </div>`).join('') || '<div style="font-size:11.5px;color:var(--label-dim);padding:6px 0">No clips yet</div>';
     return `
@@ -6238,7 +6238,7 @@ async function loadVoices() {
         <div style="width:38px;height:38px;border-radius:50%;background:linear-gradient(155deg,#D4D6D8,#A9ACAF 70%);display:flex;align-items:center;justify-content:center;box-shadow:0 2px 4px rgba(0,0,0,0.5),inset 0 -2px 3px rgba(0,0,0,0.2);font-family:var(--f-cond);font-weight:700;font-size:14px;color:var(--key-ink)">${escapeHtml(initials)}</div>
         <div style="min-width:0">
           <div style="font-weight:600;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${escapeHtml(v.name)}</div>
-          <div style="font-family:var(--f-mono);font-size:10.5px;color:var(--label-dim);margin-top:2px">${escapeHtml(meta)}</div>
+          <div style="font-family:var(--f-mono);font-size:11px;color:var(--label-dim);margin-top:2px">${escapeHtml(meta)}</div>
         </div>
         <div style="font-size:12px;color:var(--label-dim)">${escapeHtml(v.notes || '')}</div>
         <button class="btn btn--red" data-vdel="${v.id}" style="font-size:11px;padding:5px 12px;background:none">Remove</button>
@@ -6259,7 +6259,7 @@ async function loadVoices() {
         <button class="btn" id="voice-identify-btn" style="font-size:12px;padding:7px 14px;border-color:var(--inset-edge)">Identify a voice…</button>
       </div>
     </div>
-    <div style="font-family:var(--f-mono);font-size:10.5px;color:var(--label-dim);letter-spacing:0.06em;margin:0 36px 14px">Profiles on this roster are matched against every diarized transcript to auto-name speakers.</div>
+    <div style="font-family:var(--f-mono);font-size:11px;color:var(--label-dim);letter-spacing:0.06em;margin:0 36px 14px">Profiles on this roster are matched against every diarized transcript to auto-name speakers.</div>
     ${voices.length ? cards : '<div class="empty-unit">Roster empty — enroll a speaker with a short voice sample</div>'}`;
 
   $('nav-badge-voices').textContent = String(voices.length).padStart(2, '0');
@@ -6423,7 +6423,7 @@ function renderThresholds() {
   const defs = [['50', '50% lenient'], ['65', '65% balanced'], ['80', '80% strict']];
   $('identify-thresholds').innerHTML = defs.map(([v, label]) => {
     const on = identifyThreshold === v;
-    return `<button data-th="${v}" style="flex:1;font-family:var(--f-mono);font-size:10px;text-transform:uppercase;background:${on ? AMBER : 'var(--panel-lo)'};border:1px solid ${on ? AMBER : 'var(--inset-edge)'};color:${on ? 'var(--amber-ink)' : 'var(--label-dim)'};padding:8px 4px;border-radius:2px;cursor:pointer">${label}</button>`;
+    return `<button data-th="${v}" style="flex:1;font-family:var(--f-mono);font-size:11px;text-transform:uppercase;background:${on ? AMBER : 'var(--panel-lo)'};border:1px solid ${on ? AMBER : 'var(--inset-edge)'};color:${on ? 'var(--amber-ink)' : 'var(--label-dim)'};padding:8px 4px;border-radius:2px;cursor:pointer">${label}</button>`;
   }).join('');
   document.querySelectorAll('[data-th]').forEach(b => b.addEventListener('click', () => {
     identifyThreshold = b.dataset.th;
@@ -6484,17 +6484,17 @@ async function renderFilesPage() {
             : escapeHtml(f.name)
         }</div>
         ${f.transcript_title
-          ? `<div style="font-family:var(--f-mono);font-size:10.5px;color:var(--label-dim);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${escapeHtml(f.name)}</div>`
+          ? `<div style="font-family:var(--f-mono);font-size:11px;color:var(--label-dim);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${escapeHtml(f.name)}</div>`
           : ''}
       </div>
       <div style="font-family:var(--f-mono);font-size:11px;color:var(--label-dim);flex-shrink:0">${fmtBytes(f.size_bytes)}</div>
-      <div style="font-family:var(--f-mono);font-size:10px;color:var(--label-faint);flex-shrink:0;width:90px;text-align:right">${f.modified_at ? timeAgo(f.modified_at) : ''}</div>
+      <div style="font-family:var(--f-mono);font-size:11px;color:var(--label-faint);flex-shrink:0;width:90px;text-align:right">${f.modified_at ? timeAgo(f.modified_at) : ''}</div>
     </div>`;
 
   const section = (title, group, files, totalBytes) => `
     <div style="margin-top:22px">
       <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;margin:0 36px 8px 36px">
-        <div class="t-cap" style="font-size:10.5px;letter-spacing:0.14em">${escapeHtml(title)} — ${fmtBytes(totalBytes)} · ${files.length} file${files.length !== 1 ? 's' : ''}</div>
+        <div class="t-cap" style="font-size:11px;letter-spacing:0.14em">${escapeHtml(title)} — ${fmtBytes(totalBytes)} · ${files.length} file${files.length !== 1 ? 's' : ''}</div>
         <div style="display:flex;gap:8px">
           <button class="btn" data-files-select-all="${group}" style="font-size:11px;padding:5px 12px;border-color:var(--inset-edge)" ${files.length ? '' : 'disabled'}>Select all</button>
           <button class="btn btn--red" id="files-delete-${group}" data-files-delete="${group}" style="font-size:11px;padding:5px 12px" ${files.length ? '' : 'disabled'}>Delete selected (0)</button>
@@ -6510,7 +6510,7 @@ async function renderFilesPage() {
       <h1 class="t-title">Files</h1>
       <div class="page-status" style="color:var(--green-text)">${ledDot(GREEN, true, 9)}${fmtBytes(data.total_linked_bytes + data.total_orphaned_bytes)} on disk</div>
     </div>
-    <div style="font-family:var(--f-mono);font-size:10.5px;color:var(--label-dim);letter-spacing:0.06em;margin:0 36px 4px">Linked files back an existing transcript. Orphaned files aren't referenced by any transcript — safe to remove once you no longer need them.</div>
+    <div style="font-family:var(--f-mono);font-size:11px;color:var(--label-dim);letter-spacing:0.06em;margin:0 36px 4px">Linked files back an existing transcript. Orphaned files aren't referenced by any transcript — safe to remove once you no longer need them.</div>
     ${section('Linked', 'linked', data.linked, data.total_linked_bytes)}
     ${section('Orphaned', 'orphaned', data.orphaned, data.total_orphaned_bytes)}`;
 
@@ -6578,11 +6578,11 @@ function jackRow(j, connected) {
     </div>
     <input type="${j.kind.startsWith('url') ? 'text' : 'password'}" id="jack-input-${j.id}" autocomplete="${j.kind.startsWith('url') ? 'off' : 'new-password'}" aria-label="${escapeHtml(j.name)} ${j.kind.startsWith('url') ? 'URL' : 'key'}" placeholder="${escapeHtml(j.placeholder)}"
       style="font-family:var(--f-mono);font-size:11.5px;background:var(--input);border:1px solid var(--input-edge);color:var(--label);padding:7px 9px;border-radius:2px;width:${j.kind.startsWith('url') ? 190 : 170}px">
-    <button id="jack-act-${j.id}" style="font-family:var(--f-mono);font-size:9.5px;background:none;border:1px solid #3A3D41;color:var(--label-dim);padding:5px 9px;border-radius:2px;cursor:pointer;text-transform:uppercase">${escapeHtml(j.action)}</button>
-    ${connected && j.kind === 'key' ? `<button id="jack-clear-${j.id}" style="font-family:var(--f-mono);font-size:9.5px;background:none;border:1px solid var(--red);color:var(--red-text);padding:5px 9px;border-radius:2px;cursor:pointer;text-transform:uppercase">Clear</button>` : ''}
+    <button id="jack-act-${j.id}" style="font-family:var(--f-mono);font-size:11px;background:none;border:1px solid #3A3D41;color:var(--label-dim);padding:5px 9px;border-radius:2px;cursor:pointer;text-transform:uppercase">${escapeHtml(j.action)}</button>
+    ${connected && j.kind === 'key' ? `<button id="jack-clear-${j.id}" style="font-family:var(--f-mono);font-size:11px;background:none;border:1px solid var(--red);color:var(--red-text);padding:5px 9px;border-radius:2px;cursor:pointer;text-transform:uppercase">Clear</button>` : ''}
     <div style="display:flex;flex-direction:column;align-items:center;gap:3px;width:64px">
       <div class="led-dot" id="jack-led-${j.id}" style="${connected ? 'background:' + GREEN + ';box-shadow:0 0 5px ' + GREEN : ''}"></div>
-      <div style="font-family:var(--f-mono);font-size:8.5px;text-transform:uppercase;color:var(--label-dim)" id="jack-state-${j.id}">${connected ? 'linked' : 'open'}</div>
+      <div style="font-family:var(--f-mono);font-size:11px;text-transform:uppercase;color:var(--label-dim)" id="jack-state-${j.id}">${connected ? 'linked' : 'open'}</div>
     </div>
   </div>`;
 }
@@ -6648,7 +6648,7 @@ function cleanupFieldRow([id, key, label, kind, unit], settings) {
             <label class="t-label" style="color:var(--label-dim)" for="${id}">${label}</label>
             <div style="display:flex;align-items:center;gap:6px">
               <input id="${id}" type="text" value="${escapeHtml(String(settings[key]))}" style="font-family:var(--f-mono);font-size:11.5px;background:var(--input);border:1px solid var(--input-edge);color:var(--label);padding:6px 8px;border-radius:2px;width:56px;text-align:right">
-              <span style="font-family:var(--f-mono);font-size:9.5px;color:var(--label-dim)">${unit}</span>
+              <span style="font-family:var(--f-mono);font-size:11px;color:var(--label-dim)">${unit}</span>
             </div>
           </div>`;
 }
@@ -6678,17 +6678,17 @@ async function loadSettingsPage() {
   root.innerHTML = `
     <div class="page-head">
       <h1 class="t-title">Rear service panel</h1>
-      <div style="font-family:var(--f-mono);font-size:10px;color:var(--label-dim);text-transform:uppercase;letter-spacing:0.1em">Setup controls — not needed during normal use</div>
+      <div style="font-family:var(--f-mono);font-size:11px;color:var(--label-dim);text-transform:uppercase;letter-spacing:0.1em">Setup controls — not needed during normal use</div>
     </div>
 
-    <div class="t-cap" style="font-size:10.5px;letter-spacing:0.14em;margin:0 0 8px 36px">Credential jacks — keys stay on this machine</div>
+    <div class="t-cap" style="font-size:11px;letter-spacing:0.14em;margin:0 0 8px 36px">Credential jacks — keys stay on this machine</div>
     <div class="unit unit--svc" style="padding:8px 22px 8px 34px">
       ${JACK_DEFS.map(j => jackRow(j, connected[j.id])).join('')}
     </div>
 
     <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:30px">
       <div>
-        <div class="t-cap" style="font-size:10.5px;letter-spacing:0.14em;margin:0 0 8px 36px">Term glossary</div>
+        <div class="t-cap" style="font-size:11px;letter-spacing:0.14em;margin:0 0 8px 36px">Term glossary</div>
         <div id="term-glossary-panel" class="unit unit--svc" style="border-radius:3px;padding:16px 30px;height:100%">
           <div style="font-size:11.5px;color:var(--label-dim);margin-bottom:10px">Names and jargon the correction pass should recognize. Added by hand or auto-extracted from a pasted meeting context.</div>
           <div style="display:flex;gap:8px;margin-bottom:12px">
@@ -6699,7 +6699,7 @@ async function loadSettingsPage() {
         </div>
       </div>
       <div>
-        <div class="t-cap" style="font-size:10.5px;letter-spacing:0.14em;margin:0 0 8px 36px">Audio prep &amp; chunking</div>
+        <div class="t-cap" style="font-size:11px;letter-spacing:0.14em;margin:0 0 8px 36px">Audio prep &amp; chunking</div>
         <div class="unit unit--svc" style="border-radius:3px;padding:16px 30px;height:100%;display:flex;flex-direction:column;gap:12px">
           ${[['audio-bitrate', 'Upload bitrate', 'KBPS', settings.bitrate_kbps],
              ['audio-chunk', 'Split files over', 'MB', settings.chunk_threshold_mb],
@@ -6708,7 +6708,7 @@ async function loadSettingsPage() {
             <label class="t-label" for="${id}">${label}</label>
             <div style="display:flex;align-items:center;gap:6px">
               <input id="${id}" type="text" value="${escapeHtml(String(val))}" style="font-family:var(--f-mono);font-size:11.5px;background:var(--input);border:1px solid var(--input-edge);color:var(--label);padding:6px 8px;border-radius:2px;width:56px;text-align:right">
-              <span style="font-family:var(--f-mono);font-size:9.5px;color:var(--label-dim)">${unit}</span>
+              <span style="font-family:var(--f-mono);font-size:11px;color:var(--label-dim)">${unit}</span>
             </div>
           </div>`).join('')}
           <div style="display:flex;align-items:center;justify-content:space-between;gap:10px">
@@ -6723,7 +6723,7 @@ async function loadSettingsPage() {
     </div>
 
     <div style="margin-top:30px">
-      <div class="t-cap" style="font-size:10.5px;letter-spacing:0.14em;margin:0 0 8px 36px">Audio cleanup &mdash; opt-in filters</div>
+      <div class="t-cap" style="font-size:11px;letter-spacing:0.14em;margin:0 0 8px 36px">Audio cleanup &mdash; opt-in filters</div>
       <div class="unit unit--svc" style="border-radius:3px;padding:16px 34px;display:flex;flex-direction:column;gap:10px">
         <div style="font-size:11.5px;color:var(--label-dim)">Loudness, high-pass and denoise run on the audio before transcription; the hallucination filter runs on the segments after it. Every step is off by default except voice activity detection. A step that fails falls back to the original audio rather than failing the job, and voice activity detection applies to local builtin transcription only.</div>
         ${CLEANUP_FIELDS.map(f => cleanupFieldRow(f, settings)).join('')}
@@ -6732,7 +6732,7 @@ async function loadSettingsPage() {
     </div>
 
     <div style="margin-top:30px">
-      <div class="t-cap" style="font-size:10.5px;letter-spacing:0.14em;margin:0 0 8px 36px">Correction &amp; summary defaults</div>
+      <div class="t-cap" style="font-size:11px;letter-spacing:0.14em;margin:0 0 8px 36px">Correction &amp; summary defaults</div>
       <div class="unit unit--svc" style="border-radius:3px;padding:16px 34px;display:flex;flex-direction:column;gap:12px">
         <div style="font-size:11.5px;color:var(--label-dim)">Used by auto-correct after every job, the Summarize button, and — for dictation recordings — the auto-suggested format and the Markdown/Email/Coding-prompt reformat buttons. Keys come from the credential jacks above; the model lists are a curated cost-aware shortlist (OpenRouter shows live pricing).</div>
         <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
@@ -6758,7 +6758,7 @@ async function loadSettingsPage() {
     </div>
 
     <div style="margin-top:30px">
-      <div class="t-cap" style="font-size:10.5px;letter-spacing:0.14em;margin:0 0 8px 36px">Device token — headless capture devices</div>
+      <div class="t-cap" style="font-size:11px;letter-spacing:0.14em;margin:0 0 8px 36px">Device token — headless capture devices</div>
       <div class="unit unit--svc" style="border-radius:3px;padding:16px 34px;display:flex;flex-direction:column;gap:12px">
         <div style="font-size:11.5px;color:var(--label-dim)">Lets a device with no browser (e.g. a standalone recorder) upload directly to /api/transcribe using a bearer token instead of logging in. Regenerating invalidates the previous token immediately.</div>
         <div id="device-token-status" style="font-family:var(--f-mono);font-size:11.5px;color:var(--label)">${deviceToken.has_token ? `Token active since ${new Date(deviceToken.created_at + 'Z').toLocaleString()}` : 'No token generated'}</div>
@@ -6772,14 +6772,14 @@ async function loadSettingsPage() {
 
     <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:30px">
       <div>
-        <div class="t-cap" style="font-size:10.5px;letter-spacing:0.14em;margin:0 0 8px 36px">Environment readout</div>
+        <div class="t-cap" style="font-size:11px;letter-spacing:0.14em;margin:0 0 8px 36px">Environment readout</div>
         <div class="unit unit--svc" style="border-radius:3px;padding:16px 30px;display:flex;align-items:center;gap:16px;height:100%">
           <div style="background:var(--nixie-bg);border:1px solid var(--nixie-edge);border-radius:3px;padding:8px 12px;box-shadow:inset 0 0 10px rgba(0,0,0,0.85);font-family:var(--f-tube);font-size:14px;color:var(--nixie);text-shadow:0 0 3px var(--nixie),0 0 9px rgba(255,138,61,0.5);letter-spacing:0.1em">V${escapeHtml(health.version || '?')} · LOCAL</div>
-          <div style="font-family:var(--f-mono);font-size:10.5px;color:var(--label-dim);line-height:1.7;text-transform:uppercase">FastAPI + SQLite<br>Diarization: ${health.diarization_backend ? 'ML ready (pyannote)' : 'basic (heuristic)'}<br>Voice ID: ${escapeHtml(String(health.voice_id_backend || '—'))}</div>
+          <div style="font-family:var(--f-mono);font-size:11px;color:var(--label-dim);line-height:1.7;text-transform:uppercase">FastAPI + SQLite<br>Diarization: ${health.diarization_backend ? 'ML ready (pyannote)' : 'basic (heuristic)'}<br>Voice ID: ${escapeHtml(String(health.voice_id_backend || '—'))}</div>
         </div>
       </div>
       <div>
-        <div class="t-cap" style="font-size:10.5px;letter-spacing:0.14em;margin:0 0 8px 36px">Maintenance</div>
+        <div class="t-cap" style="font-size:11px;letter-spacing:0.14em;margin:0 0 8px 36px">Maintenance</div>
         <div class="unit unit--svc" style="border-radius:3px;padding:12px 30px;height:100%;display:flex;flex-direction:column;gap:10px">
           <div style="display:flex;align-items:center;gap:8px">
             <label class="t-label" for="export-dir-input" style="white-space:nowrap">Export directory</label>
@@ -6796,7 +6796,7 @@ async function loadSettingsPage() {
     </div>
 
     <div style="margin-top:30px">
-      <div class="t-cap" style="font-size:10.5px;letter-spacing:0.14em;margin:0 0 8px 36px">Faceplate</div>
+      <div class="t-cap" style="font-size:11px;letter-spacing:0.14em;margin:0 0 8px 36px">Faceplate</div>
       <div class="unit unit--svc" style="border-radius:3px;padding:16px 34px;display:flex;align-items:center;gap:44px;flex-wrap:wrap">
         <button class="ctl" id="ctl-theme" title="Faceplate era — chassis colors only; hardware stays true">
           <span class="knob-plate"><span class="knob-grip" id="knob-theme"></span></span>
@@ -6810,7 +6810,7 @@ async function loadSettingsPage() {
           <span class="tog" id="tog-motion"><span class="tog-plate"><span class="tog-track"><span class="tog-paddle"></span></span></span></span>
           <span class="stack"><span class="name">Motion</span>${vfd('', 'vfd-motion')}</span>
         </button>
-        <div style="font-family:var(--f-mono);font-size:10px;color:var(--label-faint);text-transform:uppercase;letter-spacing:0.06em;margin-left:auto">Saved on this browser</div>
+        <div style="font-family:var(--f-mono);font-size:11px;color:var(--label-faint);text-transform:uppercase;letter-spacing:0.06em;margin-left:auto">Saved on this browser</div>
       </div>
     </div>`;
 
@@ -7039,11 +7039,11 @@ async function renderHotwordRows() {
     <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 0;border-bottom:1px solid var(--edge)">
       <div style="display:flex;align-items:center;gap:8px;min-width:0">
         <span style="font-family:var(--f-mono);font-size:12px">${escapeHtml(h.term)}</span>
-        <span style="font-family:var(--f-mono);font-size:8.5px;color:var(--label-dim);border:1px solid var(--edge);border-radius:2px;padding:1px 5px;text-transform:uppercase">${escapeHtml(h.source || 'manual')}</span>
+        <span style="font-family:var(--f-mono);font-size:11px;color:var(--label-dim);border:1px solid var(--edge);border-radius:2px;padding:1px 5px;text-transform:uppercase">${escapeHtml(h.source || 'manual')}</span>
       </div>
       <button data-hwdel="${h.id}" title="Remove term" style="background:none;border:none;color:var(--red-text);cursor:pointer;font-size:13px;padding:0 4px">×</button>
     </div>`).join('')
-    : '<div style="font-family:var(--f-mono);font-size:10.5px;color:var(--label-faint);padding:8px 0">No terms yet.</div>';
+    : '<div style="font-family:var(--f-mono);font-size:11px;color:var(--label-faint);padding:8px 0">No terms yet.</div>';
   box.querySelectorAll('[data-hwdel]').forEach(b => b.addEventListener('click', () => withBusy(b, async () => {
     try {
       await api('/api/hotwords/' + b.dataset.hwdel, { method: 'DELETE' });

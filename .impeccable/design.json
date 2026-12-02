@@ -490,7 +490,7 @@
       "refersTo": "unit",
       "description": "The only container: a faceplate with ears, bolted into the rack.",
       "html": "<div class=\"ds-unit\"><span class=\"ds-unit-h\">Recent signals</span><span class=\"ds-unit-c\">moonshine · base · 00m47s</span></div>",
-      "css": ".ds-unit { background: linear-gradient(180deg, var(--panel-hi) 0%, var(--panel) 8%, var(--panel) 92%, var(--panel-lo) 100%); border: 1px solid var(--edge); border-radius: 2px; box-shadow: 0 2px 4px rgba(0,0,0,0.4); padding: 14px 38px; display: flex; flex-direction: column; gap: 4px; color: var(--label); border-left: 22px solid rgba(0,0,0,0.18); border-right: 22px solid rgba(0,0,0,0.18); } .ds-unit-h { font-family: var(--f-cond); font-weight: 600; text-transform: uppercase; font-size: 12.5px; letter-spacing: 0.04em; } .ds-unit-c { font-family: var(--f-mono); font-size: 9.5px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--label-dim); }"
+      "css": ".ds-unit { background: linear-gradient(180deg, var(--panel-hi) 0%, var(--panel) 8%, var(--panel) 92%, var(--panel-lo) 100%); border: 1px solid var(--edge); border-radius: 2px; box-shadow: 0 2px 4px rgba(0,0,0,0.4); padding: 14px 38px; display: flex; flex-direction: column; gap: 4px; color: var(--label); border-left: 22px solid rgba(0,0,0,0.18); border-right: 22px solid rgba(0,0,0,0.18); } .ds-unit-h { font-family: var(--f-cond); font-weight: 600; text-transform: uppercase; font-size: 12.5px; letter-spacing: 0.04em; } .ds-unit-c { font-family: var(--f-mono); font-size: 11px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--label-dim); }"
     },
     {
       "name": "Piano Key (wide)",
@@ -538,7 +538,7 @@
       "refersTo": "rail-button-active",
       "description": "Navigation row with a pilot LED. Shown active.",
       "html": "<button class=\"ds-rail\"><span class=\"ds-rail-led\"></span><span class=\"ds-rail-lbl\">Monitor</span><span class=\"ds-rail-badge\">01</span></button>",
-      "css": ".ds-rail { display: flex; align-items: center; gap: 10px; width: 184px; background: var(--nav-active); border: 1px solid var(--nav-border); border-radius: 3px; padding: 10px 12px; cursor: pointer; text-align: left; } .ds-rail:hover { background: var(--hover-rail); } .ds-rail:focus-visible { outline: 2px solid var(--amber); outline-offset: 1px; } .ds-rail-led { width: 7px; height: 7px; border-radius: 50%; background: var(--amber); box-shadow: 0 0 5px var(--amber); } .ds-rail-lbl { font-family: var(--f-cond); font-weight: 600; text-transform: uppercase; font-size: 13.5px; letter-spacing: 0.06em; color: var(--label); flex: 1; } .ds-rail-badge { font-family: var(--f-mono); font-size: 9.5px; color: var(--label-faint); }"
+      "css": ".ds-rail { display: flex; align-items: center; gap: 10px; width: 184px; background: var(--nav-active); border: 1px solid var(--nav-border); border-radius: 3px; padding: 10px 12px; cursor: pointer; text-align: left; } .ds-rail:hover { background: var(--hover-rail); } .ds-rail:focus-visible { outline: 2px solid var(--amber); outline-offset: 1px; } .ds-rail-led { width: 7px; height: 7px; border-radius: 50%; background: var(--amber); box-shadow: 0 0 5px var(--amber); } .ds-rail-lbl { font-family: var(--f-cond); font-weight: 600; text-transform: uppercase; font-size: 13.5px; letter-spacing: 0.06em; color: var(--label); flex: 1; } .ds-rail-badge { font-family: var(--f-mono); font-size: 11px; color: var(--label-faint); }"
     },
     {
       "name": "Nixie Readout",
