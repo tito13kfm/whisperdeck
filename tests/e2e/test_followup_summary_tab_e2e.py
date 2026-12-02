@@ -228,6 +228,18 @@ def test_unconfirmed_meeting_explains_why_followup_is_missing(page, registered_u
     assert page.locator("[data-dact='followup-start']").count() == 0
     assert "Auto-detect failed" in page.locator("#page-detail").inner_text()
 
+    # While detection is still running there is nothing to press, so the hint only says to wait.
+    session = app_module.SessionLocal()
+    try:
+        session.get(Transcript, meeting_id).classification_status = "pending"
+        session.commit()
+    finally:
+        session.close()
+    _open_summary(page, meeting_id, "Unconfirmed mode meeting")
+    waiting = page.locator("#followup-head").inner_text()
+    assert "Available once mode detection finishes" in waiting
+    assert "Press the Mode button" not in waiting
+
 
 # ── 2. draft: question cards first, the rest collapsed ───────────────────
 
