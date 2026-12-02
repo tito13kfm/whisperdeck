@@ -85,6 +85,9 @@
 * { box-sizing: border-box; }
 /* the UA default placeholder grey fails on the light finishes; dim passes on every surface */
 ::placeholder { color: var(--label-dim); opacity: 1; }
+/* browser-drawn surfaces take the palette too */
+::selection { background: var(--amber); color: var(--amber-ink); }
+input[type="checkbox"] { accent-color: var(--amber); }
 html, body { margin: 0; padding: 0; }
 body {
   background: var(--rack);
@@ -464,6 +467,7 @@ button.unit:hover { border-color: var(--dash); }
 .ctl.locked, .ctl.locked * { cursor: not-allowed; }
 
 /* ── toggle (paddle top = ON) ── */
+button.tog { min-width: 24px; display: inline-flex; justify-content: center; } /* 24px minimum target */
 .tog-plate {
   width: 22px; height: 34px;
   background: linear-gradient(180deg, #D4D6D8, #A9ACAF);
