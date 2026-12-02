@@ -1179,7 +1179,14 @@ async def get_providers(db: Session = Depends(get_db), current_user: User = Depe
         else:
             p["configured"] = False
             p["is_active"] = False
-        if not p["needs_key"]:
+        if p["id"] == "local":
+            # A server reached over the network. Probing it here cost every
+            # Transcribe and Service panel load about two seconds when
+            # nothing was listening, and it probed the default URL, never
+            # the saved one. Ready means a URL is saved; the panel's Test
+            # button does the live check.
+            p["configured"] = bool(saved and saved.api_url)
+        elif not p["needs_key"]:
             # Local providers: "no key needed" isn't "ready" — the optional
             # package (faster-whisper, moonshine-voice) might not be
             # installed. Probe check_health instead of trusting needs_key,
