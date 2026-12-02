@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-11-30T20:07:38+00:00",
+  "generatedAt": "2026-12-02T17:01:55Z",
   "title": "Design System: WhisperDeck",
   "extensions": {
     "colorMeta": {
@@ -197,6 +197,36 @@
           "#BEBEBB",
           "#D9D9D8",
           "#F2F2F2"
+        ]
+      },
+      "fault-red-text": {
+        "role": "secondary",
+        "displayName": "Fault Red Text",
+        "canonical": "#EC948D",
+        "tonalRamp": [
+          "#3A1512",
+          "#69221C",
+          "#A02C22",
+          "#D9483B",
+          "#E2776D",
+          "#EC948D",
+          "#F3C4BF",
+          "#FAEDEB"
+        ]
+      },
+      "window-ink": {
+        "role": "neutral",
+        "displayName": "Window Ink",
+        "canonical": "#ACABA6",
+        "tonalRamp": [
+          "#272725",
+          "#444441",
+          "#64635E",
+          "#84837B",
+          "#A1A09B",
+          "#BEBEBB",
+          "#DAD9D8",
+          "#F3F2F2"
         ]
       },
       "body-ivory": {
@@ -479,6 +509,11 @@
         "name": "vfd-marquee",
         "value": "6s linear infinite alternate",
         "purpose": "VFD text that overflows its window."
+      },
+      {
+        "name": "counter-roll",
+        "value": "320ms cubic-bezier(0.2, 0.8, 0.2, 1)",
+        "purpose": "Tape counter wheels rolling forward. Snaps on a wrap or a reset."
       }
     ],
     "breakpoints": []
@@ -555,6 +590,13 @@
       "description": "Text value a control is set to.",
       "html": "<span class=\"ds-vfd\"><span>Moonshine</span></span>",
       "css": ".ds-vfd { display: inline-block; width: 124px; background: var(--vfd-bg); border: 1px solid var(--vfd-edge); border-radius: 2px; padding: 2px 6px; overflow: hidden; white-space: nowrap; box-shadow: inset 0 0 6px rgba(0,0,0,0.8); } .ds-vfd > span { font-family: var(--f-tube); font-size: 11px; color: var(--vfd); text-shadow: 0 0 3px rgba(77,232,216,0.6); text-transform: uppercase; }"
+    },
+    {
+      "name": "Tape Counter",
+      "kind": "custom",
+      "description": "Four mechanical wheels showing elapsed minutes and seconds, with a Reset key. A mechanism, not a lamp: no glow, the same on every finish.",
+      "html": "<div class=\"ds-tc\"><div class=\"ds-tc-cap\">Counter</div><div class=\"ds-tc-window\"><span class=\"ds-tc-wheel\"><span class=\"ds-tc-strip\" style=\"transform:translateY(-0px)\">0<br>1<br>2<br>3<br>4<br>5<br>6<br>7<br>8<br>9</span></span><span class=\"ds-tc-wheel\"><span class=\"ds-tc-strip\" style=\"transform:translateY(-96px)\">0<br>1<br>2<br>3<br>4<br>5<br>6<br>7<br>8<br>9</span></span><span class=\"ds-tc-wheel\"><span class=\"ds-tc-strip\" style=\"transform:translateY(-48px)\">0<br>1<br>2<br>3<br>4<br>5<br>6<br>7<br>8<br>9</span></span><span class=\"ds-tc-wheel\"><span class=\"ds-tc-strip\" style=\"transform:translateY(-168px)\">0<br>1<br>2<br>3<br>4<br>5<br>6<br>7<br>8<br>9</span></span></div><button class=\"ds-tc-reset\">Reset</button></div>",
+      "css": ".ds-tc { display: inline-flex; flex-direction: column; align-items: center; gap: 6px; } .ds-tc-cap { font-family: var(--f-mono); font-size: 11px; line-height: 1; text-transform: uppercase; letter-spacing: 0.06em; color: var(--label-dim); } .ds-tc-window { display: flex; gap: 1px; padding: 2px; background: #000; border: 1px solid var(--edge); border-radius: 3px; box-shadow: inset 0 0 6px rgba(0,0,0,0.8); } .ds-tc-wheel { width: 15px; height: 24px; overflow: hidden; background: linear-gradient(180deg, #050506 0%, #232528 50%, #050506 100%); border-radius: 1px; } .ds-tc-wheel:nth-child(3) { margin-left: 4px; } .ds-tc-strip { display: block; font-family: var(--f-mono); font-weight: 700; font-size: 15px; line-height: 24px; text-align: center; color: var(--window-ink); transition: transform 320ms cubic-bezier(0.2, 0.8, 0.2, 1); } .ds-tc-reset { width: 100%; height: 24px; font-family: var(--f-cond); font-weight: 600; font-size: 11px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--key-ink); background: var(--key-metal); border: 1px solid var(--key-edge); border-top-color: var(--key-top); border-radius: 0 0 4px 4px; box-shadow: 0 3px 0 var(--key-shadow), 0 4px 5px rgba(0,0,0,0.5); cursor: pointer; transition: transform 60ms ease, box-shadow 60ms ease; } .ds-tc-reset:hover { background: var(--key-metal-hover); } .ds-tc-reset:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--key-shadow); } .ds-tc-reset:focus-visible { outline: 2px solid var(--amber); outline-offset: 2px; } @media (prefers-reduced-motion: reduce) { .ds-tc-strip { transition: none; } }"
     }
   ],
   "narrative": {
@@ -576,6 +618,11 @@
       {
         "name": "The Constant Hardware Rule",
         "body": "Chassis tokens are overridden per finish. Hardware and semantic colors are not themed. A new color should be declared as one or the other.",
+        "section": "colors"
+      },
+      {
+        "name": "The Lamp Ink Rule",
+        "body": "A lamp color used as text on the chassis goes through its text token: `--green-text`, `--amber-text`, `--red-text`, `--nixie-text`. The dark finishes keep the lamp value where it already reaches 4.5:1 (red is lightened to `#EC948D`). Silverface and Champagne override all four with dark inks of the same hue. The lamps, nixies, VFDs, borders and fills keep the constant hardware colors. Text inside a dark window (the Signal Path display, a nixie) also keeps the lamp color. Legends printed inside a deck window use `--window-ink`, a constant, because that glass is dark on every finish.",
         "section": "colors"
       },
       {
@@ -602,7 +649,7 @@
     "dos": [
       "Do put new content on a rack unit and stack it in the column with the existing 3px gap.",
       "Do use the chassis variables for surfaces and text so all four finishes work.",
-      "Do give headline counts a nixie, set values a VFD, progress a bargraph, and state a lamp. Inline numbers (row metadata, counters) stay in mono captions.",
+      "Do give headline counts a nixie, set values a VFD, progress a bargraph, and state a lamp. Inline numbers (row metadata, counters) stay in mono captions. The tape counter is the one mechanical readout: it counts tape, so it gets wheels, not a tube.",
       "Do keep legends uppercase and spaced, and readable content in Barlow sentence case.",
       "Do keep control widths fixed so changing values do not shift the layout.",
       "Do make decorative animation stop under reduced motion and the Motion toggle."
