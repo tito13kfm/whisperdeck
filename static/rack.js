@@ -200,6 +200,9 @@ function formatDur(sec) {
 // It excludes the -1 "user assigned this label by hand" sentinel that the
 // retag endpoint stamps (issue #305).
 const { isLowConfidence } = require('./confidence.js');
+const { counterSeconds, counterDigits } = require('./tape_counter.js');
+let counterZeroAt = 0;   // when Reset was last pressed (ms)
+let counterHeld = 0;     // seconds the wheels show while nothing is running
 
 function hashColor(name) {
   let h = 0;
@@ -837,6 +840,8 @@ function resetDeckState() {
   S.pct = 0;
   S.stage = null;
   S.jobStartedAt = null;
+  counterZeroAt = 0;
+  counterHeld = 0;
   S.indeterminate = false;
   S.jobDone = false;
   S.doneId = null;
@@ -1657,11 +1662,18 @@ async function renderTranscribe() {
       <div style="display:grid;grid-template-columns:1fr auto 1fr;gap:18px;align-items:stretch;padding:0 14px">
         <div style="display:flex;flex-direction:column;gap:10px;min-width:0">
           <div class="t-unit" style="text-align:center">Deck A · Input</div>
-          <div id="deck-a-window">
+          <div style="display:flex;gap:12px;align-items:stretch">
+          <div id="deck-a-window" style="flex:1;min-width:0">
             <button class="deck-drop" id="deck-drop">
               <span style="font-family:var(--f-mono);font-size:11px;color:var(--window-ink);letter-spacing:0.06em">DROP AUDIO HERE — OR CLICK TO BROWSE</span>
               <span style="font-family:var(--f-mono);font-size:11px;color:var(--window-ink);letter-spacing:0.04em">MP3 · WAV · M4A · FLAC · OGG · MP4</span>
             </button>
+          </div>
+          <div class="tape-counter">
+            <div class="cap">Counter</div>
+            <div class="tc-window" id="tape-counter" role="timer" title="Elapsed minutes and seconds">${'<span class="tc-wheel" aria-hidden="true"><span class="tc-strip">0<br>1<br>2<br>3<br>4<br>5<br>6<br>7<br>8<br>9</span></span>'.repeat(4)}</div>
+            <button class="key" id="tape-counter-reset" title="Reset the counter to 0000">Reset</button>
+          </div>
           </div>
           <div id="deck-a-status" style="font-family:var(--f-mono);font-size:11px;color:var(--label-dim);text-align:center;padding:0 4px;min-height:26px;line-height:1.3">No media loaded</div>
           <div style="display:grid;grid-template-columns:repeat(5,1fr);gap:4px;justify-items:center">
@@ -1778,6 +1790,23 @@ async function renderTranscribe() {
   startInstruments();
 }
 
+const TC_DIGIT_PX = 24;   // one digit on a wheel; matches .tc-wheel in rack.css
+
+function paintCounter() {
+  const win = $('tape-counter');
+  if (!win) return;
+  const digits = counterDigits(counterHeld);
+  win.querySelectorAll('.tc-strip').forEach((strip, i) => {
+    // Roll only forwards to a higher digit. A fresh render, a wrap (9 to 0,
+    // 5 to 0) and Reset would spin the whole strip backwards, so they snap.
+    const prev = strip.dataset.d == null ? null : +strip.dataset.d;
+    strip.style.transition = prev != null && digits[i] > prev ? '' : 'none';
+    strip.style.transform = 'translateY(' + (-digits[i] * TC_DIGIT_PX) + 'px)';
+    strip.dataset.d = digits[i];
+  });
+  win.setAttribute('aria-label', 'Tape counter: ' + Math.floor(counterHeld / 60) + ' min ' + (counterHeld % 60) + ' s');
+}
+
 function wireTranscribe() {
   wireTranscribeDrop();
   $('key-eject').addEventListener('click', () => {
@@ -1786,6 +1815,7 @@ function wireTranscribe() {
     if (S.tapeLoaded) ejectTape(); else $('file-input').click();
   });
   $('key-play-a').addEventListener('click', startJob);
+  $('tape-counter-reset').addEventListener('click', () => { counterZeroAt = Date.now(); counterHeld = 0; paintCounter(); });
   $('key-rec').addEventListener('click', () => {
     if (S.permPending) return;
     if (S.capturing) stopLiveCapture();
@@ -2162,6 +2192,9 @@ function syncTranscribe() {
     dA.textContent = 'No media loaded';
     dA.style.color = 'var(--label-dim)';
   }
+  counterHeld = counterSeconds(Date.now(), S.capturing ? S.captureStartedAt : S.running ? S.jobStartedAt : null, counterZeroAt, counterHeld);
+  paintCounter();
+
   const dB = $('deck-b-status');
   if (S.running) {
     dB.textContent = S.stage === 'diarize' || S.stage === 'finalize' ? 'Writing output — diarizing' : 'Standing by — transcription in progress';
