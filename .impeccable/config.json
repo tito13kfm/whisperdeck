@@ -1,0 +1,35 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "side-tab",
+        "value": "*",
+        "files": [
+          "static/rack.css"
+        ],
+        "createdAt": "2026-12-02T00:48:24.032Z",
+        "reason": "DESIGN.md Emitter Rule names the left edge of a toast as a sanctioned carrier of the status color"
+      },
+      {
+        "rule": "dark-glow",
+        "value": "*",
+        "files": [
+          "static/index.html"
+        ],
+        "createdAt": "2026-12-02T00:48:37.883Z",
+        "reason": "DESIGN.md Emitter Rule and Lamp glow shadow: LEDs glow in their own color by design"
+      },
+      {
+        "rule": "marquee",
+        "value": "*",
+        "files": [
+          "static/index.html"
+        ],
+        "createdAt": "2026-12-02T00:48:38.088Z",
+        "reason": "DESIGN.md Readouts: VFD text scrolls only when it overflows, and stops under reduced motion and the Motion toggle"
+      }
+    ]
+  }
+}
