@@ -1740,7 +1740,7 @@ async function renderTranscribe() {
             <div class="mfd-btncol-wrap"><div class="mfd-btncol" id="mfd-leftcol"></div></div>
             <div class="mfd-seam"></div>
             <div class="mfd-screen" id="mfd-screenwrap">
-              <div class="mfd-rows" id="mfd-screen" aria-live="polite"></div>
+              <div class="mfd-rows" id="mfd-screen"></div>
               <div class="mfd-band" id="mfd-band"></div>
             </div>
             <div class="mfd-seam"></div>
