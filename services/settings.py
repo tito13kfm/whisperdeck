@@ -218,7 +218,7 @@ def _valid_setting(key: str, value) -> bool:
             return False
         if isinstance(default, int) and not isinstance(value, int):
             return False
-        if not math.isfinite(value):
+        if isinstance(value, float) and not math.isfinite(value):
             return False
         return value >= 1 if key in _POSITIVE_SETTINGS else True
     return isinstance(value, type(default))

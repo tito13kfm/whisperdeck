@@ -495,3 +495,28 @@ def test_retry_sweep_loses_the_race_to_a_cancel(db_session):
     db_session.refresh(job)
     assert job.status == "cancelled"
     assert job.error == "transient network blip"  # not cleared by the lost retry
+
+
+def test_sweep_retries_an_assistant_job_while_another_user_has_one_active(db_session):
+    """Issue #477: assistant jobs have no transcript, so the sweep's "a fresh
+    sibling already exists" check must look at the same user only."""
+    mine, theirs = _user(db_session, "sweep-a"), _user(db_session, "sweep-b")
+    job = enqueue_llm_job(db_session, mine.id, None, "assistant", "groq", "m",
+                          result_json={"user_request": "q"})
+    job.status = "failed"
+    job.attempts = 1
+    job.updated_at = _real_utcnow_naive() - datetime.timedelta(seconds=1000)
+    enqueue_llm_job(db_session, theirs.id, None, "assistant", "groq", "m",
+                    result_json={"user_request": "other"})
+    db_session.commit()
+
+    seen = []
+
+    async def fake_run(session_factory, job_id, *a, **k):
+        seen.append(job_id)
+
+    factory = lambda: _NoCloseSession(db_session)
+    with patch("services.llm_jobs.run_llm_job", fake_run):
+        asyncio.run(llm_worker_tick(factory, transcription_service=None))
+
+    assert job.id in seen

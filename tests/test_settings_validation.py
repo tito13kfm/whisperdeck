@@ -5,7 +5,7 @@ from unittest.mock import patch
 import pytest
 
 from database import User
-from services.settings import DEFAULT_SETTINGS, get_user_settings
+from services.settings import DEFAULT_SETTINGS, _valid_setting, get_user_settings
 
 
 @pytest.mark.parametrize("body", [
@@ -43,6 +43,12 @@ def test_put_settings_accepts_what_the_page_sends(client):
     for key, value in body.items():
         if key != "bulk_defaults":
             assert r.json()[key] == value
+
+
+def test_huge_integer_is_stored_not_a_server_error(client):
+    r = client.put("/api/settings", json={"cleanup_vad_min_silence_ms": 10 ** 400})
+    assert r.status_code == 200
+    assert not _valid_setting("cleanup_vad_threshold", float("nan"))
 
 
 def test_bad_value_already_stored_falls_back_to_the_default(client, db_session):
