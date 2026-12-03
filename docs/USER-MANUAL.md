@@ -701,7 +701,6 @@ All files are stored under the data directory, controlled by the `WHISPERDECK_DA
 data/
 ├── whisperdesk.db       # SQLite database
 ├── uploads/             # Original uploaded audio/video
-├── transcripts/         # Processed transcript JSON
 ├── voices/              # Voice clip audio
 └── .session_secret      # Session signing key
 ```

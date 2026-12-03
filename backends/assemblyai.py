@@ -44,28 +44,26 @@ class AssemblyAIProvider(BaseProvider):
             result = await self._poll_transcript(client, headers, transcript_id)
 
         duration_seconds = result.get("audio_duration", 0)
+        # Utterance times are in milliseconds; audio_duration is in seconds.
+        # `utterances` is null (not missing) when speaker labels are off.
         raw_segments = [
             {
-                "start": u.get("start", 0),
-                "end": u.get("end", 0),
+                "start": u.get("start", 0) / 1000,
+                "end": u.get("end", 0) / 1000,
                 "text": u.get("text", "").strip(),
                 "speaker": u.get("speaker"),
                 "confidence": u.get("confidence"),
             }
-            for u in result.get("utterances", [])
+            for u in result.get("utterances") or []
             if u.get("text", "").strip()
         ]
 
-        if not raw_segments:
-            # Fallback: use the full text if no utterances
-            return TranscriptionResult(
-                full_text=result.get("text", ""),
-                language=result.get("language_code") or language or "en",
-                duration_seconds=duration_seconds,
-                model=self.model,
-                provider="assemblyai",
-                processing_time=time.time() - start_time,
-            )
+        if not raw_segments and (result.get("text") or "").strip():
+            # No utterances: one segment for the whole text. The chunked path
+            # rebuilds full_text from segments, so zero segments would drop it.
+            raw_segments = [{"start": 0, "end": duration_seconds or 0,
+                             "text": result["text"].strip(), "speaker": None,
+                             "confidence": result.get("confidence")}]
 
         return TranscriptionResult(
             segments=self._build_segments(raw_segments),

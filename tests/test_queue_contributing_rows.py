@@ -36,7 +36,15 @@ def test_contributing_rows_filters_by_provider_status_and_window(db_session):
     t_old = Transcript(
         user_id=user.id, title="old", filename="old.mp3", provider="groq",
         status="completed", duration_seconds=999.0,
+        created_at=now - datetime.timedelta(seconds=10_000),
         updated_at=now - datetime.timedelta(seconds=10_000),
+    )
+    # Excluded (#480): uploaded long ago, edited just now. An edit bumps
+    # updated_at but sends no audio, so it must not re-enter the window.
+    t_old_edited = Transcript(
+        user_id=user.id, title="edited", filename="edited.mp3", provider="groq",
+        status="completed", duration_seconds=999.0,
+        created_at=now - datetime.timedelta(seconds=10_000), updated_at=now,
     )
     # Excluded: wrong provider.
     t_wrong_provider = Transcript(
@@ -49,7 +57,7 @@ def test_contributing_rows_filters_by_provider_status_and_window(db_session):
         user_id=user.id, title="proc", filename="proc.mp3", provider="groq",
         status="processing", updated_at=now,
     )
-    db_session.add_all([t_in, t_old, t_wrong_provider, t_processing])
+    db_session.add_all([t_in, t_old, t_old_edited, t_wrong_provider, t_processing])
     db_session.commit()
 
     # Counts: attached to the in-flight transcript, running, inside window.

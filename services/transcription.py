@@ -72,6 +72,8 @@ class TranscriptionService:
         model: Optional[str] = None,
         temperature: float = 0.0,
         video_path: Optional[str] = None,
+        filename: Optional[str] = None,
+        diarize_requested: bool = False,
         **kwargs,
     ) -> Transcript:
         """Transcribe an audio file and persist the result."""
@@ -81,7 +83,7 @@ class TranscriptionService:
 
         provider = get_provider(provider_name, provider_config)
 
-        filename = os.path.basename(audio_path)
+        filename = filename or os.path.basename(audio_path)
         transcript = Transcript(
             user_id=user_id,
             title=title or os.path.splitext(filename)[0],
@@ -91,6 +93,7 @@ class TranscriptionService:
             language=language,
             status="processing",
             audio_path=audio_path,
+            diarize_requested=diarize_requested,
             video_path=video_path,
         )
         db.add(transcript)
@@ -143,15 +146,6 @@ class TranscriptionService:
             ]
             transcript.duration_seconds = result.duration_seconds
             transcript.updated_at = utcnow_naive()
-
-            transcript_dir = os.path.join(os.path.dirname(self.upload_dir), "transcripts")
-            os.makedirs(transcript_dir, exist_ok=True)
-            txt_path = os.path.join(
-                transcript_dir, f"{transcript.id}_{os.path.splitext(filename)[0]}.txt"
-            )
-            with open(txt_path, "w", encoding="utf-8") as f:
-                f.write(result.full_text)
-
             db.commit()
             return transcript
 

@@ -8,6 +8,7 @@ import os
 import re
 import hashlib
 import json
+import logging
 import datetime
 import shutil
 import asyncio
@@ -89,11 +90,10 @@ elif os.environ.get("WHISPERDESK_DATA_DIR"):
 else:
     DATA_DIR = BASE_DIR / "data"
 UPLOAD_DIR = DATA_DIR / "uploads"
-TRANSCRIPT_DIR = DATA_DIR / "transcripts"
 VOICES_DIR = DATA_DIR / "voices"
 DB_PATH = DATA_DIR / "whisperdesk.db"
 
-for d in [DATA_DIR, UPLOAD_DIR, TRANSCRIPT_DIR, VOICES_DIR]:
+for d in [DATA_DIR, UPLOAD_DIR, VOICES_DIR]:
     d.mkdir(parents=True, exist_ok=True)
 
 SESSION_SECRET_PATH = DATA_DIR / ".session_secret"
@@ -1210,10 +1210,14 @@ async def get_provider_config(name: str, db: Session = Depends(get_db), current_
     cfg = _get_provider_config(db, current_user.id, name)
     if not cfg:
         return {"name": name, "api_key": "", "api_url": "", "default_model": "", "is_active": False}
+    # The stored value is encrypted: the hint must come from the decrypted key.
+    # A failed decrypt gives "", which still shows the mask because a key exists.
+    from services.settings import resolve_provider_key
+    key, _ = resolve_provider_key(db, current_user.id, name)
     return {
         "name": cfg.name,
         "display_name": cfg.display_name,
-        "api_key": ("••••" + cfg.api_key[-4:] if len(cfg.api_key) > 8 else "••••••••") if cfg.api_key else "",
+        "api_key": ("••••" + key[-4:] if len(key) > 8 else "••••••••") if cfg.api_key else "",
         "api_url": cfg.api_url,
         "default_model": cfg.default_model,
         "is_active": cfg.is_active,
@@ -1606,6 +1610,8 @@ async def _run_transcription_pipeline(
             provider_name=provider,
             provider_config=provider_config,
             title=title or filename,
+            filename=filename,
+            diarize_requested=diarize,
             language=language,
             model=model or provider_config.get("default_model"),
             temperature=temperature,
@@ -1710,7 +1716,7 @@ async def transcribe_audio(
                         detail="Too many device uploads, try again later")
     # Save uploaded file
     file_ext = os.path.splitext(file.filename or "audio.mp3")[1] or ".mp3"
-    safe_name = f"{utcnow_naive().strftime('%Y%m%d_%H%M%S')}_{hash(file.filename or 'audio')}{file_ext}"
+    safe_name = f"{utcnow_naive().strftime('%Y%m%d_%H%M%S')}_{secrets.token_hex(8)}{file_ext}"
     save_path = UPLOAD_DIR / safe_name
 
     with open(save_path, "wb") as f:
@@ -1853,7 +1859,7 @@ async def bulk_transcribe(
         file_title = override.get("title", None)
 
         file_ext = os.path.splitext(f.filename or "audio.mp3")[1] or ".mp3"
-        safe_name = f"{utcnow_naive().strftime('%Y%m%d_%H%M%S')}_{hash(f.filename or 'audio')}{file_ext}"
+        safe_name = f"{utcnow_naive().strftime('%Y%m%d_%H%M%S')}_{secrets.token_hex(8)}{file_ext}"
         save_path = UPLOAD_DIR / safe_name
         content = await f.read()
         with open(save_path, "wb") as fh:
@@ -4360,12 +4366,10 @@ async def correction_models(provider: str, db: Session = Depends(get_db), curren
     local_llm_api_url = None
     local_llm_api_key = None
     if provider == "local_llm":
-        from services.settings import get_provider_config as _get_llm_cfg
+        from services.settings import resolve_provider_key
 
-        cfg = _get_llm_cfg(db, current_user.id, "local_llm")
-        if cfg:
-            local_llm_api_url = cfg.api_url
-            local_llm_api_key = cfg.api_key
+        local_llm_api_key, cfg = resolve_provider_key(db, current_user.id, "local_llm")
+        local_llm_api_url = cfg.get("api_url")
     return {"provider": provider, "models": await get_correction_models(provider, local_llm_api_url, local_llm_api_key)}
 
 
@@ -4577,7 +4581,7 @@ async def identify_speaker(
 ):
     """Identify a speaker from an audio sample against enrolled profiles."""
     file_ext = os.path.splitext(file.filename or "voice.wav")[1] or ".wav"
-    safe_name = f"ident_{utcnow_naive().strftime('%Y%m%d_%H%M%S')}{file_ext}"
+    safe_name = f"ident_{secrets.token_hex(8)}{file_ext}"
     save_path = VOICES_DIR / safe_name
 
     with open(save_path, "wb") as f:
@@ -4602,6 +4606,12 @@ async def identify_speaker(
         }
     except Exception as e:
         raise HTTPException(status_code=500, detail=str(e))
+    finally:
+        # The sample is only a probe; nothing keeps its path.
+        try:
+            os.remove(save_path)
+        except OSError:
+            pass
 
 
 @app.delete("/api/voices/{profile_id}")
