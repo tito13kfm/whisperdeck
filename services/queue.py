@@ -427,6 +427,14 @@ def reset_stuck_transcription_jobs(db) -> int:
     for job in stuck:
         job.status = "failed"
         job.error = "Interrupted by server restart"
+    # Short uploads are transcribed inside the request and have no job rows,
+    # so nothing above (or the worker) would ever move them off 'processing'.
+    orphaned = db.query(Transcript).filter(
+        Transcript.status == "processing", ~Transcript.jobs.any()
+    ).all()
+    for t in orphaned:
+        t.status = "failed"
+        t.error = "Interrupted by server restart"
     db.commit()
     return len(stuck)
 
