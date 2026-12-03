@@ -344,6 +344,41 @@ class TestAssistantEndpoint:
         assert job["transcript_id"] is None
         assert job["status"] == "pending"
 
+    def test_request_text_is_stored_with_the_job(self, client, db_session):
+        client.put("/api/providers/groq", json={"api_key": "fake-key"})
+        client.put("/api/settings", json={"correction_provider": "groq"})
+        r = client.post("/api/assistant", data={"request": "first question"})
+        job = db_session.query(LlmJob).filter(LlmJob.id == r.json()["job"]["id"]).first()
+        assert job.result_json == {"user_request": "first question"}
+
+    def test_second_request_while_one_is_active_returns_409(self, client, db_session):
+        """Issue #477: the second request must not overwrite the first one's text."""
+        client.put("/api/providers/groq", json={"api_key": "fake-key"})
+        client.put("/api/settings", json={"correction_provider": "groq"})
+        first = client.post("/api/assistant", data={"request": "first question"}).json()["job"]
+        r = client.post("/api/assistant", data={"request": "second question"})
+        assert r.status_code == 409
+        job = db_session.query(LlmJob).filter(LlmJob.id == first["id"]).first()
+        assert job.result_json == {"user_request": "first question"}
+
+    def test_another_users_active_job_is_not_reused(self, client, db_session):
+        """Issue #477: user B must get their own job while user A's is active."""
+        from services.llm_jobs import enqueue_llm_job
+
+        other = User(username="other", password_hash="x", password_salt="y")
+        db_session.add(other)
+        db_session.commit()
+        theirs = enqueue_llm_job(db_session, other.id, None, "assistant", "groq", "m",
+                                 result_json={"user_request": "their question"})
+
+        client.put("/api/providers/groq", json={"api_key": "fake-key"})
+        client.put("/api/settings", json={"correction_provider": "groq"})
+        r = client.post("/api/assistant", data={"request": "my question"})
+        assert r.status_code == 200
+        assert r.json()["job"]["id"] != theirs.id
+        db_session.refresh(theirs)
+        assert theirs.result_json == {"user_request": "their question"}
+
     def test_empty_request_returns_400(self, client):
         r = client.post("/api/assistant", data={"request": ""})
         assert r.status_code == 400

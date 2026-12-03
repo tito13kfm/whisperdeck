@@ -6,6 +6,7 @@ a growing per-item collection like provider configs.
 """
 import json
 import logging
+import math
 import os
 from pathlib import Path
 
@@ -200,12 +201,38 @@ def require_provider_key(db, user_id: int, provider: str) -> str:
     return api_key
 
 
+# Settings that are used as a count or a size: zero or less stalls the queue.
+_POSITIVE_SETTINGS = ("bitrate_kbps", "chunk_threshold_mb", "max_concurrent_chunks")
+
+
+def _valid_setting(key: str, value) -> bool:
+    """True when `value` has the type of its DEFAULT_SETTINGS entry (issue
+    #476). Values are used as numbers and one reaches an ffmpeg filter string,
+    so a stored value of the wrong type is a crash or worse."""
+    default = DEFAULT_SETTINGS[key]
+    if isinstance(default, bool):
+        return isinstance(value, bool)
+    if isinstance(default, (int, float)):
+        # bool is an int in Python, so rule it out by hand.
+        if isinstance(value, bool) or not isinstance(value, (int, float)):
+            return False
+        if isinstance(default, int) and not isinstance(value, int):
+            return False
+        if not math.isfinite(value):
+            return False
+        return value >= 1 if key in _POSITIVE_SETTINGS else True
+    return isinstance(value, type(default))
+
+
 def get_user_settings(db, user_id: int) -> dict:
     """Return this user's settings merged over the defaults — any key the
     user hasn't set yet falls back to DEFAULT_SETTINGS rather than being
-    absent, so callers never need their own fallback logic."""
+    absent, so callers never need their own fallback logic. A stored value of
+    the wrong type (saved before issue #476) also falls back to its default."""
     user = db.query(User).filter(User.id == user_id).first()
     stored = (user.settings or {}) if user else {}
+    stored = {k: v for k, v in stored.items()
+              if k not in DEFAULT_SETTINGS or _valid_setting(k, v)}
     return {**DEFAULT_SETTINGS, **stored}
 
 
@@ -227,6 +254,9 @@ def update_user_settings(db, user_id: int, updates: dict) -> dict:
     if not user:
         raise ValueError(f"User {user_id} not found")
     patch = {key: value for key, value in updates.items() if key in DEFAULT_SETTINGS}
+    bad = sorted(key for key, value in patch.items() if not _valid_setting(key, value))
+    if bad:
+        raise ValueError(f"Invalid value for: {', '.join(bad)}")
     if patch:
         db.execute(
             text("UPDATE users SET settings = json_patch(coalesce(settings, '{}'), :patch) WHERE id = :uid"),

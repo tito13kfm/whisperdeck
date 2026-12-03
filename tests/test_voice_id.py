@@ -620,6 +620,33 @@ def test_enroll_route_passes_hf_token_from_user_settings(client, db_session, tmp
     assert captured["hf_token"] == "test-token-123"
 
 
+@pytest.mark.parametrize("name", ["../../../escaped", "..\\..\\..\\escaped", "Dr. Smith: Cardiology", "a/b"])
+def test_enroll_route_keeps_speaker_name_out_of_the_saved_path(client, db_session, monkeypatch, name):
+    """Issue #475: the sample must land directly in VOICES_DIR whatever the name is."""
+    from pathlib import Path
+    from app import VOICES_DIR
+
+    captured = {}
+
+    def fake_enroll(db, user_id, name, audio_path, notes="", hf_token=None):
+        captured["path"] = Path(audio_path)
+        return VoiceProfile(id=1, user_id=user_id, name=name, embedding=[1.0], sample_count=1, notes=notes)
+
+    monkeypatch.setattr("app.voice_id_service.enroll", fake_enroll)
+    try:
+        r = client.post(
+            "/api/voices/enroll",
+            data={"name": name},
+            files={"file": ("voice.wav", io.BytesIO(b"wav bytes"), "audio/wav")},
+        )
+        assert r.status_code == 200
+        assert captured["path"].resolve().parent == VOICES_DIR.resolve()
+        assert "escaped" not in captured["path"].name
+    finally:
+        if "path" in captured and captured["path"].exists():
+            captured["path"].unlink()
+
+
 def test_recompute_profile_embedding_derives_model_from_latest_clip(tmp_path, monkeypatch, db_session):
     svc = VoiceIdentificationService(voices_dir=str(tmp_path / "voices"))
     user = _test_user(db_session)

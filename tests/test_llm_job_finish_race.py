@@ -482,11 +482,11 @@ def test_retry_sweep_loses_the_race_to_a_cancel(db_session):
     engine = db_session.get_bind()
     fired = {"done": False}
 
-    def hook_get_active_job(db, transcript_id, kind):
+    def hook_get_active_job(db, transcript_id, kind, user_id=None):
         if not fired["done"] and transcript_id == t.id and kind == "correction":
             fired["done"] = True
             _cancel_from_another_connection(engine, job.id)
-        return _real_get_active_job(db, transcript_id, kind)
+        return _real_get_active_job(db, transcript_id, kind, user_id=user_id)
 
     factory = lambda: _NoCloseSession(db_session)
     with patch("services.llm_jobs.get_active_job", hook_get_active_job):

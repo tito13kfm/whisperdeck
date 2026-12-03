@@ -97,16 +97,18 @@ def serialize_llm_job(job: LlmJob, include_result: bool = False) -> dict:
     return data
 
 
-def get_active_job(db, transcript_id: int | None, kind: str) -> LlmJob | None:
-    return (
-        db.query(LlmJob)
-        .filter(
-            LlmJob.transcript_id == transcript_id,
-            LlmJob.kind == kind,
-            LlmJob.status.in_(ACTIVE_STATUSES),
-        )
-        .first()
+def get_active_job(db, transcript_id: int | None, kind: str,
+                   user_id: int | None = None) -> LlmJob | None:
+    q = db.query(LlmJob).filter(
+        LlmJob.transcript_id == transcript_id,
+        LlmJob.kind == kind,
+        LlmJob.status.in_(ACTIVE_STATUSES),
     )
+    # A transcript already belongs to one user. A job without one (assistant)
+    # does not, so without this filter it would match every user's job (#477).
+    if transcript_id is None and user_id is not None:
+        q = q.filter(LlmJob.user_id == user_id)
+    return q.first()
 
 
 def latest_job(db, transcript_id: int | None, kind: str) -> LlmJob | None:
@@ -137,7 +139,7 @@ def enqueue_llm_job(db, user_id: int, transcript_id: int | None, kind: str,
     """
     if kind not in VALID_KINDS:
         raise ValueError(f"Unknown LLM job kind: {kind}")
-    existing = get_active_job(db, transcript_id, kind)
+    existing = get_active_job(db, transcript_id, kind, user_id=user_id)
     if existing:
         if result_json is not None:
             raise ValueError(f"active {kind} job already exists")
@@ -1340,7 +1342,7 @@ async def llm_worker_tick(SessionLocal, transcription_service, diarization_servi
         for job in eligible_failed:
             if not _retry_eligible(job):
                 continue
-            if get_active_job(db, job.transcript_id, job.kind) is not None:
+            if get_active_job(db, job.transcript_id, job.kind, user_id=job.user_id) is not None:
                 # A manual rerun already created a fresh pending/running job
                 # for this transcript+kind — resurrecting this stale failed
                 # row too would dispatch two jobs writing the same
