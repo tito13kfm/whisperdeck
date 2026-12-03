@@ -103,6 +103,30 @@ def test_reset_stuck_transcription_jobs_fails_running_and_leaves_others_alone(db
     assert running.attempts == 1  # not double-counted — the crashed attempt was already recorded
     assert pending.status == "pending"
     assert completed.status == "completed"
+    # The chunked transcript itself is the worker's to finish, not startup's.
+    db_session.refresh(t)
+    assert t.status == "processing"
+
+
+def test_reset_fails_a_short_transcription_interrupted_by_restart(db_session):
+    """#492: a short upload is transcribed inside the request and has no job
+    rows, so after a restart nothing else would move it off 'processing'."""
+    from services.queue import reset_stuck_transcription_jobs
+
+    user = User(username="stuck-short", password_hash="x", password_salt="y")
+    db_session.add(user)
+    db_session.commit()
+    interrupted = Transcript(user_id=user.id, title="i", filename="i.wav", status="processing", provider="groq")
+    done = Transcript(user_id=user.id, title="d", filename="d.wav", status="completed", provider="groq")
+    db_session.add_all([interrupted, done])
+    db_session.commit()
+
+    reset_stuck_transcription_jobs(db_session)
+
+    db_session.refresh(interrupted)
+    db_session.refresh(done)
+    assert (interrupted.status, interrupted.error) == ("failed", "Interrupted by server restart")
+    assert done.status == "completed"
 
 
 def test_dismiss_transcript_queue_entry_requires_terminal_status(db_session):
