@@ -109,3 +109,32 @@ def test_ticked_lines_do_not_carry_to_another_transcript(page, registered_user):
     assert page.locator("[data-seg-select]").count() == 0
     assert page.locator("#retag-selected-btn").count() == 0
     assert page.locator("#select-mode-btn").text_content() == "Select lines…"
+
+
+def _open_bulk_with_a_file(page):
+    # The Bulk settings row only renders once a file is loaded.
+    page.evaluate("navigate('bulk')")
+    page.wait_for_selector("#bulk-file-input", state="attached", timeout=10000)
+    page.set_input_files("#bulk-file-input", files=[
+        {"name": "a.mp3", "mimeType": "audio/mpeg", "buffer": b"x"}])
+    page.wait_for_selector("#bulk-language", timeout=10000)
+
+
+def test_bulk_language_picker_saves_the_iso_code(page, registered_user):
+    """#482: German was saved and sent as "ge"."""
+    _login(page, *registered_user)
+    _open_bulk_with_a_file(page)
+    page.select_option("#bulk-language", label="German")
+    assert page.evaluate("S.bulkDefaults.language") == "de"
+    # The picker saves on change; wait for the server to hold the new value.
+    for _ in range(40):
+        if page.evaluate("api('/api/settings').then(s => s.bulk_defaults.language)") == "de":
+            break
+        page.wait_for_timeout(250)
+    else:
+        pytest.fail("the server never stored 'de' as the bulk default language")
+
+    page.reload()
+    page.wait_for_selector("#app-shell", state="visible", timeout=10000)
+    _open_bulk_with_a_file(page)
+    assert page.evaluate("document.querySelector('#bulk-language').selectedOptions[0].textContent") == "German"
