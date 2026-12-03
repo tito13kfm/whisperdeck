@@ -58,3 +58,37 @@ def test_bootstrap_carries_the_saved_auto_correct(client):
     # The default is True, so a saved False proves the stored value is sent.
     assert client.put("/api/settings", json={"auto_correct": False}).status_code == 200
     assert client.get("/api/bootstrap").json()["settings"]["auto_correct"] is False
+
+
+def test_settings_read_survives_a_non_string_bulk_language(client):
+    # Stored JSON can hold any type; a list is unhashable and must not break
+    # every settings read (bootstrap included).
+    assert client.put("/api/settings", json={"bulk_defaults": {"language": ["ch"]}}).status_code == 200
+    assert client.get("/api/bootstrap").status_code == 200
+
+
+def test_chunk_worker_maps_a_legacy_code_on_an_old_row(db_session):
+    """Retry and resume dispatch from the stored row, not from the request."""
+    import asyncio
+
+    from database import TranscriptionJob
+    from services import queue
+
+    user = User(username="legacy-lang", password_hash="x", password_salt="y")
+    db_session.add(user)
+    db_session.commit()
+    t = Transcript(user_id=user.id, title="t", filename="t.mp3", provider="moonshine",
+                   status="processing", language="sp")
+    db_session.add(t)
+    db_session.commit()
+    job = TranscriptionJob(transcript_id=t.id, chunk_index=0, start_time=0.0, end_time=30.0,
+                           audio_path="x", status="pending")
+    db_session.add(job)
+    db_session.commit()
+
+    run = AsyncMock()
+    with patch.object(queue, "_run_chunk_job", run), \
+         patch.object(queue, "_finalize_if_done", AsyncMock()):
+        asyncio.run(queue._process_transcript_jobs(db_session, t.id, [job], None, asyncio.Semaphore(1)))
+
+    assert run.call_args.args[4] == "es"

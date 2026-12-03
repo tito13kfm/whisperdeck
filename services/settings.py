@@ -231,7 +231,8 @@ _LEGACY_LANGUAGE_CODES = {"sp": "es", "ge": "de", "ch": "zh"}
 
 
 def normalize_language(code):
-    return _LEGACY_LANGUAGE_CODES.get(code, code)
+    # isinstance: a stored value can be any JSON type, and a list is unhashable.
+    return _LEGACY_LANGUAGE_CODES.get(code, code) if isinstance(code, str) else code
 
 
 def get_user_settings(db, user_id: int) -> dict:
@@ -245,7 +246,7 @@ def get_user_settings(db, user_id: int) -> dict:
               if k not in DEFAULT_SETTINGS or _valid_setting(k, v)}
     merged = {**DEFAULT_SETTINGS, **stored}
     bulk = merged.get("bulk_defaults")
-    if isinstance(bulk, dict) and bulk.get("language") in _LEGACY_LANGUAGE_CODES:
+    if isinstance(bulk, dict) and "language" in bulk:
         merged["bulk_defaults"] = {**bulk, "language": normalize_language(bulk["language"])}
     return merged
 

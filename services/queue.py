@@ -720,7 +720,7 @@ async def _process_transcript_jobs(db, transcript_id: int, jobs: list, diarizati
     concurrently, via asyncio.gather, with this same function running for
     OTHER transcripts — see the SAFETY INVARIANT comment on _run_chunk_job
     for why sharing one session across concurrent transcripts is safe."""
-    from services.settings import get_user_settings  # local import avoids a module-load cycle with app.py
+    from services.settings import get_user_settings, normalize_language  # local import avoids a module-load cycle with app.py
 
     transcript = db.query(Transcript).filter(Transcript.id == transcript_id).first()
     if not transcript:
@@ -763,7 +763,9 @@ async def _process_transcript_jobs(db, transcript_id: int, jobs: list, diarizati
         # this tick — safe only because _run_chunk_job commits before its await
         # point (see the safety invariant comment on _run_chunk_job itself).
         await asyncio.gather(*[
-            _run_chunk_job(db, job, provider_config, transcript.provider, transcript.language, local_provider_lock)
+            # A row saved before #482 can still hold "sp"/"ge"/"ch" (retry, resume).
+            _run_chunk_job(db, job, provider_config, transcript.provider,
+                           normalize_language(transcript.language), local_provider_lock)
             for job in dispatched
         ])
 
