@@ -114,6 +114,23 @@ def test_short_upload_stores_original_filename_and_diarize_flag(client, db_sessi
     assert "diarize_requested" not in provider_kwargs
 
 
+def test_retranscribe_keeps_speakers_for_rows_saved_before_the_flag(client, db_session, tmp_path):
+    audio = tmp_path / "old.mp3"
+    audio.write_bytes(b"x")
+    t = Transcript(user_id=_test_user(db_session).id, title="old", filename="old.mp3",
+                   status="completed", audio_path=str(audio),
+                   diarize_requested=False, diarization_method="pyannote")
+    db_session.add(t)
+    db_session.commit()
+
+    pipeline = AsyncMock(return_value={})
+    with patch("app._run_transcription_pipeline", pipeline):
+        r = client.post(f"/api/transcripts/{t.id}/retranscribe", data={"provider": "groq"})
+
+    assert r.status_code == 200
+    assert pipeline.await_args.kwargs["diarize"] is True
+
+
 # ── #485: AssemblyAI units and the null `utterances` field ─────────────────
 
 def _assemblyai_result(payload):

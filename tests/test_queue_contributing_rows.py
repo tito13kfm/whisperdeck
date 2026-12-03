@@ -13,7 +13,7 @@ built into this test on purpose).
 import datetime
 
 from database import Transcript, TranscriptionJob, User, utcnow_naive
-from services.queue import _contributing_rows
+from services.queue import _contributing_rows, _oldest_contributing_timestamp
 
 
 def _make_user(db_session, name="qrow-user"):
@@ -87,3 +87,18 @@ def test_contributing_rows_filters_by_provider_status_and_window(db_session):
 
     assert {t.id for t in transcript_rows} == {t_in.id}
     assert {j.id for j in job_rows} == {j_in.id}
+
+
+def test_oldest_timestamp_is_the_upload_time_not_the_last_edit(db_session):
+    """#480: the retry estimate must age a transcript out from when it was
+    uploaded. An edit just now must not push the estimate back."""
+    user = _make_user(db_session, "qrow-oldest")
+    now = utcnow_naive()
+    uploaded = now - datetime.timedelta(minutes=50)
+    db_session.add(Transcript(
+        user_id=user.id, title="t", filename="t.mp3", provider="groq",
+        status="completed", duration_seconds=60.0, created_at=uploaded, updated_at=now,
+    ))
+    db_session.commit()
+
+    assert _oldest_contributing_timestamp(db_session, user.id, "groq", 3600) == uploaded

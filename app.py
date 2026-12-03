@@ -2526,7 +2526,9 @@ async def retranscribe_transcript(
         model=model,
         language=language if language is not None else t.language,
         temperature=0.0,
-        diarize=diarize if diarize is not None else bool(t.diarize_requested),
+        # diarization_method covers short uploads saved before #481, which
+        # were diarized but never got the flag.
+        diarize=diarize if diarize is not None else bool(t.diarize_requested or t.diarization_method),
         num_speakers=num_speakers if num_speakers is not None else t.num_speakers,
         source_transcript_id=root_id,
         kind=retranscribe_kind,
