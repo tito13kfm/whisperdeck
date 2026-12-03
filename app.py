@@ -1370,6 +1370,8 @@ async def _run_transcription_pipeline(
     # the user's explicit choice forward unchanged (design decision 9).
     # Non-retranscribe callers always pass an explicit kind and land
     # classification_status="override" above.
+    from services.settings import normalize_language
+    language = normalize_language(language)
     is_retranscribe = source_transcript_id is not None
     if kind == "auto":
         classification_status = "pending"
