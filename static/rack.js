@@ -32,7 +32,6 @@ const S = {
   // settings state (persisted server-side)
   providers: [],
   providerIdx: 0,
-  models: [],
   modelIdx: 0,
   langIdx: 0,
   diarize: true,
@@ -60,6 +59,9 @@ const S = {
   bulkFiles: [],
   bulkDefaults: null,                // cached from /api/settings
   bulkSubmitting: false,
+  // batch state for Queue page grouping and Tape Library filtering
+  batchSnapshots: {},                // {batch_id: {active: N, failed: N}} for transition detection
+  batchFilter: '',                   // '' = all, 'with-batch', 'no-batch', or a batch_id
 };
 
 // Registry of session-scoped storage keys that must be cleared on logout.
@@ -67,7 +69,7 @@ const S = {
 // so resetDeckState() clears it automatically (issue #304).
 const WD_SESSION_KEYS = ['wd_assistant_history'];
 
-const LANGUAGES = ['English', 'Auto-detect', 'Spanish', 'French', 'German', 'Japanese', 'Chinese'];
+const { LANGUAGES, langCode, langName } = require('./lang_codes.js');
 
 /* ══════════════════ themes (verbatim from canonical prototype) ══════════════════ */
 const THEMES = {
@@ -846,13 +848,30 @@ function resetDeckState() {
   S.jobDone = false;
   S.doneId = null;
   S.doneDuration = null;
-  // providerIdx is intentionally left alone: ensureProviders() owns picking
-  // firstReady and early-returns once S.providers is populated, so forcing
-  // this to 0 here would only match a fresh page load by coincidence.
+  // Provider readiness is per account (saved keys and URLs). Emptying the
+  // list makes ensureProviders() refetch and pick the first ready one for the
+  // next user; the generation bump drops a fetch still in flight for this one.
+  S.providers = [];
+  S.providerIdx = 0;
+  providersLoadGen++;
   S.modelIdx = 0;
   S.langIdx = 0;
   S.diarize = true;
   S.autoCorrect = false;
+  // Job inputs typed by this user: the next account's upload must not carry
+  // them (the context document is added to the uploader's glossary, #483).
+  S.advSpeakerCount = null;
+  S.advTitle = '';
+  S.advTemperature = 0;
+  S.advContext = '';
+  S.exportDir = '';
+  S.batchFilter = '';
+  S.batchSnapshots = {};
+  S.bankSearchResults = null;
+  S._searchJumpQuery = null;
+  delete S._assistantPrefill;
+  selectMode = false;
+  selectedSegments.clear();
   S.correctionPending = false;
   S.correctionStatus = null;
   S.mode = 'auto';
@@ -1011,6 +1030,9 @@ async function checkAuth() {
     S.isAdmin = !!(body.user && body.user.is_admin);
     S.registrationMode = body.registration_mode || 'open';
     S.exportDir = (body.settings && body.settings.export_directory) || '';
+    // The deck toggle starts from the saved setting: startJob always sends
+    // auto_correct, and the sent value overrides the stored one (#491).
+    S.autoCorrect = !!(body.settings && body.settings.auto_correct);
     if (S.user) $('rail-operator').textContent = 'Operator: ' + S.user + (S.isAdmin ? ' (admin)' : '');
     if (body.user) { showApp(); } else { showLogin(); }
   } catch {
@@ -2395,8 +2417,7 @@ async function startJob() {
   if (S.tapeIsLiveStereo) form.append('capture_source', 'live_stereo');
   form.append('provider', prov.id);
   form.append('model', curModel());
-  const lang = LANGUAGES[S.langIdx];
-  form.append('language', lang === 'Auto-detect' ? 'auto' : lang.toLowerCase().slice(0, 2));
+  form.append('language', langCode(LANGUAGES[S.langIdx]));
   form.append('temperature', String(S.advTemperature / 10));
   form.append('diarize', mfdSingleSpeaker() ? 'false' : (S.diarize ? 'true' : 'false'));
   form.append('auto_correct', S.autoCorrect ? 'true' : 'false');
@@ -2974,7 +2995,7 @@ function renderBulk() {
           <div class="field" style="min-width:110px">
             <label class="t-label" for="bulk-language">Language</label>
             <select id="bulk-language" class="inp">${LANGUAGES.map((l, i) =>
-              '<option value="' + i + '" ' + (l === (S.bulkDefaults.language === 'auto' ? 'Auto-detect' : LANGUAGES.find(x => x.toLowerCase().slice(0, 2) === S.bulkDefaults.language) || 'Auto-detect') ? 'selected' : '') + '>' + escapeHtml(l) + '</option>'
+              '<option value="' + i + '" ' + (l === langName(S.bulkDefaults.language) ? 'selected' : '') + '>' + escapeHtml(l) + '</option>'
             ).join('')}</select>
           </div>
           <div class="field" style="min-width:100px">
@@ -3049,7 +3070,7 @@ function renderBulkFileRow(bf, i) {
         <option value="voice_dump" ${(bf.kind || S.bulkDefaults.kind) === 'voice_dump' ? 'selected' : ''} title="Audit / stream-of-consciousness dump">Voice Dump</option>
       </select>
       <select class="inp bulk-field" data-bulk-idx="${i}" data-field="language" aria-label="Language for ${escapeHtml(bf.file.name)}" style="font-size:11px;width:128px">
-        ${LANGUAGES.map(l => '<option value="' + l + '" ' + ((bf.language == null && l === 'Auto-detect') || bf.language === (l === 'Auto-detect' ? 'auto' : l.toLowerCase().slice(0, 2)) ? 'selected' : '') + '>' + escapeHtml(l) + '</option>').join('')}
+        ${LANGUAGES.map(l => '<option value="' + l + '" ' + (l === (bf.language == null ? 'Auto-detect' : langName(bf.language)) ? 'selected' : '') + '>' + escapeHtml(l) + '</option>').join('')}
       </select>
       <input type="number" class="inp bulk-field" data-bulk-idx="${i}" data-field="num_speakers" min="1" max="12" value="${bf.num_speakers != null ? bf.num_speakers : ''}" placeholder="auto" style="width:70px;font-size:11px;display:${(bf.diarize != null ? bf.diarize : S.bulkDefaults.diarize) ? '' : 'none'}">
       <label style="display:flex;align-items:center;gap:4px;font-size:11px;cursor:pointer;margin:0;white-space:nowrap">
@@ -3109,8 +3130,7 @@ function wireBulkControls(root) {
     saveBulkDefaults();
   });
   $('bulk-language')?.addEventListener('change', () => {
-    const v = LANGUAGES[$('bulk-language').value];
-    S.bulkDefaults.language = v === 'Auto-detect' ? 'auto' : v.toLowerCase().slice(0, 2);
+    S.bulkDefaults.language = langCode(LANGUAGES[$('bulk-language').value]);
     saveBulkDefaults();
   });
   $('bulk-kind')?.addEventListener('change', () => {
@@ -3155,7 +3175,7 @@ function wireBulkControls(root) {
     if (!S.bulkFiles.length || S.bulkSubmitting) return;
     const prov = curProv();
     const totalSize = S.bulkFiles.reduce((s, f) => s + f.file.size, 0);
-    const langLabel = S.bulkDefaults.language === 'auto' ? 'Auto-detect' : (LANGUAGES.find(l => l.toLowerCase().slice(0, 2) === S.bulkDefaults.language) || 'Auto-detect');
+    const langLabel = langName(S.bulkDefaults.language);
     if (!(await styledConfirm(
       'Upload ' + S.bulkFiles.length + ' file' + (S.bulkFiles.length !== 1 ? 's' : '') +
       ' (' + fmtBytes(totalSize) + ') using ' + prov.name + '/' + (S.bulkDefaults.model || prov.models[0] || 'default') +
@@ -3207,7 +3227,7 @@ function wireBulkControls(root) {
     } else if (el.classList.contains('bulk-field')) {
       const field = el.dataset.field;
       if (field === 'kind') S.bulkFiles[idx].kind = el.value;
-      else if (field === 'language') S.bulkFiles[idx].language = el.value === 'Auto-detect' ? 'auto' : el.value.toLowerCase().slice(0, 2);
+      else if (field === 'language') S.bulkFiles[idx].language = langCode(el.value);
       else if (field === 'num_speakers') S.bulkFiles[idx].num_speakers = el.value ? parseInt(el.value) : null;
       else if (field === 'diarize') {
         S.bulkFiles[idx].diarize = el.checked;
@@ -3503,10 +3523,6 @@ function renderBankRows(preservedOpenIds) {
 
 /* ══════════════════ master job queue ══════════════════ */
 let queuePollTimer = null;
-
-// Batch state for Queue page grouping and Tape Library filtering
-S.batchSnapshots = {};       // {batch_id: {active: N, failed: N}} for transition detection
-S.batchFilter = '';          // current batch filter on Tape Library ('' = all, 'with-batch', 'no-batch', or batch_id)
 
 function jobStatusView(j) {
   const total = j.progress && j.progress.total ? j.progress.total : 0;
@@ -3902,6 +3918,8 @@ async function loadTranscriptDetail(id, opts = {}) {
   if (gen !== detailLoadGen) return; // stale response, a newer load is in flight
   detailData = fetched;
   if (prevId !== null && prevId !== detailData.id) resetSegAudio();
+  // Ticked lines are indices into the previous transcript's segments (#484).
+  if (prevId !== detailData.id) { selectMode = false; selectedSegments.clear(); }
   if (S._searchJumpQuery) {
     S.query = S._searchJumpQuery;
     S._searchJumpQuery = null;

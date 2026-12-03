@@ -224,6 +224,16 @@ def _valid_setting(key: str, value) -> bool:
     return isinstance(value, type(default))
 
 
+# Before issue #482 the page sent the first two letters of the language name.
+# Saved bulk defaults, old transcripts (re-transcribe reuses their language)
+# and a cached bundle can still carry these, so they are mapped on the way in.
+_LEGACY_LANGUAGE_CODES = {"sp": "es", "ge": "de", "ch": "zh"}
+
+
+def normalize_language(code):
+    return _LEGACY_LANGUAGE_CODES.get(code, code)
+
+
 def get_user_settings(db, user_id: int) -> dict:
     """Return this user's settings merged over the defaults — any key the
     user hasn't set yet falls back to DEFAULT_SETTINGS rather than being
@@ -233,7 +243,11 @@ def get_user_settings(db, user_id: int) -> dict:
     stored = (user.settings or {}) if user else {}
     stored = {k: v for k, v in stored.items()
               if k not in DEFAULT_SETTINGS or _valid_setting(k, v)}
-    return {**DEFAULT_SETTINGS, **stored}
+    merged = {**DEFAULT_SETTINGS, **stored}
+    bulk = merged.get("bulk_defaults")
+    if isinstance(bulk, dict) and bulk.get("language") in _LEGACY_LANGUAGE_CODES:
+        merged["bulk_defaults"] = {**bulk, "language": normalize_language(bulk["language"])}
+    return merged
 
 
 def update_user_settings(db, user_id: int, updates: dict) -> dict:
