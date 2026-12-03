@@ -33,7 +33,7 @@ def _contributing_rows(db, user_id: int, provider: str, window_seconds: int):
     `(transcript_rows, job_rows)`.
 
     Both callers below need the same two queries and differ only in what they
-    reduce off the rows (a duration sum vs the oldest updated_at), so the
+    reduce off the rows (a duration sum vs the oldest timestamp), so the
     filters live here once — the status sets and the window boundary are the
     part that must not drift between them. See compute_audio_seconds_used's
     docstring for why the two status filters are strict complements.
@@ -49,7 +49,12 @@ def _contributing_rows(db, user_id: int, provider: str, window_seconds: int):
             Transcript.user_id == user_id,
             Transcript.provider == provider,
             Transcript.status.in_(["completed", "partial"]),
-            Transcript.updated_at >= cutoff,
+            # created_at, not updated_at: any later edit (rename a speaker,
+            # "Clear finished") bumps updated_at and would count the audio again.
+            # shortcut: a chunked upload that finishes over an hour after upload
+            # leaves the hourly window at finalize, upgrade to a sent-at column
+            # if that undercount ever trips a provider limit.
+            Transcript.created_at >= cutoff,
         )
         .all()
     )
@@ -77,7 +82,7 @@ def compute_audio_seconds_used(db, user_id: int, provider: str, window_seconds: 
     to "pending" and the app always sets it, but the column isn't
     DB-enforced NOT NULL, so a NULL status would fall outside both the
     IN and NOT IN filters at the SQL level):
-      - completed/partial Transcripts (duration_seconds, updated_at) —
+      - completed/partial Transcripts (duration_seconds, created_at) —
         counts exactly when Transcript.status IN (completed, partial).
       - TranscriptionJobs (end_time - start_time, updated_at) for jobs
         already dispatched (running or completed) whose PARENT Transcript
@@ -115,12 +120,14 @@ def has_budget(db, user_id: int, provider: str, additional_seconds: float) -> bo
 
 
 def _oldest_contributing_timestamp(db, user_id: int, provider: str, window_seconds: int):
-    """Return the earliest updated_at among the rows compute_audio_seconds_used
-    would count for this user+provider within the trailing window_seconds —
+    """Return the earliest window timestamp among the rows
+    compute_audio_seconds_used would count for this user+provider within the
+    trailing window_seconds (created_at for transcripts, updated_at for jobs,
+    the same columns _contributing_rows filters on) —
     i.e. the row whose usage will be the next to age out. Returns None if
     nothing is currently contributing (budget isn't actually constrained)."""
     transcript_rows, job_rows = _contributing_rows(db, user_id, provider, window_seconds)
-    all_times = [r.updated_at for r in transcript_rows] + [j.updated_at for j in job_rows]
+    all_times = [r.created_at for r in transcript_rows] + [j.updated_at for j in job_rows]
     return min(all_times) if all_times else None
 
 

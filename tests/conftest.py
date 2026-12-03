@@ -35,7 +35,7 @@ def pytest_configure(config):
 
 # ── Prevent tests from touching the production data directory ──────────────
 # Set WHISPERDECK_DATA_DIR *before* importing app.py so that DATA_DIR,
-# UPLOAD_DIR, TRANSCRIPT_DIR, VOICES_DIR, DB_PATH are all rooted in a
+# UPLOAD_DIR, VOICES_DIR, DB_PATH are all rooted in a
 # pytest-managed temp directory that is cleaned up after the session.
 # Without this, test uploads and transcript files accumulate in data/ and the
 # test database can silently replace the production one.
