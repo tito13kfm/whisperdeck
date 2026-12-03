@@ -1073,7 +1073,10 @@ async def get_settings(db: Session = Depends(get_db), current_user: User = Depen
 
 @app.put("/api/settings")
 async def put_settings(data: dict = Body(...), db: Session = Depends(get_db), current_user: User = Depends(get_current_user)):
-    return update_user_settings(db, current_user.id, data)
+    try:
+        return update_user_settings(db, current_user.id, data)
+    except ValueError as e:
+        raise HTTPException(status_code=400, detail=str(e))
 
 
 @app.post("/api/settings/device-token")
@@ -4469,9 +4472,13 @@ async def assistant_request(
 
     require_provider_key(db, current_user.id, provider)
 
-    job = enqueue_llm_job(db, current_user.id, None, "assistant", provider, model)
-    job.result_json = {"user_request": request}
-    db.commit()
+    try:
+        # The request rides in the insert commit, so the worker can never
+        # claim the job before its input exists (issue #477).
+        job = enqueue_llm_job(db, current_user.id, None, "assistant", provider, model,
+                              result_json={"user_request": request})
+    except ValueError:
+        raise HTTPException(status_code=409, detail="An assistant request is already running. Wait for it to finish.")
     return {"job": serialize_llm_job(job)}
 
 
@@ -4525,7 +4532,8 @@ async def enroll_voice(
 ):
     """Enroll a new speaker from an audio sample."""
     file_ext = os.path.splitext(file.filename or "voice.wav")[1] or ".wav"
-    safe_name = f"enroll_{name}_{utcnow_naive().strftime('%Y%m%d_%H%M%S')}{file_ext}"
+    # The speaker name is user input and must stay out of the path (issue #475).
+    safe_name = f"enroll_{secrets.token_hex(8)}{file_ext}"
     save_path = VOICES_DIR / safe_name
 
     with open(save_path, "wb") as f:

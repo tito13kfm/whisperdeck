@@ -79,7 +79,11 @@ async def cleanup_audio(
     failed = []
 
     if loudnorm_enabled:
-        target = user_settings.get("cleanup_loudnorm_target", -23.0)
+        # float() keeps anything but a number out of the filter string (#476).
+        try:
+            target = float(user_settings.get("cleanup_loudnorm_target", -23.0))
+        except (TypeError, ValueError):
+            target = -23.0
         filter_parts.append(f"loudnorm=I={target}:TP=-1.5:LRA=11:linear=true")
         applied.append("loudnorm")
 
