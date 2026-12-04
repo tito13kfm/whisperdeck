@@ -11,6 +11,7 @@ NOTE: loads ~980MB into RAM and uses the process-wide local_provider_lock
 (serializes all local inference). On low-RAM machines (<8GB) or for very
 long recordings, consider the smaller base (58M, ~10% WER) model instead.
 """
+import threading
 import time
 import asyncio
 
@@ -24,6 +25,9 @@ from .base import BaseProvider, TranscriptionResult, ProviderError
 # one transcribe() call is ever in flight across ALL local-provider chunk
 # jobs, across every transcript, at a time.
 _TRANSCRIBER_CACHE: dict = {}
+# Loads run in worker threads (issue #487); without this two cache misses
+# would load, or download, the same model twice.
+_LOAD_LOCK = threading.Lock()
 
 
 class MoonshineProvider(BaseProvider):
@@ -70,14 +74,15 @@ class MoonshineProvider(BaseProvider):
 
         try:
             model_arch = string_to_model_arch(self.model_name)
-            model_path, resolved_arch = get_model_for_language(
-                wanted_language="en", wanted_model_arch=model_arch
-            )
-            self._resolved_model_name = model_arch_to_string(resolved_arch)
-            cached = _TRANSCRIBER_CACHE.get(self._resolved_model_name)
-            if cached is None:
-                cached = Transcriber(model_path, model_arch=resolved_arch)
-                _TRANSCRIBER_CACHE[self._resolved_model_name] = cached
+            with _LOAD_LOCK:
+                model_path, resolved_arch = get_model_for_language(
+                    wanted_language="en", wanted_model_arch=model_arch
+                )
+                self._resolved_model_name = model_arch_to_string(resolved_arch)
+                cached = _TRANSCRIBER_CACHE.get(self._resolved_model_name)
+                if cached is None:
+                    cached = Transcriber(model_path, model_arch=resolved_arch)
+                    _TRANSCRIBER_CACHE[self._resolved_model_name] = cached
             self._transcriber = cached
         except ProviderError:
             raise
@@ -90,7 +95,8 @@ class MoonshineProvider(BaseProvider):
         start_time = time.time()
 
         try:
-            transcriber = self._get_transcriber()
+            # In a thread: the first load can download the model.
+            transcriber = await asyncio.to_thread(self._get_transcriber)
         except ProviderError:
             raise
         except Exception as e:
@@ -104,18 +110,17 @@ class MoonshineProvider(BaseProvider):
             # pattern used for the pyannote torchcodec bypass in
             # services/diarization.py. The Moonshine C API resamples to its
             # internal 16kHz itself, so the native sample rate is fine here.
-            data, sample_rate = sf.read(audio_path, dtype="float32", always_2d=True)
-            mono = data.mean(axis=1) if data.shape[1] > 1 else data[:, 0]
-            audio_data = mono.tolist()
-
-            loop = asyncio.get_event_loop()
-
+            # The decode runs in the thread too: a long file takes seconds.
             def _run():
-                return transcriber.transcribe_without_streaming(
+                data, sample_rate = sf.read(audio_path, dtype="float32", always_2d=True)
+                mono = data.mean(axis=1) if data.shape[1] > 1 else data[:, 0]
+                audio_data = mono.tolist()
+                result = transcriber.transcribe_without_streaming(
                     audio_data, sample_rate=sample_rate
                 )
+                return result, (len(audio_data) / sample_rate if sample_rate else 0.0)
 
-            transcript = await loop.run_in_executor(None, _run)
+            transcript, duration_seconds = await asyncio.to_thread(_run)
 
             raw_segments = [
                 {
@@ -129,8 +134,6 @@ class MoonshineProvider(BaseProvider):
             ]
 
             full_text = " ".join(s["text"] for s in raw_segments)
-            duration_seconds = len(audio_data) / sample_rate if sample_rate else 0.0
-
             return TranscriptionResult(
                 segments=self._build_segments(raw_segments),
                 full_text=full_text,

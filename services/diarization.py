@@ -198,7 +198,7 @@ class DiarizationService:
         For real accuracy, install pyannote.audio.
         """
         if not segments:
-            segments = self._pseudo_segments_from_silence(audio_path)
+            segments = await asyncio.to_thread(self._pseudo_segments_from_silence, audio_path)
             if not segments:
                 return DiarizationResult(
                     segments=[], speaker_count=0, method="heuristic"
@@ -501,30 +501,34 @@ class DiarizationService:
         import numpy as np
         import soundfile as sf
 
-        data, sample_rate = sf.read(stereo_path, dtype="float32", always_2d=True)
-        if data.shape[1] < 2:
-            raise ValueError(f"{stereo_path} has fewer than 2 channels — cannot channel-split")
-        mic, system = data[:, 0], data[:, 1]
-        # Dual-mono defense: a mono source upmixed somewhere along the chain
-        # yields two identical channels. The bleed filter's mic-dominance
-        # test can never pass on those (rms_mic == rms_sys), so we'd silently
-        # emit zero "You" segments while still shrinking pyannote's expected
-        # count. Raising instead lets diarize_and_merge fall back to the
-        # ordinary mixed-audio path.
-        if np.array_equal(mic, system):
-            raise ValueError(
-                f"{stereo_path} channels are identical (dual-mono) — no channel separation to exploit"
+        def _scan():
+            data, sample_rate = sf.read(stereo_path, dtype="float32", always_2d=True)
+            if data.shape[1] < 2:
+                raise ValueError(f"{stereo_path} has fewer than 2 channels — cannot channel-split")
+            mic, system = data[:, 0], data[:, 1]
+            # Dual-mono defense: a mono source upmixed somewhere along the chain
+            # yields two identical channels. The bleed filter's mic-dominance
+            # test can never pass on those (rms_mic == rms_sys), so we'd silently
+            # emit zero "You" segments while still shrinking pyannote's expected
+            # count. Raising instead lets diarize_and_merge fall back to the
+            # ordinary mixed-audio path.
+            if np.array_equal(mic, system):
+                raise ValueError(
+                    f"{stereo_path} channels are identical (dual-mono) — no channel separation to exploit"
+                )
+            mic_intervals = self._drop_bleed(
+                self._active_intervals(mic, sample_rate), mic, system, sample_rate
             )
+            return mic_intervals, self._active_intervals(system, sample_rate), system, sample_rate
 
-        mic_intervals = self._drop_bleed(
-            self._active_intervals(mic, sample_rate), mic, system, sample_rate
-        )
+        # The decode and both channel scans read the whole recording, so they
+        # run in a thread (issue #487).
+        mic_intervals, system_intervals, system, sample_rate = await asyncio.to_thread(_scan)
         segments = [
             DiarizationSegment(start=s, end=e, speaker="You") for s, e in mic_intervals
         ]
 
         remote_count = (num_speakers - 1) if num_speakers else None
-        system_intervals = self._active_intervals(system, sample_rate)
         # The remote channel runs through pyannote only when there is work
         # for it (remote speakers expected, system channel not silent). In
         # production the pyannote_available leg never gates anything —

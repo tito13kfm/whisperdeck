@@ -5,6 +5,8 @@ Automatically downloads the model from HuggingFace on first use.
 
 Default model: tiny (~75 MB, very fast on CPU, great for quick dictation).
 """
+import asyncio
+import threading
 import time
 import os
 from typing import Optional
@@ -13,6 +15,9 @@ from .base import BaseProvider, TranscriptionResult, ProviderError
 
 # See _get_model — avoids reloading WhisperModel for every chunk job.
 _MODEL_CACHE: dict = {}
+# Loads run in worker threads (issue #487); without this two cache misses
+# would load, or download, the same model twice.
+_MODEL_LOCK = threading.Lock()
 
 
 class BuiltinProvider(BaseProvider):
@@ -88,17 +93,18 @@ class BuiltinProvider(BaseProvider):
         # local_provider_lock (an asyncio.Semaphore(1)) keeps the shared
         # instance uncontended across every transcript, not just this one.
         cache_key = (self.model_name, device, compute)
-        cached = _MODEL_CACHE.get(cache_key)
-        if cached is None:
-            cached = WhisperModel(
-                self.model_name,
-                device=device,
-                compute_type=compute,
-                download_root=self.cache_dir,
-                cpu_threads=os.cpu_count() or 4,
-                num_workers=2,
-            )
-            _MODEL_CACHE[cache_key] = cached
+        with _MODEL_LOCK:
+            cached = _MODEL_CACHE.get(cache_key)
+            if cached is None:
+                cached = WhisperModel(
+                    self.model_name,
+                    device=device,
+                    compute_type=compute,
+                    download_root=self.cache_dir,
+                    cpu_threads=os.cpu_count() or 4,
+                    num_workers=2,
+                )
+                _MODEL_CACHE[cache_key] = cached
         self._model = cached
         return self._model
 
@@ -124,7 +130,8 @@ class BuiltinProvider(BaseProvider):
         start_time = time.time()
 
         try:
-            model = self._get_model()
+            # In a thread: the first load can download the model.
+            model = await asyncio.to_thread(self._get_model)
         except ProviderError:
             raise
         except Exception as e:
@@ -132,7 +139,6 @@ class BuiltinProvider(BaseProvider):
 
         try:
             # Run transcription (blocking — run in thread pool)
-            import asyncio
             loop = asyncio.get_event_loop()
 
             def _run():
