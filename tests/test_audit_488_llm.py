@@ -63,3 +63,29 @@ def test_loop_starts_new_work_while_an_earlier_job_is_still_running(db_session):
             assert not llm_jobs._job_tasks  # shutdown stops the job with the loop
 
     asyncio.run(main())
+
+
+def test_loop_runs_a_real_job_to_its_end(db_session):
+    """No fake here: the real run_llm_job, started by the loop. With no API
+    key saved the job ends quickly as failed, which is enough to show the
+    loop's task ran it to a finish."""
+    from database import LlmJob
+    job_id = _assistant_job(db_session, "keyless")
+
+    async def main():
+        loop_task = asyncio.create_task(
+            llm_worker_loop(lambda: _NoCloseSession(db_session), None, interval_seconds=0.01))
+
+        def finished():
+            db_session.expire_all()
+            return db_session.query(LlmJob).filter(LlmJob.id == job_id).one().status == "failed"
+
+        await _until(finished)
+        loop_task.cancel()
+        with suppress(asyncio.CancelledError):
+            await loop_task
+
+    asyncio.run(main())
+    job = db_session.query(LlmJob).filter(LlmJob.id == job_id).one()
+    assert "API key" in (job.error or "")
+    assert job.attempts == 1
