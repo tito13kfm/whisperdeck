@@ -50,6 +50,7 @@ from services.queue import (
     create_chunk_jobs, retry_failed_chunks, queue_worker_loop, compute_queue_status,
     cancel_transcript_jobs, resume_cancelled_chunks, reset_stuck_transcription_jobs,
     dismiss_transcript_queue_entry, clear_finished_transcript_queue_entries, get_rate_limit_gauge,
+    transcript_refs_by_realpath, job_path_reals,
 )
 from services.hotwords import list_hotwords, add_hotword, delete_hotword
 from services.correction import extract_hotwords_from_doc
@@ -1721,9 +1722,9 @@ async def transcribe_audio(
     safe_name = f"{utcnow_naive().strftime('%Y%m%d_%H%M%S')}_{secrets.token_hex(8)}{file_ext}"
     save_path = UPLOAD_DIR / safe_name
 
+    # Streamed in a thread: a 2 GB video must not sit in RAM or block the loop.
     with open(save_path, "wb") as f:
-        content = await file.read()
-        f.write(content)
+        await asyncio.to_thread(shutil.copyfileobj, file.file, f)
 
     context_extraction_error = None
     if context_doc and context_doc.strip():
@@ -1756,6 +1757,9 @@ async def transcribe_audio(
         capture_source=capture_source,
         context_extraction_error=context_extraction_error,
     )
+
+
+BULK_LOCAL_MAX_BYTES = 500 * 1024 * 1024
 
 
 @app.post("/api/bulk-transcribe")
@@ -1821,12 +1825,8 @@ async def bulk_transcribe(
 
     # Reject local providers with combined file size > 500 MB
     if provider in LOCAL_PROVIDERS:
-        total_bytes = 0
-        for f in files:
-            content = await f.read()
-            total_bytes += len(content)
-            await f.seek(0)  # rewind for later use
-        if total_bytes > 500 * 1024 * 1024:
+        total_bytes = sum(f.size or 0 for f in files)
+        if total_bytes > BULK_LOCAL_MAX_BYTES:
             raise HTTPException(
                 status_code=400,
                 detail=f"Combined file size ({total_bytes / (1024*1024):.0f} MB) exceeds 500 MB limit for local provider '{provider}'",
@@ -1863,9 +1863,8 @@ async def bulk_transcribe(
         file_ext = os.path.splitext(f.filename or "audio.mp3")[1] or ".mp3"
         safe_name = f"{utcnow_naive().strftime('%Y%m%d_%H%M%S')}_{secrets.token_hex(8)}{file_ext}"
         save_path = UPLOAD_DIR / safe_name
-        content = await f.read()
         with open(save_path, "wb") as fh:
-            fh.write(content)
+            await asyncio.to_thread(shutil.copyfileobj, f.file, fh)
 
         try:
             result = await _run_transcription_pipeline(
@@ -2123,40 +2122,10 @@ _LIVE_JOB_STATUSES = ("pending", "running", "failed", "cancelled")
 
 
 def _live_job_paths(db: Session) -> set:
-    rows = (
-        db.query(TranscriptionJob.audio_path)
-        .filter(TranscriptionJob.status.in_(_LIVE_JOB_STATUSES))
-        .all()
-    )
-    return {os.path.realpath(audio_path) for (audio_path,) in rows if audio_path}
+    return job_path_reals(db, TranscriptionJob.status.in_(_LIVE_JOB_STATUSES))
 
 
-def _transcript_refs_by_realpath(db: Session) -> dict:
-    """Map realpath -> [(transcript, field)] over every user's transcripts.
-    Reference checks compare resolved paths, not raw strings — a textual
-    variant of the same file (redundant separators, '.' or '..' segments)
-    stored in the DB would slip past a string-equality check and let the
-    file be deleted out from under the transcript that references it.
-
-    Filtered at the query level to rows that actually hold a path — a
-    transcript with all three columns NULL can never match a realpath lookup,
-    so excluding it up front (rather than after loading the full row)
-    keeps the table scan cheap as it grows. Full Transcript ORM objects
-    are still returned (not a column projection): delete_files mutates
-    and commits these same instances after removing a file."""
-    refs = {}
-    rows = db.query(Transcript).filter(
-        or_(Transcript.audio_path.isnot(None), Transcript.video_path.isnot(None), Transcript.stereo_audio_path.isnot(None))
-    ).all()
-    for t in rows:
-        for field in ("audio_path", "video_path", "stereo_audio_path"):
-            p = getattr(t, field)
-            if p:
-                refs.setdefault(os.path.realpath(p), []).append((t, field))
-    return refs
-
-
-def _transcript_pipeline_can_resume(db: Session, t: Transcript) -> bool:
+def _transcript_pipeline_can_resume(db: Session, t) -> bool:
     """True if this transcript can (re-)enter the transcription pipeline —
     still processing, or holding any retryable/resumable chunk job. Its
     audio_path (the pre-chunk source file) is read again at finalize for
@@ -2177,7 +2146,7 @@ async def delete_transcript(transcript_id: int, db: Session = Depends(get_db), c
     ).first()
     if not t:
         raise HTTPException(status_code=404, detail="Transcript not found")
-    refs = _transcript_refs_by_realpath(db)
+    refs = transcript_refs_by_realpath(db)
     for path in (t.audio_path, t.video_path, t.stereo_audio_path):
         if path and os.path.exists(path):
             # Retranscribe carries video_path/audio_path/stereo_audio_path forward verbatim, so
@@ -2196,25 +2165,7 @@ async def delete_transcript(transcript_id: int, db: Session = Depends(get_db), c
     # The cascade deletes the rows but not the files — clean them here.
     chunk_jobs = db.query(TranscriptionJob).filter(TranscriptionJob.transcript_id == t.id).all()
     if chunk_jobs:
-        other_job_reals = set()
-        for j in db.query(TranscriptionJob).filter(TranscriptionJob.transcript_id != t.id, TranscriptionJob.audio_path.isnot(None)).all():
-            try:
-                other_job_reals.add(os.path.realpath(j.audio_path))
-            except (OSError, ValueError):
-                continue
-        other_transcript_reals = set()
-        for other in db.query(Transcript).filter(
-            Transcript.id != t.id,
-            ((Transcript.audio_path.isnot(None)) | (Transcript.video_path.isnot(None)) | (Transcript.stereo_audio_path.isnot(None))),
-        ).all():
-            for field in ("audio_path", "video_path", "stereo_audio_path"):
-                path = getattr(other, field)
-                if not path:
-                    continue
-                try:
-                    other_transcript_reals.add(os.path.realpath(path))
-                except (OSError, ValueError):
-                    continue
+        other_job_reals = job_path_reals(db, TranscriptionJob.transcript_id != t.id)
         for job in chunk_jobs:
             if not job.audio_path or not os.path.exists(job.audio_path):
                 continue
@@ -2222,7 +2173,7 @@ async def delete_transcript(transcript_id: int, db: Session = Depends(get_db), c
                 real = os.path.realpath(job.audio_path)
             except (OSError, ValueError):
                 continue
-            if real in other_job_reals or real in other_transcript_reals:
+            if real in other_job_reals or any(other.id != t.id for other, _ in refs.get(real, [])):
                 continue
             try:
                 os.remove(job.audio_path)
@@ -2259,7 +2210,7 @@ def _resolve_upload_name(name: str) -> Optional[str]:
 @app.get("/api/files")
 async def list_files(db: Session = Depends(get_db), current_user: User = Depends(get_current_user)):
     live_job_paths = _live_job_paths(db)
-    refs = _transcript_refs_by_realpath(db)
+    refs = transcript_refs_by_realpath(db)
 
     linked, orphaned = [], []
     total_linked, total_orphaned = 0, 0
@@ -2325,7 +2276,7 @@ async def delete_files(data: dict = Body(...), db: Session = Depends(get_db), cu
         resolved.append((raw_name, real))
 
     live_job_paths = _live_job_paths(db)
-    refs = _transcript_refs_by_realpath(db)
+    refs = transcript_refs_by_realpath(db)
     deleted, skipped = [], []
     freed_bytes = 0
     for raw_name, real in resolved:
@@ -2367,9 +2318,10 @@ async def delete_files(data: dict = Body(...), db: Session = Depends(get_db), cu
         # entries all belong to one transcript here — null every field of
         # its that pointed at this file (audio_path, video_path, and
         # stereo_audio_path can in principle all reference the same path).
-        for t, field in entries:
-            setattr(t, field, None)
         if entries:
+            # entries are column rows, not ORM objects, so update by id.
+            db.query(Transcript).filter(Transcript.id == entries[0][0].id).update(
+                {field: None for _, field in entries}, synchronize_session="fetch")
             db.commit()
         deleted.append(raw_name)
         freed_bytes += size
