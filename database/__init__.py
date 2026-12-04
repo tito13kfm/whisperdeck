@@ -131,7 +131,7 @@ class LlmJob(Base):
     transcript_id = Column(Integer, ForeignKey("transcripts.id", ondelete="CASCADE"), nullable=True)
     kind = Column(String(32), nullable=False)  # correction | summary | assistant | ...
     status = Column(String(32), default="pending")  # pending, running, completed, failed, cancelled
-    attempts = Column(Integer, default=0)  # incremented at claim time in llm_worker_tick — powers auto-retry backoff
+    attempts = Column(Integer, default=0)  # incremented at claim time in _claim_llm_jobs — powers auto-retry backoff
     progress_done = Column(Integer, default=0)
     progress_total = Column(Integer, default=0)
     provider = Column(String(64), default="")
