@@ -1326,7 +1326,10 @@ async def run_assistant_job(db, job: LlmJob, api_key: str, provider_name: str, m
     _finish(db, job, "completed" if result.get("ok") else "failed", result.get("error"))
 
 
-async def llm_worker_tick(SessionLocal, transcription_service, diarization_service=None) -> None:
+def _claim_llm_jobs(SessionLocal) -> list:
+    """Retry what is due, then claim pending jobs up to the free slots. Returns
+    the ids now marked 'running'. The caps count 'running' rows, so jobs still
+    going from an earlier pass keep their slots."""
     db = SessionLocal()
     try:
         eligible_failed = (
@@ -1370,7 +1373,7 @@ async def llm_worker_tick(SessionLocal, transcription_service, diarization_servi
                 .all()
             )
         if not claimed:
-            return
+            return []
         # Compare-and-set per row, and only run what we actually claimed. A
         # cancel landing between the pending query above and this write used to
         # be overwritten, which ran a job the user had already cancelled — the
@@ -1382,19 +1385,50 @@ async def llm_worker_tick(SessionLocal, transcription_service, diarization_servi
                            attempts=func.coalesce(LlmJob.attempts, 0) + 1)
         ]
         db.commit()  # claim lands before any await — same invariant as the chunk queue
-        if not job_ids:
-            return
+        return job_ids
     finally:
         db.close()
 
+
+async def llm_worker_tick(SessionLocal, transcription_service, diarization_service=None) -> None:
+    """One pass that waits for the jobs it claimed. The worker loop does not
+    wait (see llm_worker_loop); this form is for callers that need the pass
+    finished when it returns."""
+    job_ids = _claim_llm_jobs(SessionLocal)
     await asyncio.gather(*(run_llm_job(SessionLocal, jid, transcription_service, diarization_service) for jid in job_ids))
 
 
+# Jobs started by the loop. asyncio keeps only a weak reference to a task, so
+# without this set a running job could be garbage-collected mid-flight.
+_job_tasks: set = set()
+
+
+def _job_task_done(task) -> None:
+    _job_tasks.discard(task)
+    if not task.cancelled() and task.exception() is not None:
+        print(f"[llm-jobs] job task failed: {task.exception()}")
+
+
 async def llm_worker_loop(SessionLocal, transcription_service, diarization_service=None, interval_seconds: float = 3.0) -> None:
-    """Runs forever (until cancelled) — started from app.py's lifespan."""
-    while True:
-        try:
-            await llm_worker_tick(SessionLocal, transcription_service, diarization_service)
-        except Exception as e:
-            print(f"[llm-jobs] worker tick failed: {e}")
-        await asyncio.sleep(interval_seconds)
+    """Runs forever (until cancelled) — started from app.py's lifespan.
+
+    Each claimed job runs as its own task and the loop goes straight back to
+    looking for work (issue #488). Waiting for the batch meant one long
+    re-diarize or voice match held every new summary or correction until it
+    ended, even with slots free."""
+    try:
+        while True:
+            try:
+                for jid in _claim_llm_jobs(SessionLocal):
+                    task = asyncio.create_task(
+                        run_llm_job(SessionLocal, jid, transcription_service, diarization_service))
+                    _job_tasks.add(task)
+                    task.add_done_callback(_job_task_done)
+            except Exception as e:
+                print(f"[llm-jobs] worker tick failed: {e}")
+            await asyncio.sleep(interval_seconds)
+    finally:
+        # Shutdown: stop the jobs with the loop, as cancelling the old
+        # gather did. Rows left 'running' are reset on the next start.
+        for task in list(_job_tasks):
+            task.cancel()
