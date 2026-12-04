@@ -81,7 +81,7 @@ def serialize_llm_job(job: LlmJob, include_result: bool = False) -> dict:
             # never ran (a precondition failure, e.g. "no API key saved") has
             # attempts=0 and the resurrection sweep's own query requires
             # attempts >= 1, so it's never retried despite this kind being
-            # in AUTO_RETRY_KINDS. See llm_worker_tick's eligible_failed query.
+            # in AUTO_RETRY_KINDS. See _claim_llm_jobs' eligible_failed query.
             and 1 <= (job.attempts or 0) < MAX_ATTEMPTS
         ),
         "created_at": job.created_at.isoformat() if job.created_at else None,
@@ -158,7 +158,7 @@ def enqueue_llm_job(db, user_id: int, transcript_id: int | None, kind: str,
 def reset_stuck_llm_jobs(db) -> int:
     """Startup reconciliation: an LlmJob left 'running' means the process
     died mid-job. attempts was already incremented before the crashed
-    await (see the claim loop in llm_worker_tick), so land it on 'failed'
+    await (see the claim loop in _claim_llm_jobs), so land it on 'failed'
     and let the normal sweep + _retry_eligible backoff resurrect it (for
     AUTO_RETRY_KINDS) — never straight back to 'pending'. Mirrors
     reset_stuck_transcription_jobs' identical reasoning for TranscriptionJob."""
