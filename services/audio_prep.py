@@ -567,14 +567,15 @@ async def chunk_audio(
     if not ffmpeg_available():
         raise AudioPrepError("ffmpeg is not installed or not on PATH. See INSTALL.md.")
 
-    total_duration = get_audio_duration(audio_path)
+    total_duration = await asyncio.to_thread(get_audio_duration, audio_path)
     total_bytes = os.path.getsize(audio_path)
     bytes_per_second = total_bytes / total_duration if total_duration else 0
     if bytes_per_second <= 0:
         raise AudioPrepError("Could not determine audio bitrate for chunking")
 
     target_duration = target_chunk_bytes / bytes_per_second
-    silence_midpoints = detect_silence_midpoints(audio_path)
+    # ffmpeg scans the whole file here, so keep it off the event loop.
+    silence_midpoints = await asyncio.to_thread(detect_silence_midpoints, audio_path)
 
     # Build cut points: walk forward in target_duration steps, snapping each
     # to the nearest silence midpoint within 20% of the target if one exists.
@@ -624,7 +625,7 @@ async def chunk_audio(
     chunks = await asyncio.to_thread(_run_all)
     filtered = []
     for c in chunks:
-        if is_silent_audio(c["path"]):
+        if await asyncio.to_thread(is_silent_audio, c["path"]):
             try:
                 os.remove(c["path"])
             except OSError:

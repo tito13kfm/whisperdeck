@@ -2804,9 +2804,9 @@ async def enroll_speaker_from_transcript(
         permanent_path = VOICES_DIR / f"clip_{profile.id}_{utcnow_naive().strftime('%Y%m%d_%H%M%S%f')}.wav"
         shutil.copyfile(sample_path, permanent_path)
         user_settings = get_user_settings(db, current_user.id)
-        clip = voice_id_service.add_clip(db, profile.id, current_user.id, str(permanent_path),
-                                          source_transcript_id=t.id,
-                                          hf_token=user_settings.get("hf_token"))
+        clip = await asyncio.to_thread(
+            voice_id_service.add_clip, db, profile.id, current_user.id, str(permanent_path),
+            source_transcript_id=t.id, hf_token=user_settings.get("hf_token"))
         db.refresh(profile)
         return {
             "id": profile.id,
@@ -4550,8 +4550,11 @@ async def enroll_voice(
 
     try:
         user_settings = get_user_settings(db, current_user.id)
-        profile = voice_id_service.enroll(db, current_user.id, name=name, audio_path=str(save_path),
-                                           notes=notes, hf_token=user_settings.get("hf_token"))
+        # Whole call in one thread (issue #487): it loads a model and reads
+        # audio, and its error detail is kept per thread.
+        profile = await asyncio.to_thread(
+            voice_id_service.enroll, db, current_user.id, name=name, audio_path=str(save_path),
+            notes=notes, hf_token=user_settings.get("hf_token"))
         return {
             "id": profile.id,
             "name": profile.name,
@@ -4594,9 +4597,9 @@ async def identify_speaker(
 
     try:
         user_settings = get_user_settings(db, current_user.id)
-        outcome = voice_id_service.identify_detailed(db, current_user.id, str(save_path),
-                                                     threshold=threshold,
-                                                     hf_token=user_settings.get("hf_token"))
+        outcome = await asyncio.to_thread(
+            voice_id_service.identify_detailed, db, current_user.id, str(save_path),
+            threshold=threshold, hf_token=user_settings.get("hf_token"))
         return {
             "matches": outcome["matches"],
             "total_profiles": len(voice_id_service.list_profiles(db, current_user.id)),
@@ -4643,8 +4646,9 @@ async def add_voice_clip(
 
     try:
         user_settings = get_user_settings(db, current_user.id)
-        clip = voice_id_service.add_clip(db, profile_id, current_user.id, str(save_path),
-                                          hf_token=user_settings.get("hf_token"))
+        clip = await asyncio.to_thread(
+            voice_id_service.add_clip, db, profile_id, current_user.id, str(save_path),
+            hf_token=user_settings.get("hf_token"))
         return {"id": clip.id, "voice_profile_id": clip.voice_profile_id,
                 "created_at": clip.created_at.isoformat() if clip.created_at else None,
                 "warning": voice_id_service.degraded_model_warning(clip.embedding_model)}
