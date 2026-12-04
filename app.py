@@ -25,7 +25,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from starlette.middleware.sessions import SessionMiddleware
 from starlette.middleware.base import BaseHTTPMiddleware
 from starlette.middleware.gzip import GZipMiddleware
-from sqlalchemy import or_, func, case, text
+from sqlalchemy import func, case, text
 from sqlalchemy.exc import IntegrityError, OperationalError
 from sqlalchemy.orm import Session
 
@@ -2808,8 +2808,7 @@ async def diarize_audio(
     save_path = UPLOAD_DIR / safe_name
 
     with open(save_path, "wb") as f:
-        content = await file.read()
-        f.write(content)
+        await asyncio.to_thread(shutil.copyfileobj, file.file, f)
 
     try:
         # Standalone diarization has no transcript, so a kind guard is not

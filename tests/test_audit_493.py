@@ -50,3 +50,17 @@ def test_bulk_local_size_limit_still_applies(client, monkeypatch):
         )
     assert r.status_code == 400, r.text
     pipeline.assert_not_awaited()
+
+
+def test_standalone_diarize_upload_lands_on_disk_intact(client):
+    from types import SimpleNamespace
+    saved = []
+
+    async def fake_eligibility(path, **kwargs):
+        saved.append(open(path, "rb").read())
+        return SimpleNamespace(eligible=False, reason="stop here")
+
+    with patch("app.evaluate_diarization_eligibility_async", fake_eligibility):
+        r = client.post("/api/diarize", files={"file": ("a.wav", io.BytesIO(_PAYLOAD), "audio/wav")})
+    assert r.status_code == 400, r.text
+    assert saved == [_PAYLOAD]
