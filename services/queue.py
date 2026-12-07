@@ -484,6 +484,8 @@ def _retry_eligible(job) -> bool:
 # in _process_transcript_jobs) AND with _run_chunk_job/_finalize_if_done
 # calls for OTHER transcripts in the same tick (the outer asyncio.gather
 # in queue_worker_tick) — all sharing ONE db session opened once per tick.
+# (queue_worker_loop gives each transcript its own session instead, but
+# sibling chunks of one transcript still share it.)
 # This is only safe because every mutation here is committed BEFORE the
 # one await point (the provider call) — so at every point asyncio could
 # switch to ANY sibling coroutine, same transcript or a different one,
@@ -527,12 +529,32 @@ async def _run_chunk_job(db, job, provider_config: dict, provider_name: str, lan
         hallu_logprob_cutoff = settings.get("cleanup_hallu_logprob_cutoff", -2.0)
         hallu_no_speech_cutoff = settings.get("cleanup_hallu_no_speech_cutoff", 0.6)
 
+    # Wire hotword glossary as keywords for gpt-transcribe (same shape as inline path).
+    _kw_extra: dict = {}
+    if t is not None:
+        try:
+            from services.hotwords import list_hotwords, sanitize_keywords
+            _terms = [h.term for h in list_hotwords(db, t.user_id)] if t.user_id else []
+            _san = sanitize_keywords(_terms)
+            if _san:
+                _kw_extra["keywords"] = _san
+                if language and language != "auto":
+                    _kw_extra.setdefault("languages", [language])
+        except Exception:
+            pass
+
+    audio_path = job.audio_path
+    # End the read transaction so the session holds no pool connection across
+    # the long awaits below (#488: the worker loop keeps one session per
+    # in-flight transcript, and local ones can wait a long time on the lock).
+    db.commit()
+
     try:
         try:
             from services.audio_prep import is_silent_audio
-            _is_silent = bool(job.audio_path and os.path.exists(job.audio_path)
+            _is_silent = bool(audio_path and os.path.exists(audio_path)
                               # Nothing is uncommitted here, so this extra await is safe.
-                              and await asyncio.to_thread(is_silent_audio, job.audio_path))
+                              and await asyncio.to_thread(is_silent_audio, audio_path))
         except (OSError, subprocess.SubprocessError, ValueError, ImportError):
             _is_silent = False
         if _is_silent:
@@ -544,33 +566,20 @@ async def _run_chunk_job(db, job, provider_config: dict, provider_name: str, lan
 
         provider = get_provider(provider_name, provider_config)
         from backends import LOCAL_PROVIDERS
-        # Wire hotword glossary as keywords for gpt-transcribe (same shape as inline path).
-        _kw_extra: dict = {}
-        if t is not None:
-            try:
-                from services.hotwords import list_hotwords, sanitize_keywords
-                _terms = [h.term for h in list_hotwords(db, t.user_id)] if t.user_id else []
-                _san = sanitize_keywords(_terms)
-                if _san:
-                    _kw_extra["keywords"] = _san
-                    if language and language != "auto":
-                        _kw_extra.setdefault("languages", [language])
-            except Exception:
-                pass
         if provider_name in LOCAL_PROVIDERS:
             # Local providers (Moonshine/builtin) share one process-wide model
             # cache (see backends/moonshine.py / backends/builtin.py) whose
             # thread-safety under concurrent calls is unverified. Dispatch is
-            # now concurrent across transcripts (queue_worker_tick), so this
-            # lock — not accidental per-transcript serialization — is what
-            # enforces "at most one local transcribe() in flight" globally.
+            # concurrent across transcripts (queue_worker_loop), so this
+            # lock, not per-transcript serialization, is what enforces
+            # "at most one local transcribe() in flight" globally.
             # Acquired here, AFTER job.status was already committed to
             # "running" above, so a job parked on this lock is never
             # mistaken for "pending" and re-dispatched by a later tick.
             async with local_provider_lock:
-                result = await provider.transcribe(job.audio_path, language=language, temperature=0.0, **{**vad_settings, **_kw_extra})
+                result = await provider.transcribe(audio_path, language=language, temperature=0.0, **{**vad_settings, **_kw_extra})
         else:
-            result = await provider.transcribe(job.audio_path, language=language, temperature=0.0, **{**vad_settings, **_kw_extra})
+            result = await provider.transcribe(audio_path, language=language, temperature=0.0, **{**vad_settings, **_kw_extra})
 
         if hallu_enabled and result.segments:
             seg_dicts = [{"text": s.text, "confidence": s.confidence,
@@ -814,6 +823,63 @@ async def _process_transcript_jobs(db, transcript_id: int, jobs: list, diarizati
     await _finalize_if_done(db, transcript_id, diarization_service)
 
 
+def _collect_queue_work(db) -> tuple:
+    """Move retry-eligible failed jobs back to pending, then return
+    ({transcript_id: [pending jobs]}, every transcript id to finalize-check)."""
+    pending_or_retry = (
+        db.query(TranscriptionJob)
+        .filter(TranscriptionJob.status.in_(["pending", "failed"]))
+        .all()
+    )
+    resurrected_transcript_ids = set()
+    for job in pending_or_retry:
+        if job.status == "failed" and _retry_eligible(job):
+            if _job_transition(db, TranscriptionJob, job.id, "pending", expect=("failed",), error=None):
+                resurrected_transcript_ids.add(job.transcript_id)
+    for tid in resurrected_transcript_ids:
+        transcript = db.query(Transcript).filter(Transcript.id == tid).first()
+        if transcript and transcript.status != "cancelled":
+            transcript.status = "processing"
+            transcript.queue_dismissed = False
+    db.commit()
+
+    pending = db.query(TranscriptionJob).filter(TranscriptionJob.status == "pending").all()
+    by_transcript = {}
+    for job in pending:
+        by_transcript.setdefault(job.transcript_id, []).append(job)
+
+    # Finalize-check every processing transcript, not just ones with
+    # pending jobs this tick. Needed for cancel: cancelling every
+    # pending job on a transcript that still has a job 'running'
+    # leaves it with zero pending jobs from then on, so it would never
+    # appear in by_transcript again — without this, it would never
+    # reach _finalize_if_done once that running job completes and
+    # would stay stuck at status='processing' forever.
+    processing_ids = {
+        row[0] for row in db.query(Transcript.id).filter(Transcript.status == "processing").all()
+    }
+    return by_transcript, set(by_transcript.keys()) | processing_ids
+
+
+async def _transcript_pass(SessionLocal, transcript_id: int, diarization_service,
+                           local_provider_lock: asyncio.Semaphore) -> None:
+    """One transcript's dispatch and finalize-check, on its own session, so it
+    can outlive the loop pass that started it."""
+    db = SessionLocal()
+    try:
+        jobs = (
+            db.query(TranscriptionJob)
+            .filter(TranscriptionJob.transcript_id == transcript_id, TranscriptionJob.status == "pending")
+            .all()
+        )
+        if jobs:
+            await _process_transcript_jobs(db, transcript_id, jobs, diarization_service, local_provider_lock)
+        else:
+            await _finalize_if_done(db, transcript_id, diarization_service)
+    finally:
+        db.close()
+
+
 async def queue_worker_tick(SessionLocal, diarization_service) -> None:
     """One pass: retry-eligible failed jobs become pending, then dispatch
     pending jobs (grouped by user+provider) up to that user's concurrency
@@ -835,52 +901,19 @@ async def queue_worker_tick(SessionLocal, diarization_service) -> None:
     runs to completion this tick; the failed transcript is simply retried
     (re-queried from "pending"/"processing") on the next tick, same as it
     would be if queue_worker_loop's outer try/except had caught it today.
+
+    This form waits for everything it started. queue_worker_loop does not
+    (issue #488); this one is for callers that need the pass finished when
+    it returns.
     """
     db = SessionLocal()
     try:
-        pending_or_retry = (
-            db.query(TranscriptionJob)
-            .filter(TranscriptionJob.status.in_(["pending", "failed"]))
-            .all()
-        )
-        resurrected_transcript_ids = set()
-        for job in pending_or_retry:
-            if job.status == "failed" and _retry_eligible(job):
-                if _job_transition(db, TranscriptionJob, job.id, "pending", expect=("failed",), error=None):
-                    resurrected_transcript_ids.add(job.transcript_id)
-        for tid in resurrected_transcript_ids:
-            transcript = db.query(Transcript).filter(Transcript.id == tid).first()
-            if transcript and transcript.status != "cancelled":
-                transcript.status = "processing"
-                transcript.queue_dismissed = False
-        db.commit()
+        by_transcript, finalize_candidate_ids = _collect_queue_work(db)
 
-        pending = db.query(TranscriptionJob).filter(TranscriptionJob.status == "pending").all()
-        by_transcript = {}
-        for job in pending:
-            by_transcript.setdefault(job.transcript_id, []).append(job)
-
-        # Finalize-check every processing transcript, not just ones with
-        # pending jobs this tick. Needed for cancel: cancelling every
-        # pending job on a transcript that still has a job 'running'
-        # leaves it with zero pending jobs from then on, so it would never
-        # appear in by_transcript again — without this, it would never
-        # reach _finalize_if_done once that running job completes and
-        # would stay stuck at status='processing' forever.
-        processing_ids = {
-            row[0] for row in db.query(Transcript.id).filter(Transcript.status == "processing").all()
-        }
-        finalize_candidate_ids = set(by_transcript.keys()) | processing_ids
-
-        # Created fresh per tick, not at module scope: asyncio.Semaphore binds
-        # to the event loop of its first use, and each queue_worker_loop tick
-        # gets its own loop iteration in tests (asyncio.run per test) — a
-        # module-level instance would raise "bound to a different event loop"
-        # on the second test that touches it. queue_worker_loop always awaits
-        # one tick to full completion before starting the next, so a per-tick
-        # semaphore still enforces "at most one local transcribe() in flight,
-        # across every transcript processed in this tick" — the only window
-        # where cross-transcript local-provider concurrency can occur.
+        # Created fresh per call, not at module scope: asyncio.Semaphore binds
+        # to the event loop of its first use, and tests run each tick in its
+        # own asyncio.run. This tick waits for everything it starts, so a
+        # per-tick lock covers every transcribe() it can overlap with.
         local_provider_lock = asyncio.Semaphore(1)
 
         transcript_ids = list(by_transcript.keys())
@@ -913,15 +946,54 @@ async def queue_worker_tick(SessionLocal, diarization_service) -> None:
         db.close()
 
 
+# Transcript passes started by the loop, by transcript id. asyncio keeps only
+# a weak reference to a task, and the key stops a second pass from starting
+# on a transcript whose pass is still running (a second finalize would re-run
+# diarization and queue the paid post-transcription jobs twice).
+_transcript_tasks: dict = {}
+
+
+def _transcript_task_done(transcript_id: int, task) -> None:
+    if _transcript_tasks.get(transcript_id) is task:
+        del _transcript_tasks[transcript_id]
+    if not task.cancelled() and task.exception() is not None:
+        print(f"[queue] transcript {transcript_id} dispatch/finalize failed: {task.exception()}")
+
+
 async def queue_worker_loop(SessionLocal, diarization_service, interval_seconds: float = 5.0) -> None:
     """Runs forever (until cancelled) — call via asyncio.create_task from
-    app.py's lifespan startup."""
-    while True:
-        try:
-            await queue_worker_tick(SessionLocal, diarization_service)
-        except Exception as e:
-            print(f"[queue] worker tick failed: {e}")
-        await asyncio.sleep(interval_seconds)
+    app.py's lifespan startup.
+
+    Each transcript's pass runs as its own task and the loop goes straight
+    back to looking for work (issue #488). Waiting for every pass meant one
+    long local transcription or diarization held every other upload's chunks
+    until it ended, even with slots free."""
+    # One lock for the loop's lifetime: passes now overlap across loop
+    # iterations, so a per-pass lock would let two local transcribes run at once.
+    local_provider_lock = asyncio.Semaphore(1)
+    try:
+        while True:
+            try:
+                db = SessionLocal()
+                try:
+                    _, candidate_ids = _collect_queue_work(db)
+                finally:
+                    db.close()
+                for tid in candidate_ids:
+                    if tid in _transcript_tasks:
+                        continue
+                    task = asyncio.create_task(
+                        _transcript_pass(SessionLocal, tid, diarization_service, local_provider_lock))
+                    _transcript_tasks[tid] = task
+                    task.add_done_callback(lambda t, tid=tid: _transcript_task_done(tid, t))
+            except Exception as e:
+                print(f"[queue] worker tick failed: {e}")
+            await asyncio.sleep(interval_seconds)
+    finally:
+        # Shutdown: stop the passes with the loop, as cancelling the old
+        # tick did. Rows left 'running' are reset on the next start.
+        for task in list(_transcript_tasks.values()):
+            task.cancel()
 
 
 def get_rate_limit_gauge(db, user_id: int, provider: str = "groq") -> dict:
