@@ -530,7 +530,9 @@ async def _run_chunk_job(db, job, provider_config: dict, provider_name: str, lan
     try:
         try:
             from services.audio_prep import is_silent_audio
-            _is_silent = bool(job.audio_path and os.path.exists(job.audio_path) and is_silent_audio(job.audio_path))
+            _is_silent = bool(job.audio_path and os.path.exists(job.audio_path)
+                              # Nothing is uncommitted here, so this extra await is safe.
+                              and await asyncio.to_thread(is_silent_audio, job.audio_path))
         except (OSError, subprocess.SubprocessError, ValueError, ImportError):
             _is_silent = False
         if _is_silent:
