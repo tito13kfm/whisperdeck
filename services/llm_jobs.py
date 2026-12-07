@@ -705,6 +705,13 @@ async def run_llm_job(SessionLocal, job_id: int, transcription_service, diarizat
             _finish(db, job, "completed")
         elif job.kind == "classify_pipeline":
             job.progress_total = 1
+            if transcript.classification_status == "override":
+                # Mode already picked by hand (#471): a retry, rerun or job
+                # queued before the choice must not call the classifier.
+                job.result_json = {"skipped": "mode set by hand"}
+                job.progress_done = 1
+                _finish(db, job, "completed")
+                return
             db.commit()
             from services.classification import classify_pipeline_kind, SCHEMA_VERSION
             from services.settings import get_user_settings
@@ -717,7 +724,9 @@ async def run_llm_job(SessionLocal, job_id: int, transcription_service, diarizat
                 )
             except Exception as e:
                 db.refresh(job)
-                if job.status != "cancelled":
+                db.refresh(transcript)
+                # A mode the user picked by hand while this ran is final (#471).
+                if job.status != "cancelled" and transcript.classification_status != "override":
                     # A distinct 'failed' state, not left at 'pending' —
                     # 'pending' would be indistinguishable from "never
                     # attempted", but the job-level retry (AUTO_RETRY_KINDS)
@@ -731,6 +740,15 @@ async def run_llm_job(SessionLocal, job_id: int, transcription_service, diarizat
             if job.status == "cancelled":
                 return
             accepted = result["confidence"] >= threshold
+            db.refresh(transcript)
+            if transcript.classification_status == "override":
+                # The user picked the mode by hand while this ran (#471): keep
+                # their choice, record what was detected, and start nothing.
+                job.result_json = {"kind": result["kind"], "confidence": result["confidence"],
+                                   "accepted": False, "superseded_by_override": True}
+                job.progress_done = 1
+                _finish(db, job, "completed")
+                return
             transcript.classification_status = "success" if accepted else "uncertain"
             transcript.classification_confidence = result["confidence"]
             transcript.classification_provenance = {
