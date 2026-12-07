@@ -11,7 +11,7 @@ import os
 import subprocess
 from typing import Optional
 
-from sqlalchemy import func
+from sqlalchemy import func, or_
 
 from database import Transcript, TranscriptionJob, utcnow_naive
 from backends import get_provider, ProviderError
@@ -264,31 +264,56 @@ def create_chunk_jobs(db, transcript_id: int, chunks: list) -> None:
     db.commit()
 
 
+_PATH_FIELDS = ("audio_path", "video_path", "stereo_audio_path")
+
+
+def transcript_refs_by_realpath(db) -> dict:
+    """Map realpath -> [(row, field)] over every user's transcripts, where row
+    carries id, user_id, title and status. Resolved paths are compared, not
+    raw strings: a textual variant of the same file ('.' or '..' segments,
+    doubled separators) would slip past string equality and let the file be
+    deleted from under the transcript that uses it.
+
+    Only the columns needed are selected (issue #493): this runs on every
+    delete and every finished chunked job, and full rows carry the text."""
+    refs = {}
+    rows = db.query(
+        Transcript.id, Transcript.user_id, Transcript.title, Transcript.status,
+        Transcript.audio_path, Transcript.video_path, Transcript.stereo_audio_path,
+    ).filter(or_(*(getattr(Transcript, f).isnot(None) for f in _PATH_FIELDS))).all()
+    for row in rows:
+        for field in _PATH_FIELDS:
+            path = getattr(row, field)
+            if not path:
+                continue
+            try:
+                refs.setdefault(os.path.realpath(path), []).append((row, field))
+            except (OSError, ValueError):
+                continue
+    return refs
+
+
+def job_path_reals(db, *criteria) -> set:
+    """Resolved chunk file paths of the TranscriptionJob rows matching
+    `criteria`. Selects the path column only: job rows carry result text."""
+    reals = set()
+    rows = db.query(TranscriptionJob.audio_path).filter(
+        TranscriptionJob.audio_path.isnot(None), *criteria
+    ).all()
+    for (path,) in rows:
+        try:
+            reals.add(os.path.realpath(path))
+        except (OSError, ValueError):
+            continue
+    return reals
+
+
 def _cleanup_completed_chunk_files(db, jobs: list) -> None:
     completed = [j for j in jobs if j.status == "completed" and j.audio_path]
     if not completed:
         return
-    completed_ids = {j.id for j in completed}
-    other_job_reals = set()
-    for j in db.query(TranscriptionJob).filter(TranscriptionJob.audio_path.isnot(None)).all():
-        if j.id in completed_ids:
-            continue
-        try:
-            other_job_reals.add(os.path.realpath(j.audio_path))
-        except (OSError, ValueError):
-            continue
-    transcript_reals = set()
-    for t in db.query(Transcript).filter(
-        (Transcript.audio_path.isnot(None)) | (Transcript.video_path.isnot(None)) | (Transcript.stereo_audio_path.isnot(None))
-    ).all():
-        for field in ("audio_path", "video_path", "stereo_audio_path"):
-            path = getattr(t, field)
-            if not path:
-                continue
-            try:
-                transcript_reals.add(os.path.realpath(path))
-            except (OSError, ValueError):
-                continue
+    other_job_reals = job_path_reals(db, TranscriptionJob.id.notin_([j.id for j in completed]))
+    transcript_reals = transcript_refs_by_realpath(db)
     for job in completed:
         try:
             real = os.path.realpath(job.audio_path)
