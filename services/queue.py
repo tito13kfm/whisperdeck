@@ -694,6 +694,9 @@ async def _finalize_if_done(db, transcript_id: int, diarization_service) -> None
         try:
             from services.settings import get_user_settings  # local import avoids a module-load cycle with app.py
             user_settings = get_user_settings(db, transcript_user_id)
+            # The read above reopened the transaction; end it so the session
+            # holds no pool connection across the diarization (#488).
+            db.rollback()
             # diarize_and_merge picks pyannote when installed, else the
             # pause-gap heuristic (which needs a real count, default 2 inside).
             merged, speaker_count, diarization_method, diarization_warning = await diarization_service.diarize_and_merge(
@@ -994,6 +997,9 @@ async def queue_worker_loop(SessionLocal, diarization_service, interval_seconds:
         # tick did. Rows left 'running' are reset on the next start.
         for task in list(_transcript_tasks.values()):
             task.cancel()
+        # Also clear the ids now: this map gates dispatch, and a done-callback
+        # that never runs (its event loop closed) would block a later loop.
+        _transcript_tasks.clear()
 
 
 def get_rate_limit_gauge(db, user_id: int, provider: str = "groq") -> dict:

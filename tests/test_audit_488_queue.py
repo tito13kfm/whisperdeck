@@ -35,7 +35,7 @@ async def _stop(loop_task):
     await asyncio.sleep(0.05)
 
 
-def _transcript(db, username, provider, with_chunk=True):
+def _transcript(db, username, provider, with_chunk=True, audio_path="missing.mp3"):
     user = User(username=username, password_hash="x", password_salt="y")
     db.add(user)
     db.commit()
@@ -45,7 +45,7 @@ def _transcript(db, username, provider, with_chunk=True):
     db.commit()
     if with_chunk:
         db.add(TranscriptionJob(transcript_id=t.id, chunk_index=0, start_time=0.0, end_time=10.0,
-                                audio_path="missing.mp3", status="pending"))
+                                audio_path=audio_path, status="pending"))
         db.commit()
     return t.id
 
@@ -78,8 +78,10 @@ def test_new_upload_starts_while_an_earlier_chunk_is_still_running(db_session):
             _transcript(db_session, "quick", "groq")
             await _until(lambda: len(entered) == 2)
             await _until(lambda: len(queue._transcript_tasks) == 1)  # quick one finished, slow one still going
+            (slow_pass,) = queue._transcript_tasks.values()
             await _stop(loop_task)
-            assert not queue._transcript_tasks  # shutdown stops the pass with the loop
+            assert slow_pass.cancelled()  # shutdown stops the pass with the loop
+            assert not queue._transcript_tasks
 
     asyncio.run(main())
 
@@ -135,6 +137,70 @@ def test_local_transcribes_never_overlap_across_passes(db_session):
             await _stop(loop_task)
 
     asyncio.run(main())
+
+
+def _segment(text):
+    return SimpleNamespace(start=0.0, end=1.0, text=text, speaker=None, confidence=None, no_speech_prob=None)
+
+
+def test_overlapping_passes_on_their_own_sessions_both_complete(db_session):
+    """The real arrangement: each pass opens its own session from the factory.
+    B finishes while A is held, then A finishes, each with its own text."""
+    from sqlalchemy.orm import sessionmaker
+    factory = sessionmaker(bind=db_session.get_bind())
+
+    async def main():
+        hold = asyncio.Event()
+
+        class _Provider:
+            async def transcribe(self, path, **k):
+                if path == "a.mp3":
+                    await hold.wait()
+                return SimpleNamespace(segments=[_segment(path)], full_text=path, language="en", model="m")
+
+        def status(tid):
+            db_session.expire_all()
+            return db_session.query(Transcript).filter(Transcript.id == tid).one().status
+
+        with patch("services.queue.get_provider", return_value=_Provider()):
+            a = _transcript(db_session, "held", "groq", audio_path="a.mp3")
+            loop_task = asyncio.create_task(queue_worker_loop(factory, None, interval_seconds=0.01))
+            await _until(lambda: a in queue._transcript_tasks)
+            b = _transcript(db_session, "free", "groq", audio_path="b.mp3")
+            await _until(lambda: status(b) == "completed")
+            assert status(a) == "processing"
+            hold.set()
+            await _until(lambda: status(a) == "completed")
+            await _stop(loop_task)
+        return a, b
+
+    a, b = asyncio.run(main())
+    texts = {t.id: t.full_text for t in db_session.query(Transcript).all()}
+    assert (texts[a], texts[b]) == ("a.mp3", "b.mp3")
+
+
+def test_no_transaction_open_during_diarization(db_session):
+    from services.queue import _finalize_if_done
+    tid = _transcript(db_session, "diarize", "groq", with_chunk=False)
+    t = db_session.query(Transcript).filter(Transcript.id == tid).one()
+    t.diarize_requested = True
+    t.audio_path = "missing.wav"
+    db_session.add(TranscriptionJob(
+        transcript_id=tid, chunk_index=0, start_time=0.0, end_time=1.0, audio_path="c.mp3",
+        status="completed", result_json={"segments": [{"start": 0.0, "end": 1.0, "text": "hi"}],
+                                         "full_text": "hi", "language": "en", "model": "m"}))
+    db_session.commit()
+    open_tx = []
+
+    class _Diarizer:
+        async def diarize_and_merge(self, audio_path, segments=None, **k):
+            open_tx.append(db_session.in_transaction())
+            return segments, 1, "heuristic", None
+
+    asyncio.run(_finalize_if_done(db_session, tid, _Diarizer()))
+    assert open_tx == [False]
+    db_session.expire_all()
+    assert db_session.query(Transcript).filter(Transcript.id == tid).one().status == "completed"
 
 
 def test_loop_runs_a_transcript_to_completed(db_session):
