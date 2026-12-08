@@ -679,6 +679,85 @@ def test_run_llm_job_classify_pipeline_stays_uncertain_below_threshold(db_sessio
     assert t.classification_confidence == 0.4
 
 
+def _override_during_call(db_session, transcript_id, response_text):
+    """A fake LLM call during which the user picks the mode by hand, written
+    from a separate session as the PATCH request would be (#471)."""
+    from sqlalchemy.orm import sessionmaker
+    other = sessionmaker(bind=db_session.get_bind())
+
+    async def fake_post(*a, **k):
+        s = other()
+        row = s.query(Transcript).filter(Transcript.id == transcript_id).one()
+        row.kind = "voice_note"
+        row.classification_status = "override"
+        s.commit()
+        s.close()
+        return _FakeResponse(response_text)
+    return fake_post
+
+
+def test_classify_pipeline_success_keeps_a_mode_picked_during_the_call(db_session):
+    user, t = _make_user_and_transcript(db_session)
+    t.classification_status = "pending"
+    t.kind = "meeting"
+    db_session.commit()
+    job = enqueue_llm_job(db_session, user.id, t.id, "classify_pipeline", "groq", "m1")
+    job.status = "running"
+    db_session.commit()
+
+    fake_post = _override_during_call(db_session, t.id, '{"kind": "dictation", "confidence": 0.95}')
+    with patch("httpx.AsyncClient.post", fake_post):
+        asyncio.run(run_llm_job(lambda: _NoCloseSession(db_session), job.id, transcription_service=None))
+
+    db_session.refresh(job)
+    db_session.refresh(t)
+    assert job.status == "completed"
+    assert job.result_json["accepted"] is False
+    assert (t.kind, t.classification_status, t.classification_confidence) == ("voice_note", "override", None)
+    # Nothing started for the detected kind (dictation would queue a classify_intent).
+    assert db_session.query(LlmJob).filter(LlmJob.transcript_id == t.id).count() == 1
+
+
+def test_classify_pipeline_retry_after_a_manual_mode_never_calls_the_classifier(db_session):
+    user, t = _make_user_and_transcript(db_session)
+    t.kind = "voice_note"
+    t.classification_status = "override"
+    db_session.commit()
+    job = enqueue_llm_job(db_session, user.id, t.id, "classify_pipeline", "groq", "m1")
+    job.status = "running"
+    job.attempts = 2
+    db_session.commit()
+
+    fake_post = AsyncMock(return_value=_FakeResponse('{"kind": "dictation", "confidence": 0.95}'))
+    with patch("httpx.AsyncClient.post", fake_post):
+        asyncio.run(run_llm_job(lambda: _NoCloseSession(db_session), job.id, transcription_service=None))
+
+    db_session.refresh(job)
+    db_session.refresh(t)
+    fake_post.assert_not_awaited()
+    assert job.status == "completed"
+    assert (t.kind, t.classification_status) == ("voice_note", "override")
+
+
+def test_classify_pipeline_failure_keeps_a_mode_picked_during_the_call(db_session):
+    user, t = _make_user_and_transcript(db_session)
+    t.classification_status = "pending"
+    db_session.commit()
+    job = enqueue_llm_job(db_session, user.id, t.id, "classify_pipeline", "groq", "m1")
+    job.status = "running"
+    job.attempts = 1
+    db_session.commit()
+
+    fake_post = _override_during_call(db_session, t.id, "not json")
+    with patch("httpx.AsyncClient.post", fake_post):
+        asyncio.run(run_llm_job(lambda: _NoCloseSession(db_session), job.id, transcription_service=None))
+
+    db_session.refresh(job)
+    db_session.refresh(t)
+    assert job.status == "failed"
+    assert (t.kind, t.classification_status) == ("voice_note", "override")
+
+
 def test_run_llm_job_classify_pipeline_fails_retryably_on_malformed_response(db_session):
     """A malformed/empty classifier response must land the job 'failed' (not
     silently default to a fallback kind) so AUTO_RETRY_KINDS' retry sweep can
